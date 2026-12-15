@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.pipeline/
+.worktrees/
+DOC/
+__pycache__/
+*.pyc
+.DS_Store
+.env
+.env.local
