@@ -1,9 +1,19 @@
 const CACHE_NAME = 'luxlab-runtime-v1';
-const STATIC_URLS = ['/', '/manifest.webmanifest', '/icons/icon.svg', '/icons/icon-192.png', '/icons/icon-512.png'];
+
+function scopePath(relativePath) {
+  return new URL(relativePath, self.registration.scope).href;
+}
 
 self.addEventListener('install', (event) => {
+  const staticUrls = [
+    scopePath('./'),
+    scopePath('./manifest.webmanifest'),
+    scopePath('./icons/icon.svg'),
+    scopePath('./icons/icon-192.png'),
+    scopePath('./icons/icon-512.png'),
+  ];
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_URLS)).catch(() => undefined),
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(staticUrls)).catch(() => undefined),
   );
   self.skipWaiting();
 });
@@ -23,7 +33,11 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  if (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/')) {
+  const scopeBasePath = new URL(self.registration.scope).pathname;
+  if (
+    url.pathname.startsWith(`${scopeBasePath}assets/`) ||
+    url.pathname.startsWith(`${scopeBasePath}icons/`)
+  ) {
     event.respondWith(
       caches.match(request).then(
         (cached) =>
@@ -50,7 +64,7 @@ self.addEventListener('fetch', (event) => {
           }
           return res;
         })
-        .catch(() => caches.match('/')),
+        .catch(() => caches.match(scopePath('./'))),
     );
   }
 });
