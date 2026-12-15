@@ -1,0 +1,506 @@
+[
+  {
+    "id": "base",
+    "title": "Курс 1: Базовая светотехника",
+    "shortTitle": "База",
+    "subtitle": "Фотометрия, излучение, оптика, фотоприёмники и шумы (интерактив)",
+    "kind": "course",
+    "totalQuestions": 80,
+    "modules": [
+      {
+        "moduleNumber": 1,
+        "title": "Волновые и квантовые свойства излучения",
+        "questionCount": 8,
+        "stages": [
+          "theory",
+          "restoration",
+          "trap"
+        ],
+        "linkedScenarioId": "sc-01-photometry"
+      },
+      {
+        "moduleNumber": 2,
+        "title": "Системы величин и единиц",
+        "questionCount": 8,
+        "stages": [
+          "theory",
+          "restoration",
+          "trap"
+        ],
+        "linkedScenarioId": "sc-01-photometry"
+      },
+      {
+        "moduleNumber": 3,
+        "title": "Взаимодействие излучения с веществом",
+        "questionCount": 8,
+        "stages": [
+          "theory",
+          "restoration",
+          "trap"
+        ]
+      },
+      {
+        "moduleNumber": 4,
+        "title": "Законы теплового излучения и цветовые характеристики",
+        "questionCount": 8,
+        "stages": [
+          "theory",
+          "restoration",
+          "trap"
+        ]
+      },
+      {
+        "moduleNumber": 5,
+        "title": "Люминесценция",
+        "questionCount": 8,
+        "stages": [
+          "theory",
+          "restoration",
+          "trap"
+        ]
+      },
+      {
+        "moduleNumber": 6,
+        "title": "Фотохимия, фотография и фотоэффект",
+        "questionCount": 8,
+        "stages": [
+          "theory",
+          "restoration",
+          "trap"
+        ]
+      },
+      {
+        "moduleNumber": 7,
+        "title": "Приёмники оптического излучения",
+        "questionCount": 8,
+        "stages": [
+          "theory",
+          "restoration",
+          "trap"
+        ]
+      },
+      {
+        "moduleNumber": 8,
+        "title": "Прикладная оптика",
+        "questionCount": 8,
+        "stages": [
+          "theory",
+          "restoration",
+          "trap"
+        ]
+      },
+      {
+        "moduleNumber": 9,
+        "title": "Теория случайных процессов",
+        "questionCount": 8,
+        "stages": [
+          "theory",
+          "restoration",
+          "trap"
+        ]
+      },
+      {
+        "moduleNumber": 10,
+        "title": "Источники шумов и пороговые характеристики приёмников",
+        "questionCount": 8,
+        "stages": [
+          "theory",
+          "restoration",
+          "trap"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "formulas",
+    "title": "Тренажёр формул (База)",
+    "shortTitle": "Формулы",
+    "subtitle": "60 базовых формул в 3 этапах: узнавание, пропуск и ловушки",
+    "kind": "trainer",
+    "totalQuestions": 180,
+    "modules": [
+      {
+        "moduleNumber": 1,
+        "title": "Волновые и квантовые свойства излучения",
+        "questionCount": 18,
+        "stages": [
+          "recognition",
+          "restoration",
+          "trap"
+        ]
+      },
+      {
+        "moduleNumber": 2,
+        "title": "Системы величин и единиц",
+        "questionCount": 18,
+        "stages": [
+          "recognition",
+          "restoration",
+          "trap"
+        ]
+      },
+      {
+        "moduleNumber": 3,
+        "title": "Взаимодействие излучения с веществом",
+        "questionCount": 18,
+        "stages": [
+          "recognition",
+          "restoration",
+          "trap"
+        ]
+      },
+      {
+        "moduleNumber": 4,
+        "title": "Законы теплового излучения и цветовые характеристики",
+        "questionCount": 18,
+        "stages": [
+          "recognition",
+          "restoration",
+          "trap"
+        ]
+      },
+      {
+        "moduleNumber": 5,
+        "title": "Люминесценция",
+        "questionCount": 18,
+        "stages": [
+          "recognition",
+          "restoration",
+          "trap"
+        ]
+      },
+      {
+        "moduleNumber": 6,
+        "title": "Фотохимия, фотография и фотоэффект",
+        "questionCount": 18,
+        "stages": [
+          "recognition",
+          "restoration",
+          "trap"
+        ]
+      },
+      {
+        "moduleNumber": 7,
+        "title": "Приёмники оптического излучения",
+        "questionCount": 18,
+        "stages": [
+          "recognition",
+          "restoration",
+          "trap"
+        ]
+      },
+      {
+        "moduleNumber": 8,
+        "title": "Прикладная оптика",
+        "questionCount": 18,
+        "stages": [
+          "recognition",
+          "restoration",
+          "trap"
+        ]
+      },
+      {
+        "moduleNumber": 9,
+        "title": "Теория случайных процессов",
+        "questionCount": 18,
+        "stages": [
+          "recognition",
+          "restoration",
+          "trap"
+        ]
+      },
+      {
+        "moduleNumber": 10,
+        "title": "Источники шумов и пороговые характеристики приёмников",
+        "questionCount": 18,
+        "stages": [
+          "recognition",
+          "restoration",
+          "trap"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "part2",
+    "title": "Курс 2: Физиологическая оптика и колориметрия",
+    "shortTitle": "Оптика и цвет",
+    "subtitle": "Оптика глаза, функции зрения, системы КЗС, RGB, XYZ, CIELAB и CRI",
+    "kind": "course",
+    "totalQuestions": 273,
+    "modules": [
+      {
+        "moduleNumber": 1,
+        "title": "Оптическая часть зрительной системы",
+        "questionCount": 30,
+        "stages": [
+          "theory",
+          "recognition",
+          "restoration",
+          "trap"
+        ],
+        "linkedScenarioId": "sc-02-colorimetry"
+      },
+      {
+        "moduleNumber": 2,
+        "title": "Функции зрения и спектральная световая эффективность",
+        "questionCount": 24,
+        "stages": [
+          "theory",
+          "recognition",
+          "restoration",
+          "trap"
+        ]
+      },
+      {
+        "moduleNumber": 3,
+        "title": "Неустановившиеся зрительные процессы",
+        "questionCount": 29,
+        "stages": [
+          "theory",
+          "recognition",
+          "restoration",
+          "trap"
+        ]
+      },
+      {
+        "moduleNumber": 4,
+        "title": "Основы цветоведения и физиологическая система КЗС",
+        "questionCount": 28,
+        "stages": [
+          "theory",
+          "recognition",
+          "restoration",
+          "trap"
+        ]
+      },
+      {
+        "moduleNumber": 5,
+        "title": "Колориметрические системы RGB и XYZ",
+        "questionCount": 37,
+        "stages": [
+          "theory",
+          "recognition",
+          "restoration",
+          "trap"
+        ]
+      },
+      {
+        "moduleNumber": 6,
+        "title": "Психофизика и методы шкалирования",
+        "questionCount": 25,
+        "stages": [
+          "theory",
+          "recognition",
+          "restoration",
+          "trap"
+        ]
+      },
+      {
+        "moduleNumber": 7,
+        "title": "Светлотные преобразования и цветовые атласы",
+        "questionCount": 27,
+        "stages": [
+          "theory",
+          "recognition",
+          "restoration",
+          "trap"
+        ]
+      },
+      {
+        "moduleNumber": 8,
+        "title": "Цветовые пороги и равноконтрастные пространства",
+        "questionCount": 32,
+        "stages": [
+          "theory",
+          "recognition",
+          "restoration",
+          "trap"
+        ]
+      },
+      {
+        "moduleNumber": 9,
+        "title": "CIELAB, CIELUV и индексы цветопередачи",
+        "questionCount": 41,
+        "stages": [
+          "theory",
+          "recognition",
+          "restoration",
+          "trap"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "part3",
+    "title": "Курс 3: Цветовое зрение и СОИ",
+    "shortTitle": "Зрение и СОИ",
+    "subtitle": "Теории цветового зрения, контраст, адаптация и средства отображения",
+    "kind": "course",
+    "totalQuestions": 269,
+    "modules": [
+      {
+        "moduleNumber": 1,
+        "title": "Теории цветового зрения и кодирование сигналов",
+        "questionCount": 24,
+        "stages": [
+          "theory",
+          "recognition",
+          "restoration",
+          "trap"
+        ],
+        "linkedScenarioId": "sc-03-vision-norms"
+      },
+      {
+        "moduleNumber": 2,
+        "title": "Физиологическая система КЗС и колориметрия",
+        "questionCount": 40,
+        "stages": [
+          "theory",
+          "recognition",
+          "restoration",
+          "trap"
+        ]
+      },
+      {
+        "moduleNumber": 3,
+        "title": "Светлота, адаптация и пороговые зависимости",
+        "questionCount": 32,
+        "stages": [
+          "theory",
+          "recognition",
+          "restoration",
+          "trap"
+        ]
+      },
+      {
+        "moduleNumber": 4,
+        "title": "Классификация и назначение СОИ",
+        "questionCount": 18,
+        "stages": [
+          "theory"
+        ]
+      },
+      {
+        "moduleNumber": 5,
+        "title": "Информационные модели, цветовое кодирование и градации",
+        "questionCount": 31,
+        "stages": [
+          "theory",
+          "recognition",
+          "restoration",
+          "trap"
+        ]
+      },
+      {
+        "moduleNumber": 6,
+        "title": "Формирование цвета и знаков, зрительный контраст",
+        "questionCount": 37,
+        "stages": [
+          "theory",
+          "recognition",
+          "restoration",
+          "trap"
+        ]
+      },
+      {
+        "moduleNumber": 7,
+        "title": "Разрешение зрения, размеры знаков и временные характеристики",
+        "questionCount": 29,
+        "stages": [
+          "theory",
+          "recognition",
+          "restoration",
+          "trap"
+        ]
+      },
+      {
+        "moduleNumber": 8,
+        "title": "Информационная ёмкость и геометрические расчёты СОИ",
+        "questionCount": 58,
+        "stages": [
+          "theory",
+          "recognition",
+          "restoration",
+          "trap"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "part4",
+    "title": "Курс 4: Матмоделирование зрительной системы",
+    "shortTitle": "Матмодели ЗС",
+    "subtitle": "Пороговое обнаружение, модели при малых и больших Lф, ММПЦЗ и опознавание",
+    "kind": "course",
+    "totalQuestions": 289,
+    "modules": [
+      {
+        "moduleNumber": 1,
+        "title": "Введение и предшествующие модели зрительной системы",
+        "questionCount": 40,
+        "stages": [
+          "theory",
+          "recognition",
+          "restoration",
+          "trap"
+        ]
+      },
+      {
+        "moduleNumber": 2,
+        "title": "Обнаружение объектов на неслучайном фоне при малой яркости",
+        "questionCount": 58,
+        "stages": [
+          "theory",
+          "recognition",
+          "restoration",
+          "trap"
+        ]
+      },
+      {
+        "moduleNumber": 3,
+        "title": "Модель зрения при большой яркости фона",
+        "questionCount": 38,
+        "stages": [
+          "theory",
+          "recognition",
+          "restoration",
+          "trap"
+        ]
+      },
+      {
+        "moduleNumber": 4,
+        "title": "ММПЦЗ и определение УКЦ трихроматов",
+        "questionCount": 54,
+        "stages": [
+          "theory",
+          "recognition",
+          "restoration",
+          "trap"
+        ]
+      },
+      {
+        "moduleNumber": 5,
+        "title": "Согласование КЗСфиз с XYZ и RGB. Цветовые пороги",
+        "questionCount": 44,
+        "stages": [
+          "theory",
+          "recognition",
+          "restoration",
+          "trap"
+        ]
+      },
+      {
+        "moduleNumber": 6,
+        "title": "Аддитивный фон и опознавание объектов",
+        "questionCount": 55,
+        "stages": [
+          "theory",
+          "recognition",
+          "restoration",
+          "trap"
+        ]
+      }
+    ]
+  }
+]
