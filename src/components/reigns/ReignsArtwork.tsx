@@ -226,6 +226,164 @@ export function ReignsSceneBackdrop({
         </svg>
       );
 
+    case 'sc-04-formulas':
+      return (
+        <svg
+          data-testid={`reigns-scene-${scenarioId}`}
+          viewBox="0 0 1200 720"
+          preserveAspectRatio="xMidYMid slice"
+          aria-hidden="true"
+          className={cn('h-full w-full block', className)}
+        >
+          <defs>
+            <linearGradient id="hall-wall" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#1A2B3E" />
+              <stop offset="55%" stopColor="#243B53" />
+              <stop offset="100%" stopColor="#334E68" />
+            </linearGradient>
+            <linearGradient id="hall-cone-warm" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#F59E0B" stopOpacity="0.44" />
+              <stop offset="100%" stopColor="#F59E0B" stopOpacity="0.02" />
+            </linearGradient>
+            <linearGradient id="hall-cone-cool" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#38BDF8" stopOpacity="0.42" />
+              <stop offset="100%" stopColor="#38BDF8" stopOpacity="0.02" />
+            </linearGradient>
+          </defs>
+
+          <rect width="1200" height="720" fill="url(#hall-wall)" />
+
+          {/* Architectural steel roof trusses */}
+          <path
+            d="M0 115 H1200 M0 165 H1200 M60 115 L140 165 L220 115 L300 165 L380 115 L460 165 L540 115 L620 165 L700 115 L780 165 L860 115 L940 165 L1020 115 L1100 165 L1180 115"
+            fill="none"
+            stroke="#486581"
+            strokeWidth="4"
+          />
+
+          {/* Subtle technical blueprint grid & polar KSS chart on back wall */}
+          <rect x="420" y="240" width="360" height="220" rx="10" fill="#102A43" stroke="#627D98" strokeWidth="2" />
+          <circle cx="600" cy="310" r="82" fill="none" stroke="#38BDF8" strokeOpacity="0.28" strokeDasharray="5 5" />
+          <circle cx="600" cy="310" r="52" fill="none" stroke="#38BDF8" strokeOpacity="0.35" />
+          <path
+            d="M600 310 C 545 322, 540 398, 600 412 C 660 398, 655 322, 600 310 Z"
+            fill="#F59E0B"
+            fillOpacity="0.24"
+            stroke="#F59E0B"
+            strokeWidth="2.5"
+          />
+          <circle cx="600" cy="310" r="5" fill="#FDE68A" />
+
+          {/* High-bay suspended LED luminaires & photometric cones */}
+          {[
+            { x: 220, y: 175, grad: 'url(#hall-cone-cool)', accent: '#38BDF8' },
+            { x: 600, y: 175, grad: 'url(#hall-cone-warm)', accent: '#F59E0B' },
+            { x: 980, y: 175, grad: 'url(#hall-cone-cool)', accent: '#38BDF8' },
+          ].map((lamp, idx) => (
+            <g key={idx}>
+              <line x1={lamp.x} y1="115" x2={lamp.x} y2={lamp.y} stroke="#829AB1" strokeWidth="3" />
+              <polygon
+                points={`${lamp.x - 28},${lamp.y + 14} ${lamp.x - 190},595 ${lamp.x + 190},595 ${lamp.x + 28},${lamp.y + 14}`}
+                fill={lamp.grad}
+              />
+              <rect x={lamp.x - 42} y={lamp.y} width="84" height="16" rx="5" fill="#102A43" stroke="#9FB3C8" strokeWidth="2" />
+              <rect x={lamp.x - 28} y={lamp.y + 13} width="56" height="5" rx="2" fill={lamp.accent} />
+            </g>
+          ))}
+
+          {/* Optoelectronics precision assembly benches */}
+          <rect x="0" y="590" width="1200" height="130" fill="#102A43" />
+          {[110, 480, 860].map((bx, i) => (
+            <g key={i}>
+              <rect x={bx} y="530" width="230" height="18" rx="4" fill="#627D98" />
+              <rect x={bx + 18} y="548" width="14" height="72" fill="#334E68" />
+              <rect x={bx + 198} y="548" width="14" height="72" fill="#334E68" />
+              <rect x={bx + 42} y="508" width="56" height="22" rx="4" fill="#1E3A5F" stroke="#38BDF8" strokeWidth="1.5" />
+              <circle cx={bx + 150} cy="518" r="10" fill="#F59E0B" fillOpacity="0.85" />
+            </g>
+          ))}
+        </svg>
+      );
+
+    case 'sc-05-vision-models':
+      return (
+        <svg
+          data-testid={`reigns-scene-${scenarioId}`}
+          viewBox="0 0 1200 720"
+          preserveAspectRatio="xMidYMid slice"
+          aria-hidden="true"
+          className={cn('h-full w-full block', className)}
+        >
+          <defs>
+            <linearGradient id="sim-sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#0B192C" />
+              <stop offset="56%" stopColor="#163252" />
+              <stop offset="100%" stopColor="#264E70" />
+            </linearGradient>
+            <radialGradient id="sim-hud-glow" cx="50%" cy="46%" r="36%">
+              <stop offset="0%" stopColor="#38BDF8" stopOpacity="0.30" />
+              <stop offset="60%" stopColor="#16A34A" stopOpacity="0.10" />
+              <stop offset="100%" stopColor="#0B192C" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+
+          <rect width="1200" height="720" fill="url(#sim-sky)" />
+          <rect width="1200" height="720" fill="url(#sim-hud-glow)" />
+
+          {/* Night horizon & runway approach lights */}
+          <rect x="0" y="388" width="1200" height="332" fill="#102136" />
+          <polygon points="560,388 640,388 940,680 260,680" fill="#1A2F4A" />
+          <line x1="600" y1="395" x2="600" y2="660" stroke="#F8FAFC" strokeWidth="4" strokeDasharray="16 14" strokeOpacity="0.7" />
+          {[
+            [525, 420, 4],
+            [675, 420, 4],
+            [475, 468, 5],
+            [725, 468, 5],
+            [415, 526, 6],
+            [785, 526, 6],
+            [345, 596, 7],
+            [855, 596, 7],
+          ].map(([cx, cy, r], idx) => (
+            <g key={idx}>
+              <circle cx={cx} cy={cy} r={r * 2.4} fill="#F59E0B" fillOpacity="0.22" />
+              <circle cx={cx} cy={cy} r={r} fill="#FDE68A" />
+            </g>
+          ))}
+
+          {/* Collimated HUD optical glass & symbology */}
+          <rect
+            x="380"
+            y="140"
+            width="440"
+            height="270"
+            rx="16"
+            fill="#38BDF8"
+            fillOpacity="0.06"
+            stroke="#38BDF8"
+            strokeOpacity="0.55"
+            strokeWidth="2"
+          />
+          <line x1="435" y1="275" x2="565" y2="275" stroke="#4ADE80" strokeWidth="2.5" />
+          <line x1="635" y1="275" x2="765" y2="275" stroke="#4ADE80" strokeWidth="2.5" />
+          <circle cx="600" cy="275" r="24" fill="none" stroke="#4ADE80" strokeWidth="2.5" />
+          <path d="M540 225 H570 M630 225 H660 M540 325 H570 M630 325 H660" stroke="#38BDF8" strokeWidth="2" />
+          <path d="M430 185 V365 M770 185 V365" stroke="#38BDF8" strokeOpacity="0.65" strokeWidth="2" strokeDasharray="6 8" />
+
+          {/* Simulator cockpit frame pillars & glareshield */}
+          <path d="M0 0 H155 L265 440 H0 Z" fill="#172434" />
+          <path d="M1200 0 H1045 L935 440 H1200 Z" fill="#172434" />
+          <path d="M0 540 L220 490 H980 L1200 540 V720 H0 Z" fill="#1D2B3D" />
+          {/* Instrument display screens */}
+          <rect x="260" y="545" width="185" height="125" rx="10" fill="#0E2034" stroke="#38BDF8" strokeOpacity="0.55" strokeWidth="2" />
+          <rect x="505" y="545" width="190" height="125" rx="10" fill="#0E2034" stroke="#F59E0B" strokeOpacity="0.65" strokeWidth="2" />
+          <rect x="755" y="545" width="185" height="125" rx="10" fill="#0E2034" stroke="#4ADE80" strokeOpacity="0.55" strokeWidth="2" />
+          <path d="M290 618 Q 350 565 415 612" fill="none" stroke="#38BDF8" strokeWidth="3" />
+          <circle cx="600" cy="608" r="34" fill="none" stroke="#F59E0B" strokeWidth="2.5" />
+          <line x1="600" y1="608" x2="624" y2="592" stroke="#FDE68A" strokeWidth="2.5" />
+          <path d="M785 635 L825 585 L865 620 L910 572" fill="none" stroke="#4ADE80" strokeWidth="3" />
+        </svg>
+      );
+
     case 'sc-01-photometry':
     default:
       return (
@@ -348,7 +506,7 @@ export function ReignsCardBack({ className }: { className?: string }) {
     <div
       data-testid="reigns-card-back"
       className={cn(
-        'h-full w-full overflow-hidden rounded-[18px] border-2 border-[#C99B42]/70 bg-[#1A1410]',
+        'h-full w-full overflow-hidden rounded-[18px] border-2 border-[#D9B675] bg-[#EFECE4]',
         className,
       )}
     >
@@ -358,8 +516,8 @@ export function ReignsCardBack({ className }: { className?: string }) {
         className="h-full w-full block"
         aria-hidden="true"
       >
-        <rect width="260" height="280" fill="#1C1510" />
-        {/* Outer ornate frame */}
+        <rect width="260" height="280" fill="#EFECE4" />
+        {/* Outer architectural frame */}
         <rect
           x="12"
           y="12"
@@ -367,8 +525,9 @@ export function ReignsCardBack({ className }: { className?: string }) {
           height="256"
           rx="12"
           fill="none"
-          stroke="#D8A74A"
-          strokeWidth="2.5"
+          stroke="#B45309"
+          strokeOpacity="0.55"
+          strokeWidth="2"
         />
         <rect
           x="20"
@@ -377,40 +536,41 @@ export function ReignsCardBack({ className }: { className?: string }) {
           height="240"
           rx="8"
           fill="none"
-          stroke="#D8A74A"
+          stroke="#0284C7"
           strokeWidth="1"
-          strokeOpacity="0.55"
+          strokeOpacity="0.35"
         />
 
-        {/* Repeating geometric sunburst / fleur-de-light grid */}
+        {/* Repeating geometric sunburst grid */}
         {[64, 130, 196].map((cx) =>
           [66, 140, 214].map((cy) => (
             <g key={`${cx}-${cy}`} transform={`translate(${cx}, ${cy})`}>
               <polygon
                 points="0,-18 6,-6 18,0 6,6 0,18 -6,6 -18,0 -6,-6"
-                fill="#D8A74A"
-                fillOpacity="0.22"
-                stroke="#E8BA54"
+                fill="#F59E0B"
+                fillOpacity="0.16"
+                stroke="#B45309"
+                strokeOpacity="0.45"
                 strokeWidth="1.2"
               />
-              <circle cx="0" cy="0" r="4.5" fill="#F5A623" />
+              <circle cx="0" cy="0" r="4" fill="#D97706" />
             </g>
           )),
         )}
 
         {/* Central optical aperture emblem */}
-        <circle cx="130" cy="140" r="40" fill="#1C1510" stroke="#E8BA54" strokeWidth="2.2" />
+        <circle cx="130" cy="140" r="40" fill="#FFFFFF" stroke="#D97706" strokeWidth="2.2" />
         <circle
           cx="130"
           cy="140"
           r="29"
           fill="none"
-          stroke="#F5A623"
+          stroke="#0284C7"
           strokeWidth="1.4"
           strokeDasharray="4 4"
         />
-        <polygon points="130,113 151,140 130,167 109,140" fill="#F5A623" fillOpacity="0.88" />
-        <circle cx="130" cy="140" r="7" fill="#1C1510" />
+        <polygon points="130,113 151,140 130,167 109,140" fill="#F59E0B" fillOpacity="0.9" />
+        <circle cx="130" cy="140" r="7" fill="#FFFFFF" />
       </svg>
     </div>
   );
@@ -831,6 +991,271 @@ const ROLE_STYLES: Record<string, CharacterStyleSpec> = {
     glasses: 'none',
     beard: 'none',
     emblem: 'leaf',
+  },
+
+  // Scenario 4 — Optoelectronics Hall Formula Expertise
+  'Главный светотехник': {
+    archetype: 'chief-lighting-eng',
+    paletteId: 'cobalt-amber',
+    bgMain: '#1E5B88',
+    bgPattern: '#144163',
+    coat: '#1E293B',
+    coatAccent: '#F59E0B',
+    skin: '#F1C5A3',
+    hair: '#4A5568',
+    hat: 'hardhat',
+    hatColor: '#F8FAFC',
+    glasses: 'round',
+    beard: 'mustache',
+    emblem: 'bulb',
+  },
+  'Инженер-расчётчик': {
+    archetype: 'calc-engineer',
+    paletteId: 'cerulean-chalk',
+    bgMain: '#24739E',
+    bgPattern: '#195678',
+    coat: '#263445',
+    coatAccent: '#38BDF8',
+    skin: '#F4CCB0',
+    hair: '#2D2420',
+    hat: 'none',
+    glasses: 'rect',
+    beard: 'none',
+    emblem: 'prism',
+  },
+  'Технолог сборки': {
+    archetype: 'assembly-tech',
+    paletteId: 'amber-slate',
+    bgMain: '#B97226',
+    bgPattern: '#8F5519',
+    coat: '#334155',
+    coatAccent: '#FBBF24',
+    skin: '#ECC09D',
+    hair: '#3E2B22',
+    hat: 'cap',
+    hatColor: '#1E293B',
+    glasses: 'visor',
+    beard: 'none',
+    emblem: 'bolt',
+  },
+  'Специалист по КСС': {
+    archetype: 'kss-specialist',
+    paletteId: 'teal-sky',
+    bgMain: '#197D7E',
+    bgPattern: '#115B5C',
+    coat: '#E2E8F0',
+    coatAccent: '#0284C7',
+    skin: '#F5CEB2',
+    hair: '#2B221E',
+    hat: 'none',
+    glasses: 'round',
+    beard: 'goatee',
+    emblem: 'wave',
+  },
+  'Инженер-теплотехник': {
+    archetype: 'thermal-engineer',
+    paletteId: 'copper-amber',
+    bgMain: '#BD5238',
+    bgPattern: '#943D28',
+    coat: '#27303F',
+    coatAccent: '#F59E0B',
+    skin: '#EBB995',
+    hair: '#4C3629',
+    hat: 'hardhat',
+    hatColor: '#D97706',
+    glasses: 'rect',
+    beard: 'full',
+    emblem: 'bolt',
+  },
+  'Конструктор прожекторов': {
+    archetype: 'floodlight-designer',
+    paletteId: 'steel-gold',
+    bgMain: '#36607E',
+    bgPattern: '#25455C',
+    coat: '#1B2533',
+    coatAccent: '#FDE68A',
+    skin: '#F2C7A6',
+    hair: '#3A3F47',
+    hat: 'beret',
+    hatColor: '#334155',
+    glasses: 'monocle',
+    beard: 'mustache',
+    emblem: 'bulb',
+  },
+  'Метролог-фотометрист': {
+    archetype: 'photometry-metrologist',
+    paletteId: 'jade-white',
+    bgMain: '#1F7A5E',
+    bgPattern: '#155944',
+    coat: '#F1F5F9',
+    coatAccent: '#16A34A',
+    skin: '#F6CFB3',
+    hair: '#52433A',
+    hat: 'none',
+    glasses: 'round',
+    beard: 'none',
+    emblem: 'eye',
+  },
+  'Инженер эксплуатации': {
+    archetype: 'maintenance-lead',
+    paletteId: 'olive-amber',
+    bgMain: '#52734D',
+    bgPattern: '#3B5637',
+    coat: '#2C3A47',
+    coatAccent: '#F59E0B',
+    skin: '#E9B994',
+    hair: '#352B24',
+    hat: 'beanie',
+    hatColor: '#334155',
+    glasses: 'none',
+    beard: 'full',
+    emblem: 'star',
+  },
+  'Инженер АСУО': {
+    archetype: 'asuo-engineer',
+    paletteId: 'azure-emerald',
+    bgMain: '#1C6C96',
+    bgPattern: '#134E6E',
+    coat: '#1E293B',
+    coatAccent: '#4ADE80',
+    skin: '#F1C5A4',
+    hair: '#222831',
+    hat: 'none',
+    glasses: 'visor',
+    beard: 'none',
+    emblem: 'wave',
+  },
+
+  // Scenario 5 — Aviation Simulator & Visual System Models
+  'Руководитель лаборатории ЗС': {
+    archetype: 'vision-lab-head',
+    paletteId: 'deep-navy-gold',
+    bgMain: '#1A4B73',
+    bgPattern: '#113554',
+    coat: '#1E293B',
+    coatAccent: '#F59E0B',
+    skin: '#F3C9A8',
+    hair: '#CBD5E1',
+    hat: 'none',
+    glasses: 'round',
+    beard: 'mustache',
+    emblem: 'eye',
+  },
+  'Специалист по ночной визуализации': {
+    archetype: 'night-vis-specialist',
+    paletteId: 'midnight-cyan',
+    bgMain: '#1A5E7A',
+    bgPattern: '#114257',
+    coat: '#192638',
+    coatAccent: '#38BDF8',
+    skin: '#F0C2A0',
+    hair: '#242A33',
+    hat: 'none',
+    glasses: 'visor',
+    beard: 'none',
+    emblem: 'eye',
+  },
+  'Математик-колорист': {
+    archetype: 'color-mathematician',
+    paletteId: 'amber-teal',
+    bgMain: '#C78028',
+    bgPattern: '#9B601B',
+    coat: '#1E293B',
+    coatAccent: '#38BDF8',
+    skin: '#F5CEB0',
+    hair: '#3D2B22',
+    hat: 'none',
+    glasses: 'rect',
+    beard: 'goatee',
+    emblem: 'prism',
+  },
+  'Разработчик ММПЦЗ': {
+    archetype: 'mmpcz-developer',
+    paletteId: 'emerald-cyan',
+    bgMain: '#1B7B6B',
+    bgPattern: '#135B4F',
+    coat: '#263445',
+    coatAccent: '#22D3EE',
+    skin: '#F4C9AB',
+    hair: '#2C2320',
+    hat: 'beanie',
+    hatColor: '#1E3A5F',
+    glasses: 'rect',
+    beard: 'none',
+    emblem: 'wave',
+  },
+  'Инженер калибровки матриц': {
+    archetype: 'matrix-calibrator',
+    paletteId: 'sky-ochre',
+    bgMain: '#236F99',
+    bgPattern: '#175172',
+    coat: '#E2E8F0',
+    coatAccent: '#F59E0B',
+    skin: '#ECC19F',
+    hair: '#3B2F27',
+    hat: 'none',
+    glasses: 'round',
+    beard: 'none',
+    emblem: 'prism',
+  },
+  'Оптик кабины HUD': {
+    archetype: 'hud-optician',
+    paletteId: 'teal-amber-pro',
+    bgMain: '#1E6D77',
+    bgPattern: '#144E56',
+    coat: '#1F2D3D',
+    coatAccent: '#4ADE80',
+    skin: '#F2C6A5',
+    hair: '#47362C',
+    hat: 'cap',
+    hatColor: '#1E293B',
+    glasses: 'visor',
+    beard: 'mustache',
+    emblem: 'bulb',
+  },
+  'Инженер-эргономист': {
+    archetype: 'ergonomics-engineer',
+    paletteId: 'terracotta-sky',
+    bgMain: '#C25B43',
+    bgPattern: '#964330',
+    coat: '#283444',
+    coatAccent: '#FDE68A',
+    skin: '#F6D0B4',
+    hair: '#33241F',
+    hat: 'none',
+    glasses: 'round',
+    beard: 'none',
+    emblem: 'star',
+  },
+  'Испытатель тренажёра': {
+    archetype: 'simulator-test-pilot',
+    paletteId: 'slate-amber-pilot',
+    bgMain: '#2D5473',
+    bgPattern: '#1F3D55',
+    coat: '#1D3248',
+    coatAccent: '#F59E0B',
+    skin: '#EDBF9C',
+    hair: '#2E251F',
+    hat: 'peaked',
+    hatColor: '#1D3248',
+    glasses: 'shades',
+    beard: 'none',
+    emblem: 'star',
+  },
+  'Аудитор качества СОИ': {
+    archetype: 'soi-quality-auditor',
+    paletteId: 'forest-gold',
+    bgMain: '#226E54',
+    bgPattern: '#174F3C',
+    coat: '#1B2533',
+    coatAccent: '#F59E0B',
+    skin: '#F1C5A3',
+    hair: '#5A6270',
+    hat: 'fedora',
+    hatColor: '#253242',
+    glasses: 'monocle',
+    beard: 'goatee',
+    emblem: 'eye',
   },
 };
 

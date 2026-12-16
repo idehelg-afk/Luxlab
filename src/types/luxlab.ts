@@ -73,6 +73,8 @@ export interface ReignsScenario {
   unlockedByDefault: boolean;
   unlockCourseId: CourseId;
   unlockModuleNumber: number;
+  requiredModuleCount?: number;
+  courseTitle?: string;
   rewardXp: number;
   rewardLux: number;
   cards: ReignsCard[];

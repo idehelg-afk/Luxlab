@@ -228,11 +228,12 @@ describe('LessonRunner, OpticalBenchHero & SwipeCardDeck UI smoke tests', () => 
     expect(screen.getByTestId('lesson-combo-multiplier')).toHaveTextContent('КОМБО x1.5');
   });
 
-  it('renders OpticalBenchHero and recalculates illuminance live when beam angle and distance change', () => {
+  it('renders clean Light Studio OpticalBenchHero and switches Kelvin presets 2700K / 4000K / 6500K live', () => {
     const baseCourse = COURSES[0];
     const firstModule = baseCourse.modules[0];
+    const onKelvinChange = vi.fn();
 
-    render(
+    const { container } = render(
       <OpticalBenchHero
         recommendedCourse={baseCourse}
         recommendedModule={firstModule}
@@ -245,23 +246,21 @@ describe('LessonRunner, OpticalBenchHero & SwipeCardDeck UI smoke tests', () => 
         onContinueShift={() => {}}
         onStartMistakes={() => {}}
         onOpenFormulaTrainer={() => {}}
+        onKelvinChange={onKelvinChange}
       />,
     );
 
-    // Default: 60 deg, r = 2.0 m -> E0 = 356 lx
-    expect(screen.getByTestId('bench-illuminance')).toHaveTextContent('356 лк');
+    const sphereEl = () => container.querySelector('[data-kelvin]') as HTMLElement | null;
+    expect(sphereEl()).toHaveAttribute('data-kelvin', '2700');
+    expect(screen.queryByTestId('bench-illuminance')).not.toBeInTheDocument();
 
-    // Narrow beam 24 deg at r = 2.0 m -> higher illuminance (2185 lx)
-    fireEvent.click(screen.getByTestId('beam-angle-24'));
-    expect(screen.getByTestId('bench-illuminance')).toHaveTextContent('2185 лк');
+    fireEvent.click(screen.getByTestId('kelvin-preset-4000'));
+    expect(sphereEl()).toHaveAttribute('data-kelvin', '4000');
+    expect(onKelvinChange).toHaveBeenLastCalledWith(4000);
 
-    // Wide beam 100 deg at r = 2.0 m -> lower illuminance (134 lx)
-    fireEvent.click(screen.getByTestId('beam-angle-100'));
-    expect(screen.getByTestId('bench-illuminance')).toHaveTextContent('134 лк');
-
-    // Increase distance to 4.0 m -> inverse-square drop by 4x (535 / 16 ≈ 33 lx)
-    fireEvent.click(screen.getByTestId('beam-dist-4'));
-    expect(screen.getByTestId('bench-illuminance')).toHaveTextContent('33 лк');
+    fireEvent.click(screen.getByTestId('kelvin-preset-6500'));
+    expect(sphereEl()).toHaveAttribute('data-kelvin', '6500');
+    expect(onKelvinChange).toHaveBeenLastCalledWith(6500);
   });
 
   it('guards SwipeCardDeck against duplicate keyboard swipe commits on the same card', () => {

@@ -26,7 +26,7 @@ function collectSourceFiles(dir: string): string[] {
   return out;
 }
 
-describe('LuxLab v5 — Optical Lens Sphere, Light Studio + Dark Lab UI & Guardrails', () => {
+describe('LuxLab v6 — Optical Lens Sphere, Unified Light Studio UI & Guardrails', () => {
   it('exports valid GLSL ES 1.00 optical lens shaders with Fresnel, caustics, dithering and Kelvin/scroll uniforms', () => {
     expect(KELVIN_VERTEX_SHADER).toContain('a_position');
     expect(KELVIN_FRAGMENT_SHADER).toContain('GL_FRAGMENT_PRECISION_HIGH');
@@ -178,7 +178,7 @@ describe('LuxLab v5 — Optical Lens Sphere, Light Studio + Dark Lab UI & Guardr
     }
   });
 
-  it('supports interactive Reigns mini-demo in OpticalBenchHero updating KelvinLightSphere temperature', () => {
+  it('renders clean Light Studio Hero without dark Optical Lab and updates KelvinLightSphere temperature', () => {
     const baseCourse = COURSES[0];
     const firstModule = baseCourse.modules[0];
 
@@ -198,19 +198,21 @@ describe('LuxLab v5 — Optical Lens Sphere, Light Studio + Dark Lab UI & Guardr
       />,
     );
 
-    expect(screen.getByTestId('hero-reigns-demo')).toBeInTheDocument();
+    expect(screen.queryByTestId('hero-reigns-demo')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('bench-illuminance')).not.toBeInTheDocument();
 
     const sphereEl = () => container.querySelector('[data-kelvin]') as HTMLElement | null;
     expect(sphereEl()).toBeInTheDocument();
-
-    fireEvent.click(screen.getByTestId('hero-demo-choice-left'));
     expect(sphereEl()).toHaveAttribute('data-kelvin', '2700');
 
-    fireEvent.click(screen.getByTestId('hero-demo-choice-right'));
+    fireEvent.click(screen.getByTestId('kelvin-preset-4000'));
+    expect(sphereEl()).toHaveAttribute('data-kelvin', '4000');
+
+    fireEvent.click(screen.getByTestId('kelvin-preset-6500'));
     expect(sphereEl()).toHaveAttribute('data-kelvin', '6500');
   });
 
-  it('renders 5-course Bento grid and 2-column Learning Path with module nodes in CourseMapScreen', () => {
+  it('renders 5-course Bento grid, Learning Path modules and culminating Final Boss card in CourseMapScreen', () => {
     const userState = createDefaultUserState();
 
     render(
@@ -228,6 +230,7 @@ describe('LuxLab v5 — Optical Lens Sphere, Light Studio + Dark Lab UI & Guardr
     expect(pathEl.querySelectorAll('[data-testid^="learning-path-node-"]').length).toBe(
       COURSES[0].modules.length,
     );
+    expect(screen.getByTestId('learning-path-final-boss')).toBeInTheDocument();
   });
 
   it('wires mistake review action inside ProfileScreen Bento layout', () => {
@@ -250,7 +253,7 @@ describe('LuxLab v5 — Optical Lens Sphere, Light Studio + Dark Lab UI & Guardr
     expect(onStartMistakes).toHaveBeenCalledTimes(1);
   });
 
-  it('enforces strict v5 design-system guardrails across all src/ files, globals.css and index.html', () => {
+  it('enforces strict v6 unified light studio design-system guardrails across all src/ files, globals.css and index.html', () => {
     const srcRoot = path.resolve(__dirname, '../..');
     const repoRoot = path.resolve(srcRoot, '..');
     const files = collectSourceFiles(srcRoot);
@@ -276,7 +279,14 @@ describe('LuxLab v5 — Optical Lens Sphere, Light Studio + Dark Lab UI & Guardr
         'animate-' + 'pulse',
         'hover:scale-' + '105',
         'strokeWidth=\\{2\\.25\\}',
+        '#0F11' + '15',
+        '#1619' + '20',
+        '#1C20' + '29',
+        'lab-' + 'surface',
+        'lab-' + 'card',
+        'btn-tactile-' + 'dark',
       ].join('|'),
+      'i',
     );
 
     const violations: string[] = [];
@@ -298,7 +308,7 @@ describe('LuxLab v5 — Optical Lens Sphere, Light Studio + Dark Lab UI & Guardr
 
       const cssMatch = content.match(forbiddenCssRe);
       if (cssMatch) {
-        violations.push(`${rel}: forbidden utility "${cssMatch[0]}"`);
+        violations.push(`${rel}: forbidden utility or dark lab token "${cssMatch[0]}"`);
       }
     }
 
@@ -323,7 +333,9 @@ describe('LuxLab v5 — Optical Lens Sphere, Light Studio + Dark Lab UI & Guardr
 
     const globalsCss = fs.readFileSync(path.join(srcRoot, 'globals.css'), 'utf8');
     expect(globalsCss).toContain('#F7F6F2');
-    expect(globalsCss).toContain('#0F1115');
+    expect(globalsCss).not.toContain('#0F1115');
+    expect(globalsCss).not.toContain('#161920');
+    expect(globalsCss).not.toContain('lab-surface');
     expect(globalsCss).toContain('"Onest"');
     expect(globalsCss).toContain('"JetBrains Mono"');
 

@@ -1,38 +1,39 @@
 # LuxLab — Project Guide (`AGENTS.md`)
 
-Adaptive Desktop + Mobile PWA («Инженерная студия светотехники»): 5 контентных банков (1 091 задание, 43 модуля), гладкая WebGL-линза цветовой температуры Кельвинов, интерактивная тёмная Оптическая лаборатория с фотометрическим стендом, полноэкранный карточный симулятор *Reigns* и четырёхслойная система мотивации (комбо-множитель, ежедневные контракты, звания инженера и витрина оптических приборов).
+Adaptive Desktop + Mobile PWA («Инженерная студия светотехники»): 5 контентных банков (1 091 задание, 43 модуля), единая светлая студийная палитра (`#F7F6F2` / `#FFFFFF` / `#111317`), гладкая WebGL-линза цветовой температуры Кельвинов, 5 финальных боссов карточного симулятора *Reigns* (по 1 на каждый курс, 45 уникальных ролей) и четырёхслойная система мотивации (комбо-множитель, ежедневные контракты, звания инженера и витрина оптических приборов). Подробное руководство для преподавателя и защиты проекта — в `docs/HOW_IT_WORKS.md`.
 
 ## 1. Структура модулей
 
-- `.agents/mcp_config.json`, `components.json` (`@react-bits`, `@magicui`), `.agent/rules/luxlab-design-system.md` — настройки MCP, реестров компонентов и правила дизайн-системы v5.
-- `scripts/parse_content.py` + `scripts/test_parse_content.py` — Python-конвейер (`python-docx`) парсинга 5 `.docx` из `docs/raw/` в `content/md/*.md` и `content/json/{questions,courses}.json` (ровно `80 + 180 + 273 + 269 + 289 = 1091` вопрос).
-- `content/json/` — статические банки: `courses.json`, `reigns_scenarios.json` (3 сценария по 9 карточек), `questions.json` (динамический чанк Vite).
+- `.agents/mcp_config.json`, `components.json` (`@react-bits`, `@magicui`), `.agent/rules/luxlab-design-system.md` — настройки MCP, реестров компонентов и правила дизайн-системы.
+- `docs/HOW_IT_WORKS.md` — подробное руководство по устройству приложения, всем 5 финальным боссам *Reigns* и сценарию быстрой проверки преподавателем.
+- `scripts/parse_content.py` + `scripts/test_parse_content.py` — Python-конвейер (`python-docx`) парсинга 5 `.docx` из `docs/raw/` в `content/md/*.md` и `content/json/{questions,courses}.json` (ровно `80 + 180 + 273 + 269 + 289 = 1091` вопрос; `LINKED_SCENARIOS` привязывает финальных боссов к последним модулям 5 курсов).
+- `content/json/` — статические банки: `courses.json`, `reigns_scenarios.json` (5 финальных боссов по 9 карточек = 45 карточек), `questions.json` (динамический чанк Vite).
 - `public/` — PWA-ресурсы: `manifest.webmanifest`, `sw.js`, `icons/{icon.svg,icon-192.png,icon-512.png}`.
-- `src/globals.css` (импортируется через `src/index.css`) — CSS-токены v5 (Светлая студия `#F7F6F2`/`#FFFFFF`/`#111317` + Тёмная оптическая лаборатория `#0F1115`, шрифты `Onest` + `JetBrains Mono` с `.tabular-nums`, строгая палитра Кельвинов).
+- `src/globals.css` (импортируется через `src/index.css`) — CSS-токены единой светлой студии (`#F7F6F2`/`#FFFFFF`/`#F0EEE9`/`#E4E2DC`/`#111317`, шрифты `Onest` + `JetBrains Mono` с `.tabular-nums`, строгая палитра Кельвинов; 0 тёмных блоков `#0F1115`/`#161920`).
 - `src/hooks/useLenis.ts` — плавный инерционный скролл Lenis с автоотключением при `prefers-reduced-motion` и паузой в модальных/полноэкранных режимах.
 - `src/types/luxlab.ts`, `src/data/` (`contentLoader.ts`, `glossary.ts`), `src/lib/` (`answerChecker.ts`, `lessonEngine.ts`, `motivation.ts`, `reignsEngine.ts`, `storage.ts` + unit-тесты в `src/lib/__tests__/`).
 - `src/components/`:
   - `ui/` — `button.tsx`, `badge.tsx`, `progress.tsx`, `tabs.tsx`, `drawer.tsx` (`vaul`), `blur-fade.tsx`, `number-ticker.tsx`, `scroll-progress.tsx` (2px индикатор скролла в цвете текущей температуры Кельвина); также `SpotlightCard.tsx` и `CountUp.tsx`.
-  - `layout/` — `DesktopSidebar.tsx` (`DesktopHeader` — плавающая `backdrop-blur-md` панель `max-w-[1600px]` с `layoutId` и адаптацией светлый/тёмный; алиас `DesktopSidebar`), `TopInstrumentBar.tsx` (`lg:hidden`) и `BottomNav.tsx` (`lg:hidden`, `layoutId`, `pb-safe`).
+  - `layout/` — `DesktopSidebar.tsx` (`DesktopHeader` — светлая плавающая `backdrop-blur-md` панель `max-w-[1600px]` с `layoutId`; алиас `DesktopSidebar`), `TopInstrumentBar.tsx` (`lg:hidden`) и `BottomNav.tsx` (`lg:hidden`, `layoutId`, `pb-safe`).
   - `courses/`:
-    - `KelvinLightSphere.tsx` — WebGL (GLSL ES 1.00, `alpha: true`): гладкая оптическая линза с мягкими каустиками, бликами и стеклянным контуром Френеля на `#F7F6F2` (без кратерного FBM), параллакс по скроллу и курсору, `dpr <= 1.5`, `IntersectionObserver`, `prefers-reduced-motion`, recovery `webglcontextlost`/`restored`, CSS fallback.
-    - `OpticalBenchHero.tsx` — Светлый Hero `min-h-[84dvh]` поверх `KelvinLightSphere` + полноширинная тёмная секция «Оптическая лаборатория» (`#0F1115`, `rounded-[28px]`, `scale: 0.96 -> 1`) со стопкой *Reigns* (`hero-reigns-demo`) и фотометрическим стендом $E_0 = I/r^2$ (`NumberTicker`).
-    - `CourseMapScreen.tsx` — Bento-панель статуса и «Заданий дня», асимметричная Bento-сетка 5 курсов (`SpotlightCard`, 2+3 на десктопе) и 2-колоночная карта модулей (`learning-path`, фильтр этапов, чекпоинты *Reigns*).
-    - `CourseSvgSchematics.tsx`, `DailyQuestsPanel.tsx`, `GlossaryDrawer.tsx` (широкий светлый справочник с поиском, `layoutId`-фильтрами, сеткой карточек на ПК и аккордеоном на мобилке), `LessonRunner.tsx` (`100dvh` фокус-режим, 2-колоночный split-screen на ПК, `JetBrains Mono` формулы, `1–4`/`Enter`), `QuestionRenderers.tsx`, `FeedbackDrawer.tsx`.
-  - `reigns/` — `ReignsArtwork.tsx`, `ReignsScreen.tsx` (полноэкранная тёмная лаборатория `#0F1115`: 3 постера выбора + 3-зонная сцена на ПК со шкалами, 3D-стопкой карт и панелью живой оптической реакции), `ScaleMeters.tsx`, `SwipeCardDeck.tsx`.
-  - `profile/` — `ProfileScreen.tsx` (12-колоночная светлая Bento-сетка с `CountUp` и блоком «Повторение ошибок»), `ArtifactsVault.tsx`, `ActivityHeatmap.tsx`, `LeagueLeaderboard.tsx` (контролируемый переключатель лиг с `layoutId`).
+    - `KelvinLightSphere.tsx` — WebGL (GLSL ES 1.00, `alpha: true`): гладкая оптическая линза с мягкими каустиками, бликами и стеклянным контуром Френеля на `#F7F6F2`, параллакс по скроллу и курсору, `dpr <= 1.5`, `IntersectionObserver`, `prefers-reduced-motion`, recovery `webglcontextlost`/`restored`, CSS fallback.
+    - `OpticalBenchHero.tsx` — чистый светлый Hero поверх `KelvinLightSphere` (заголовок, прогресс текущего модуля, CTA-кнопки и переключатель `2700K / 4000K / 6500K`, без удалённой тёмной Оптической лаборатории).
+    - `CourseMapScreen.tsx` — Bento-панель статуса и «Заданий дня», асимметричная Bento-сетка 5 курсов (`SpotlightCard`, 2+3 на десктопе) и 2-колоночная карта модулей (`learning-path`, фильтр этапов, светлая карточка статуса и кульминационный узел `learning-path-final-boss` в конце каждого курса).
+    - `CourseSvgSchematics.tsx`, `DailyQuestsPanel.tsx`, `GlossaryDrawer.tsx`, `LessonRunner.tsx` (`100dvh` фокус-режим, 2-колоночный split-screen на ПК, `JetBrains Mono` формулы, `1–4`/`Enter`), `QuestionRenderers.tsx`, `FeedbackDrawer.tsx`.
+  - `reigns/` — `ReignsArtwork.tsx` (5 векторных сцен и 45 уникальных портретов), `ReignsScreen.tsx` (светлая студийная галерея 5 финальных боссов с плашкой «Демо-режим (для проверки преподавателем)» + 3-зонная сцена игры), `ScaleMeters.tsx`, `SwipeCardDeck.tsx`.
+  - `profile/` — `ProfileScreen.tsx` (12-колоночная светлая Bento-сетка с `CountUp` и блоком «Повторение ошибок»), `ArtifactsVault.tsx`, `ActivityHeatmap.tsx`, `LeagueLeaderboard.tsx`.
 
 ## 2. Контракты данных
 
 - **`LuxQuestion`:** `correctAnswer` хранится по значению (не по букве позиции). Для `matching` элементы `options` маркируются `L::` / `R::`, `correctAnswer` — пары `"<L> => <R>"`.
-- **`ReignsScenario`:** `unlockedByDefault || demoMode || unlockedScenarioIds.includes(id) || completedModules.includes("<courseId>:<moduleNumber>")`.
+- **`ReignsScenario`:** `unlockedByDefault || demoMode || unlockedScenarioIds.includes(id)` либо прохождение всех модулей `1..requiredModuleCount` курса `unlockCourseId` (с обратной совместимостью по `unlockModuleNumber`, если `requiredModuleCount` не задан); прогресс допуска рассчитывается через `getScenarioUnlockProgress`.
 - **`localStorage`:** версионированный ключ `luxlab_state_v1` (`version: 1`) с обратной совместимостью.
 
 ## 3. Дизайн-инварианты (`.agent/rules/luxlab-design-system.md`)
 
-- **Светлая студия + Тёмная оптическая лаборатория:** `#F7F6F2` / `#FFFFFF` / `#111317` для основного интерфейса; `#0F1115` / `#161920` / `#F3F5F8` для Оптической лаборатории и *Reigns*. Типографика: **`Onest`** + **`JetBrains Mono`** (`.tabular-nums`). Глобальный `<MotionConfig reducedMotion="user">` в `src/App.tsx`.
-- **Палитра Кельвинов:** `2700K` `#F59E0B`, `4000K` `#111317`/`#F3F5F8`, `6500K` `#0284C7`/`#7DD3FC`, успех `#16A34A`/`#4ADE80`, ошибка `#DC2626`/`#F87171`.
-- **Анти-слоп запреты (`kelvinSphereAndBrilliant.test.tsx`):** 0 эмодзи, 0 фиолетовых/розовых/неоновых цветов (`purple/violet/indigo/fuchsia/pink/rose`), 0 `Inter`/`Roboto`/`Arial`, 0 `animate-bounce`/`animate-pulse`/`hover:scale-105`, единый `lucide-react` `strokeWidth={1.75}`.
+- **Единая светлая студия:** `#F7F6F2` / `#FFFFFF` / `#F0EEE9` / `#E4E2DC` / `#111317` во всех разделах без исключения (0 вхождений `#0F1115`, `#161920`, `.lab-surface`). Типографика: **`Onest`** + **`JetBrains Mono`** (`.tabular-nums`). Глобальный `<MotionConfig reducedMotion="user">` в `src/App.tsx`.
+- **Палитра Кельвинов:** `2700K` `#F59E0B`, `4000K` `#111317`, `6500K` `#0284C7`, успех `#16A34A`, ошибка `#DC2626`.
+- **Анти-слоп запреты (`kelvinSphereAndBrilliant.test.tsx`):** 0 эмодзи, 0 фиолетовых/розовых/неоновых цветов (`purple/violet/indigo/fuchsia/pink/rose`), 0 `Inter`/`Roboto`/`Arial`, 0 `animate-bounce`/`animate-pulse`/`hover:scale-105`, 0 `#0F1115`/`#161920`/`lab-surface`, единый `lucide-react` `strokeWidth={1.75}`.
 
 ## 4. Команды проверки
 

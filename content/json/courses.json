@@ -15,8 +15,7 @@
           "theory",
           "restoration",
           "trap"
-        ],
-        "linkedScenarioId": "sc-01-photometry"
+        ]
       },
       {
         "moduleNumber": 2,
@@ -26,8 +25,7 @@
           "theory",
           "restoration",
           "trap"
-        ],
-        "linkedScenarioId": "sc-01-photometry"
+        ]
       },
       {
         "moduleNumber": 3,
@@ -107,7 +105,8 @@
           "theory",
           "restoration",
           "trap"
-        ]
+        ],
+        "linkedScenarioId": "sc-01-photometry"
       }
     ]
   },
@@ -217,7 +216,8 @@
           "recognition",
           "restoration",
           "trap"
-        ]
+        ],
+        "linkedScenarioId": "sc-04-formulas"
       }
     ]
   },
@@ -238,8 +238,7 @@
           "recognition",
           "restoration",
           "trap"
-        ],
-        "linkedScenarioId": "sc-02-colorimetry"
+        ]
       },
       {
         "moduleNumber": 2,
@@ -327,7 +326,8 @@
           "recognition",
           "restoration",
           "trap"
-        ]
+        ],
+        "linkedScenarioId": "sc-02-colorimetry"
       }
     ]
   },
@@ -348,8 +348,7 @@
           "recognition",
           "restoration",
           "trap"
-        ],
-        "linkedScenarioId": "sc-03-vision-norms"
+        ]
       },
       {
         "moduleNumber": 2,
@@ -423,7 +422,8 @@
           "recognition",
           "restoration",
           "trap"
-        ]
+        ],
+        "linkedScenarioId": "sc-03-vision-norms"
       }
     ]
   },
@@ -499,7 +499,8 @@
           "recognition",
           "restoration",
           "trap"
-        ]
+        ],
+        "linkedScenarioId": "sc-05-vision-models"
       }
     ]
   }
