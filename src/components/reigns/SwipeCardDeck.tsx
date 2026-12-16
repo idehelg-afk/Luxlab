@@ -89,7 +89,7 @@ export function SwipeCardDeck({
 
   return (
     <div className="space-y-3">
-      {/* Iconic Reigns Portrait Card Stack (exact 260:280 card proportion) */}
+      {/* Iconic Reigns Portrait Card Stack */}
       <div className="relative mx-auto h-[244px] w-[226px] sm:h-[292px] sm:w-[271px] select-none">
         {thirdCard && (
           <div
@@ -123,7 +123,7 @@ export function SwipeCardDeck({
         </AnimatePresence>
       </div>
 
-      {/* High-contrast Reigns choice buttons */}
+      {/* High-contrast tactile Reigns choice buttons */}
       <div className="grid grid-cols-2 gap-2.5">
         <button
           type="button"
@@ -132,10 +132,10 @@ export function SwipeCardDeck({
           onMouseLeave={() => handleHoverPreview(null)}
           onFocus={() => handleHoverPreview('left')}
           onBlur={() => handleHoverPreview(null)}
-          className="flex min-h-[50px] items-center justify-start gap-2 rounded-[12px] border border-[#24190C]/35 bg-[#382815] px-3 py-2 text-left text-[#F8FAFC] shadow-sm hover:bg-[#4A351D] active:scale-[0.98] cursor-pointer"
+          className="flex min-h-[50px] items-center justify-start gap-2 rounded-[12px] border border-[#24190C] border-b-[3px] bg-[#382815] px-3 py-2 text-left text-[#F5F7FA] hover:bg-[#4A351D] active:translate-y-[2px] active:border-b cursor-pointer"
         >
-          <ArrowLeft className="h-4 w-4 shrink-0 text-[#F5A623]" strokeWidth={2.2} />
-          <span className="text-xs font-semibold leading-tight text-[#F8FAFC]">
+          <ArrowLeft className="h-4 w-4 shrink-0 text-[#FFB347]" strokeWidth={1.75} />
+          <span className="text-xs font-semibold leading-tight text-[#F5F7FA]">
             {card.left.label}
           </span>
         </button>
@@ -147,12 +147,12 @@ export function SwipeCardDeck({
           onMouseLeave={() => handleHoverPreview(null)}
           onFocus={() => handleHoverPreview('right')}
           onBlur={() => handleHoverPreview(null)}
-          className="flex min-h-[50px] items-center justify-end gap-2 rounded-[12px] border border-[#24190C]/35 bg-[#382815] px-3 py-2 text-right text-[#F8FAFC] shadow-sm hover:bg-[#4A351D] active:scale-[0.98] cursor-pointer"
+          className="flex min-h-[50px] items-center justify-end gap-2 rounded-[12px] border border-[#24190C] border-b-[3px] bg-[#382815] px-3 py-2 text-right text-[#F5F7FA] hover:bg-[#4A351D] active:translate-y-[2px] active:border-b cursor-pointer"
         >
-          <span className="text-xs font-semibold leading-tight text-[#F8FAFC]">
+          <span className="text-xs font-semibold leading-tight text-[#F5F7FA]">
             {card.right.label}
           </span>
-          <ArrowRight className="h-4 w-4 shrink-0 text-[#F5A623]" strokeWidth={2.2} />
+          <ArrowRight className="h-4 w-4 shrink-0 text-[#FFB347]" strokeWidth={1.75} />
         </button>
       </div>
     </div>
@@ -229,7 +229,7 @@ function DraggableReignsCard({
       animate="animate"
       exit="exit"
       transition={{ type: 'spring', stiffness: 390, damping: 28 }}
-      className="absolute inset-0 cursor-grab overflow-hidden rounded-[18px] border-[3px] border-[#382815] bg-[#1C1510] shadow-[0_14px_30px_rgba(28,25,23,0.45)] active:cursor-grabbing touch-pan-y"
+      className="absolute inset-0 cursor-grab overflow-hidden rounded-[18px] border-[3px] border-[#382815] bg-[#1C1510] active:cursor-grabbing touch-pan-y"
     >
       {/* Colorful Reigns geometric character portrait */}
       <ReignsCharacterPortrait role={card.role} scenarioId={scenarioId} className="h-full w-full" />
@@ -238,12 +238,12 @@ function DraggableReignsCard({
       <motion.div
         style={{ opacity: hoveredDir === 'left' ? 1 : leftBannerOpacity }}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 z-20 bg-[#1C1612]/92 px-4 py-3 text-left shadow-md"
+        className="pointer-events-none absolute inset-x-0 top-0 z-20 border-b border-white/15 bg-[#1C1612]/95 px-4 py-3 text-left"
       >
-        <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#F5A623]">
+        <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#FFB347]">
           &lt;- ВЛЕВО
         </div>
-        <div className="mt-0.5 text-sm font-semibold leading-snug text-[#F8FAFC]">
+        <div className="mt-0.5 text-sm font-semibold leading-snug text-[#F5F7FA]">
           {card.left.label}
         </div>
       </motion.div>
@@ -252,12 +252,12 @@ function DraggableReignsCard({
       <motion.div
         style={{ opacity: hoveredDir === 'right' ? 1 : rightBannerOpacity }}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 z-20 bg-[#1C1612]/92 px-4 py-3 text-right shadow-md"
+        className="pointer-events-none absolute inset-x-0 top-0 z-20 border-b border-white/15 bg-[#1C1612]/95 px-4 py-3 text-right"
       >
-        <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#F5A623]">
+        <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#FFB347]">
           ВПРАВО -&gt;
         </div>
-        <div className="mt-0.5 text-sm font-semibold leading-snug text-[#F8FAFC]">
+        <div className="mt-0.5 text-sm font-semibold leading-snug text-[#F5F7FA]">
           {card.right.label}
         </div>
       </motion.div>

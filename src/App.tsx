@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { MotionConfig } from 'motion/react';
 import {
   buyStreakFreeze,
   claimDailyQuest,
@@ -148,7 +149,8 @@ export function App() {
   const isReignsTab = !activeLesson && activeTab === 'reigns';
 
   return (
-    <div className="editorial-canvas flex min-h-dvh flex-col text-[var(--text-primary)]">
+    <MotionConfig reducedMotion="user">
+      <div className="editorial-canvas flex min-h-dvh flex-col bg-[#0E1012] text-[var(--text-primary)]">
       <DesktopHeader
         userState={userState}
         activeTab={activeTab}
@@ -226,7 +228,8 @@ export function App() {
       )}
 
       <GlossaryDrawer open={glossaryOpen} onOpenChange={setGlossaryOpen} />
-    </div>
+      </div>
+    </MotionConfig>
   );
 }
 

@@ -348,7 +348,7 @@ export function ReignsCardBack({ className }: { className?: string }) {
     <div
       data-testid="reigns-card-back"
       className={cn(
-        'h-full w-full overflow-hidden rounded-[18px] border-2 border-[#C99B42]/70 bg-[#1A1410] shadow-xl',
+        'h-full w-full overflow-hidden rounded-[18px] border-2 border-[#C99B42]/70 bg-[#1A1410]',
         className,
       )}
     >

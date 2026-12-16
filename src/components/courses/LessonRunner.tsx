@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+﻿import { useCallback, useEffect, useState } from 'react';
 import { ArrowLeft, CheckCircle2, Flame, RotateCcw, Sparkles } from 'lucide-react';
 import { motion } from 'motion/react';
 import { checkAnswer } from '@/lib/answerChecker';
@@ -253,11 +253,11 @@ export function LessonRunner({
         : 100;
 
     return (
-      <section className="mx-auto max-w-2xl py-6">
-        <div className="editorial-card rounded-[22px] p-6 sm:p-8 space-y-6">
+      <section className="mx-auto max-w-2xl py-6 text-left">
+        <div className="brilliant-card rounded-[20px] p-6 sm:p-8 space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-[var(--status-ok)]">
-              <CheckCircle2 className="h-5 w-5" strokeWidth={2.2} />
+            <div className="flex items-center gap-2 text-[#2FD08F]">
+              <CheckCircle2 className="h-5 w-5" strokeWidth={1.75} />
               <span className="font-mono text-xs font-semibold uppercase tracking-[0.12em]">
                 Урок завершён
               </span>
@@ -266,53 +266,54 @@ export function LessonRunner({
           </div>
 
           <div className="space-y-1.5">
-            <h2 className="font-[var(--font-display)] text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#F8FAFC]">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#F5F7FA]">
               {title}
             </h2>
-            {subtitle && <p className="text-sm text-[#C8D1DF]">{subtitle}</p>}
+            {subtitle && <p className="text-sm text-[#B8C1CC]">{subtitle}</p>}
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-[14px] border border-white/10 bg-[#0E131C] p-3.5 text-center">
-              <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#C8D1DF]">
+          {/* Hairline-divided KPI strip (zero nested cards) */}
+          <div className="grid grid-cols-2 divide-y divide-white/[0.08] border-y border-white/[0.08] sm:grid-cols-4 sm:divide-y-0 sm:divide-x">
+            <div className="py-3.5 pr-3">
+              <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#B8C1CC]">
                 Точность
               </div>
-              <div className="mt-1 font-mono text-xl font-bold text-[#F8FAFC] tabular-nums">
+              <div className="mt-1 font-mono text-xl font-bold text-[#F5F7FA] tabular-nums">
                 {accuracy}%
               </div>
             </div>
-            <div className="rounded-[14px] border border-white/10 bg-[#0E131C] p-3.5 text-center">
-              <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#C8D1DF]">
+            <div className="py-3.5 sm:px-3">
+              <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#B8C1CC]">
                 Лучшая серия
               </div>
-              <div className="mt-1 font-mono text-xl font-bold text-[var(--accent-cyan)] tabular-nums">
+              <div className="mt-1 font-mono text-xl font-bold text-[#7DD3FC] tabular-nums">
                 {bestComboInLesson}
               </div>
             </div>
-            <div className="rounded-[14px] border border-[var(--accent-primary)]/35 bg-[var(--accent-soft)] p-3.5 text-center">
-              <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--accent-primary)]">
+            <div className="py-3.5 pr-3 sm:px-3">
+              <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#FFB347]">
                 Награда XP
               </div>
-              <div className="mt-1 font-mono text-xl font-bold text-[var(--accent-primary)] tabular-nums">
+              <div className="mt-1 font-mono text-xl font-bold text-[#FFB347] tabular-nums">
                 +{earnedRewards.xp}
               </div>
             </div>
-            <div className="rounded-[14px] border border-white/10 bg-[#0E131C] p-3.5 text-center">
-              <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#C8D1DF]">
+            <div className="py-3.5 sm:pl-3">
+              <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#B8C1CC]">
                 Люксы
               </div>
-              <div className="mt-1 font-mono text-xl font-bold text-[#F8FAFC] tabular-nums">
+              <div className="mt-1 font-mono text-xl font-bold text-[#F5F7FA] tabular-nums">
                 +{earnedRewards.lux}
               </div>
             </div>
           </div>
 
           {session.missedIds.length > 0 && (
-            <div className="flex items-center gap-2.5 rounded-[12px] border border-white/10 bg-[#0E131C] px-4 py-3 text-xs text-[#C8D1DF]">
-              <Sparkles className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" strokeWidth={2} />
+            <div className="flex items-center gap-2.5 text-xs text-[#B8C1CC]">
+              <Sparkles className="h-4 w-4 shrink-0 text-[#FFB347]" strokeWidth={1.75} />
               <span>
                 Ошибочных шагов отработано повторно:{' '}
-                <strong className="font-mono tabular-nums text-[#F8FAFC]">
+                <strong className="font-mono tabular-nums text-[#F5F7FA]">
                   {session.missedIds.length}
                 </strong>
               </span>
@@ -323,7 +324,7 @@ export function LessonRunner({
             variant="primary"
             size="lg"
             onClick={onExit}
-            className="h-12 w-full rounded-full text-sm font-semibold"
+            className="h-12 w-full rounded-[14px] text-sm"
           >
             Вернуться к курсам
           </Button>
@@ -341,31 +342,31 @@ export function LessonRunner({
     currentItem.question.type === 'multiple_choice';
 
   return (
-    <section className="mx-auto max-w-3xl space-y-5 pb-8">
-      {/* Clean Focused Top Progress Bar */}
-      <div className="editorial-card rounded-[18px] p-4 sm:p-5 space-y-3">
+    <section className="mx-auto max-w-3xl space-y-5 pb-8 text-left">
+      {/* Focused Top Progress Bar */}
+      <div className="brilliant-card rounded-[16px] p-4 sm:p-5 space-y-3">
         <div className="flex items-center gap-3">
           <Button
-            variant="outline"
+            variant="secondary"
             size="icon"
             onClick={onExit}
             aria-label="Выйти из урока"
-            className="h-9 w-9 shrink-0 rounded-full"
+            className="h-9 w-9 shrink-0 rounded-[10px]"
           >
-            <ArrowLeft className="h-4 w-4" strokeWidth={2} />
+            <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
           </Button>
 
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-2">
-              <span className="truncate font-[var(--font-display)] text-sm font-semibold text-[#F8FAFC] sm:text-base">
+              <span className="truncate font-display text-sm font-semibold text-[#F5F7FA] sm:text-base">
                 {title}
               </span>
-              <span className="shrink-0 font-mono text-xs font-bold text-[#F8FAFC] tabular-nums">
+              <span className="shrink-0 font-mono text-xs font-bold text-[#F5F7FA] tabular-nums">
                 {session.currentIndex + 1} / {session.queue.length}
               </span>
             </div>
             {subtitle && (
-              <div className="truncate font-mono text-[11px] text-[#C8D1DF]">{subtitle}</div>
+              <div className="truncate font-mono text-[11px] text-[#B8C1CC]">{subtitle}</div>
             )}
           </div>
         </div>
@@ -374,7 +375,7 @@ export function LessonRunner({
           value={progressPct}
           showTicks={false}
           aria-label="Прогресс урока"
-          indicatorClassName="bg-[var(--accent-cyan)]"
+          indicatorClassName="bg-[#7DD3FC]"
           className="h-2 rounded-full"
         />
 
@@ -382,15 +383,15 @@ export function LessonRunner({
           <div className="flex items-center gap-2">
             <span
               data-testid="lesson-combo-counter"
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#0B0D11] px-3 py-1 text-[#F8FAFC]"
+              className="inline-flex items-center gap-1.5 rounded-[9px] border border-white/[0.09] bg-[#0E1012] px-3 py-1 text-[#F5F7FA]"
             >
               <Flame
                 className={
                   combo > 0
-                    ? 'h-3.5 w-3.5 text-[var(--accent-coral)]'
-                    : 'h-3.5 w-3.5 text-[#93A1B8]'
+                    ? 'h-3.5 w-3.5 text-[#E5534B]'
+                    : 'h-3.5 w-3.5 text-[#8490A0]'
                 }
-                strokeWidth={2}
+                strokeWidth={1.75}
               />
               <span>Серия: {combo}</span>
             </span>
@@ -398,27 +399,33 @@ export function LessonRunner({
             {activeMultiplier > 1 && (
               <motion.span
                 key={activeMultiplier}
-                initial={{ scale: 0.75, opacity: 0 }}
+                initial={{ scale: 0.78, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ type: 'spring', stiffness: 450, damping: 24 }}
                 data-testid="lesson-combo-multiplier"
-                className="inline-flex items-center rounded-full bg-[var(--accent-primary)] px-3 py-1 font-bold text-[#0B0D11] shadow-[0_0_18px_rgba(245,166,35,0.45)]"
+                className="inline-flex items-center rounded-[9px] border-b-2 border-[#A86A14] bg-[#FFB347] px-3 py-1 font-bold text-[#0E1012]"
               >
                 КОМБО x{activeMultiplier.toFixed(1)}
               </motion.span>
             )}
           </div>
 
-          <div className="text-[#C8D1DF]">
-            Смена: <span className="font-semibold text-[var(--accent-primary)]">+{earnedRewards.xp} XP</span> ·{' '}
-            <span className="font-semibold text-[#F8FAFC]">+{earnedRewards.lux} лк</span>
+          <div className="text-[#B8C1CC]">
+            Смена: <span className="font-semibold text-[#FFB347]">+{earnedRewards.xp} XP</span> ·{' '}
+            <span className="font-semibold text-[#F5F7FA]">+{earnedRewards.lux} лк</span>
           </div>
         </div>
       </div>
 
       {/* Main High-Contrast Question Card */}
-      <article className="editorial-card rounded-[20px] p-5 sm:p-7">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3.5">
+      <motion.article
+        key={currentItem.key}
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+        className="brilliant-card rounded-[18px] p-5 sm:p-7"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-3.5">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="neutral">{currentItem.question.id}</Badge>
             <Badge variant="accent">{STAGE_LABELS[currentItem.question.stage]}</Badge>
@@ -427,8 +434,8 @@ export function LessonRunner({
 
           <div className="flex items-center gap-2">
             {showChoiceHotkeyHint && (
-              <span className="hidden md:inline-flex items-center gap-1.5 font-mono text-[11px] text-[#C8D1DF]">
-                <kbd className="rounded border border-white/15 bg-[#0B0D11] px-1.5 py-0.5 text-[#F8FAFC]">
+              <span className="hidden md:inline-flex items-center gap-1.5 font-mono text-[11px] text-[#B8C1CC]">
+                <kbd className="rounded border border-white/[0.14] bg-[#0E1012] px-1.5 py-0.5 text-[#F5F7FA]">
                   1–4
                 </kbd>
                 <span>выбор</span>
@@ -436,7 +443,7 @@ export function LessonRunner({
             )}
             {currentItem.isRetry && (
               <Badge variant="warn" className="gap-1">
-                <RotateCcw className="h-3 w-3" strokeWidth={2} />
+                <RotateCcw className="h-3 w-3" strokeWidth={1.75} />
                 <span>Повтор</span>
               </Badge>
             )}
@@ -444,13 +451,13 @@ export function LessonRunner({
         </div>
 
         <div className="mt-5 space-y-3.5">
-          <p className="text-lg font-semibold leading-[1.45] text-[#F8FAFC] sm:text-xl">
+          <p className="text-lg font-semibold leading-[1.45] text-[#F5F7FA] sm:text-xl">
             {promptParts[0]}
           </p>
           {promptParts.slice(1).map((line, idx) => (
             <div
               key={idx}
-              className="formula-pill rounded-[12px] px-4 py-3 text-[15px] leading-snug text-[#F8FAFC]"
+              className="formula-pill rounded-[10px] px-4 py-3 text-[15px] leading-snug text-[#F5F7FA]"
             >
               {line}
             </div>
@@ -466,11 +473,11 @@ export function LessonRunner({
             onChange={setAnswerValue}
           />
         </div>
-      </article>
+      </motion.article>
 
       <div className="flex items-center justify-between gap-3">
-        <span className="hidden md:inline-flex items-center gap-1.5 font-mono text-xs text-[#C8D1DF]">
-          <kbd className="rounded border border-white/15 bg-[#121721] px-2 py-0.5 text-[#F8FAFC]">
+        <span className="hidden md:inline-flex items-center gap-1.5 font-mono text-xs text-[#B8C1CC]">
+          <kbd className="rounded border border-white/[0.14] bg-[#14171B] px-2 py-0.5 text-[#F5F7FA]">
             Enter
           </kbd>
           <span>проверить / далее</span>
@@ -481,7 +488,7 @@ export function LessonRunner({
           size="lg"
           disabled={!canSubmit}
           onClick={handleSubmit}
-          className="h-12 w-full rounded-full text-sm font-semibold md:ml-auto md:w-auto md:min-w-[240px]"
+          className="h-12 w-full rounded-[14px] text-sm md:ml-auto md:w-auto md:min-w-[240px]"
         >
           Проверить ответ
         </Button>

@@ -1,4 +1,4 @@
-import * as React from 'react';
+﻿import * as React from 'react';
 import { Drawer as DrawerPrimitive } from 'vaul';
 import { cn } from '@/lib/utils';
 
@@ -19,7 +19,7 @@ export const DrawerOverlay = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DrawerPrimitive.Overlay
     ref={ref}
-    className={cn('fixed inset-0 z-50 bg-black/70 backdrop-blur-[2px]', className)}
+    className={cn('fixed inset-0 z-50 bg-black/75', className)}
     {...props}
   />
 ));
@@ -34,7 +34,7 @@ export const DrawerContent = React.forwardRef<
     <DrawerPrimitive.Content
       ref={ref}
       className={cn(
-        'fixed inset-x-0 bottom-0 z-50 mx-auto mt-24 flex max-h-[88dvh] w-full max-w-md md:max-w-2xl flex-col rounded-t-[16px] border-t border-x border-[var(--border-reticle)] bg-[var(--surface-panel)] text-[var(--text-primary)] pb-safe focus:outline-none shadow-2xl',
+        'fixed inset-x-0 bottom-0 z-50 mx-auto mt-24 flex max-h-[88dvh] w-full max-w-md md:max-w-2xl flex-col rounded-t-[18px] border-t border-x border-white/[0.14] bg-[#14171B] text-[var(--text-primary)] pb-safe focus:outline-none',
         className,
       )}
       {...props}
@@ -61,7 +61,7 @@ export const DrawerTitle = React.forwardRef<
   <DrawerPrimitive.Title
     ref={ref}
     className={cn(
-      'font-[var(--font-display)] text-base font-semibold leading-tight tracking-[-0.01em] text-[var(--text-primary)]',
+      'font-display text-base font-semibold leading-tight tracking-[-0.01em] text-[var(--text-primary)]',
       className,
     )}
     {...props}

@@ -10,23 +10,21 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 }
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  primary:
-    'bg-[var(--accent-primary)] text-[var(--accent-ink)] hover:bg-[var(--accent-bright)] font-semibold border border-transparent',
-  secondary:
-    'bg-[var(--surface-card-elevated)] text-[var(--text-primary)] hover:border-[var(--border-reticle)] border border-[var(--border-hairline)] font-medium',
+  primary: 'btn-tactile-primary',
+  secondary: 'btn-tactile-secondary',
   outline:
-    'bg-transparent text-[var(--text-primary)] border border-[var(--border-hairline)] hover:bg-[var(--surface-card)] hover:border-[var(--border-reticle)] font-medium',
+    'bg-[#14171B] text-[var(--text-primary)] border border-white/[0.12] border-b-[3px] border-b-[#07080A] hover:bg-[#1B1F26] hover:border-white/[0.20] active:translate-y-[2px] active:border-b font-medium',
   ghost:
-    'bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-card)] border border-transparent font-medium',
+    'bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[#1B1F26] border border-transparent font-medium',
   danger:
-    'bg-[var(--status-crit-soft)] text-[var(--status-crit)] border border-[var(--status-crit)]/40 hover:bg-[var(--status-crit)]/20 font-medium',
+    'bg-[var(--status-crit-soft)] text-[var(--status-crit)] border border-[var(--status-crit)]/40 border-b-[3px] border-b-[#6B1D19] hover:bg-[var(--status-crit)]/20 active:translate-y-[2px] active:border-b font-medium',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: 'min-h-9 px-3 text-xs rounded-[8px]',
-  md: 'min-h-11 px-4 text-sm rounded-[8px]',
-  lg: 'min-h-12 px-5 text-sm rounded-[8px]',
-  icon: 'h-11 w-11 p-0 rounded-[8px]',
+  sm: 'min-h-9 px-3.5 text-xs rounded-[10px]',
+  md: 'min-h-11 px-4 text-sm rounded-[12px]',
+  lg: 'min-h-12 px-5 text-sm rounded-[12px]',
+  icon: 'h-11 w-11 p-0 rounded-[10px]',
 };
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
