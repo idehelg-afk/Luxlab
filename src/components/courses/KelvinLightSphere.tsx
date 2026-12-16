@@ -20,101 +20,23 @@ uniform float u_time;
 uniform vec2 u_mouse;
 uniform float u_kelvin;
 uniform float u_intensity;
+uniform float u_scroll;
 
-// 3D Simplex Noise (Ashima Arts / Gustavson) — GLSL ES 1.00 safe
-vec4 permute(vec4 x) {
-  return mod(((x * 34.0) + 1.0) * x, 289.0);
+// Smooth analytical harmonic optical caustics (silky glass refraction, zero crater noise)
+float opticalCaustic(vec3 n, float t) {
+  vec3 q = n * 2.35;
+  float w1 = sin(q.x * 1.45 + q.y * 0.95 + t * 0.65) * cos(q.z * 1.35 - q.y * 1.15 - t * 0.48);
+  float w2 = sin(q.y * 1.85 - q.x * 1.25 - t * 0.52 + w1 * 0.65);
+  float w3 = cos(q.x * 0.90 + q.z * 1.65 + t * 0.36 + w2 * 0.45);
+  float band = 0.5 + 0.5 * (w1 * 0.42 + w2 * 0.36 + w3 * 0.22);
+  return smoothstep(0.24, 0.88, band);
 }
 
-vec4 taylorInvSqrt(vec4 r) {
-  return 1.79284291400159 - 0.85373472095314 * r;
-}
-
-float snoise(vec3 v) {
-  const vec2 C = vec2(1.0 / 6.0, 1.0 / 3.0);
-  const vec4 D = vec4(0.0, 0.5, 1.0, 2.0);
-
-  vec3 i = floor(v + dot(v, C.yyy));
-  vec3 x0 = v - i + dot(i, C.xxx);
-
-  vec3 g = step(x0.yzx, x0.xyz);
-  vec3 l = 1.0 - g;
-  vec3 i1 = min(g.xyz, l.zxy);
-  vec3 i2 = max(g.xyz, l.zxy);
-
-  vec3 x1 = x0 - i1 + C.xxx;
-  vec3 x2 = x0 - i2 + C.yyy;
-  vec3 x3 = x0 - D.yyy;
-
-  i = mod(i, 289.0);
-  vec4 p = permute(
-    permute(
-      permute(i.z + vec4(0.0, i1.z, i2.z, 1.0))
-      + i.y + vec4(0.0, i1.y, i2.y, 1.0)
-    )
-    + i.x + vec4(0.0, i1.x, i2.x, 1.0)
-  );
-
-  float n_ = 1.0 / 7.0;
-  vec3 ns = n_ * D.wyz - D.xzx;
-
-  vec4 j = p - 49.0 * floor(p * ns.z * ns.z);
-  vec4 x_ = floor(j * ns.z);
-  vec4 y_ = floor(j - 7.0 * x_);
-
-  vec4 x = x_ * ns.x + ns.yyyy;
-  vec4 y = y_ * ns.x + ns.yyyy;
-  vec4 h = 1.0 - abs(x) - abs(y);
-
-  vec4 b0 = vec4(x.xy, y.xy);
-  vec4 b1 = vec4(x.zw, y.zw);
-
-  vec4 s0 = floor(b0) * 2.0 + 1.0;
-  vec4 s1 = floor(b1) * 2.0 + 1.0;
-  vec4 sh = -step(h, vec4(0.0));
-
-  vec4 a0 = b0.xzyw + s0.xzyw * sh.xxyy;
-  vec4 a1 = b1.xzyw + s1.xzyw * sh.zzww;
-
-  vec3 p0 = vec3(a0.xy, h.x);
-  vec3 p1 = vec3(a0.zw, h.y);
-  vec3 p2 = vec3(a1.xy, h.z);
-  vec3 p3 = vec3(a1.zw, h.w);
-
-  vec4 norm = taylorInvSqrt(vec4(dot(p0, p0), dot(p1, p1), dot(p2, p2), dot(p3, p3)));
-  p0 *= norm.x;
-  p1 *= norm.y;
-  p2 *= norm.z;
-  p3 *= norm.w;
-
-  vec4 m = max(0.6 - vec4(dot(x0, x0), dot(x1, x1), dot(x2, x2), dot(x3, x3)), 0.0);
-  m = m * m;
-  return 42.0 * dot(m * m, vec4(dot(p0, x0), dot(p1, x1), dot(p2, x2), dot(p3, x3)));
-}
-
-// 4-octave FBM with constant loop bounds for ES 1.00 compatibility
-float fbm(vec3 p) {
-  float value = 0.0;
-  float amp = 0.5;
-  float freq = 1.0;
-  for (int i = 0; i < 4; i++) {
-    value += amp * snoise(p * freq);
-    p = vec3(
-      p.x * 0.80 - p.z * 0.60,
-      p.y + 0.17,
-      p.x * 0.60 + p.z * 0.80
-    );
-    freq *= 2.04;
-    amp *= 0.5;
-  }
-  return value;
-}
-
-// Animated film-grain dithering to eliminate dark-background banding (mediump-safe)
+// Animated micro-dithering to keep 8-bit optical gradients completely smooth
 float ditherNoise(vec2 fragCoord, float t) {
-  vec2 p = mod(fragCoord, 256.0) + vec2(fract(t * 7.13) * 19.0, fract(t * 5.31) * 23.0);
+  vec2 p = mod(fragCoord, 256.0) + vec2(fract(t * 7.13) * 17.0, fract(t * 5.31) * 21.0);
   float n = fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
-  return (n - 0.5);
+  return n - 0.5;
 }
 
 void main() {
@@ -122,60 +44,74 @@ void main() {
   vec2 uv01 = gl_FragCoord.xy / res;
   float aspect = res.x / res.y;
 
-  // Matte graphite canvas #0E1012
-  vec3 bg = vec3(0.0549, 0.0627, 0.0706);
+  // Strict v5 Kelvin palette: 2700K (#F59E0B), 4000K (#F5F7FA / #334155 rim), 6500K (#0284C7 / #7DD3FC)
+  vec3 warmCore = vec3(1.0000, 0.9529, 0.8392);
+  vec3 warmMid  = vec3(0.9608, 0.6196, 0.0431);
+  vec3 warmDeep = vec3(0.7059, 0.3255, 0.0353);
 
-  // Strict Kelvin palette: 2700K (#FFB347), 4000K (#F5F7FA), 6500K (#7DD3FC)
-  vec3 warm2700 = vec3(1.0000, 0.7020, 0.2784);
-  vec3 neutral4000 = vec3(0.9608, 0.9686, 0.9804);
-  vec3 cool6500 = vec3(0.4902, 0.8275, 0.9882);
+  vec3 neutCore = vec3(0.9961, 0.9961, 1.0000);
+  vec3 neutMid  = vec3(0.8784, 0.9020, 0.9333);
+  vec3 neutDeep = vec3(0.2000, 0.2549, 0.3333);
+
+  vec3 coolCore = vec3(0.9294, 0.9765, 1.0000);
+  vec3 coolMid  = vec3(0.0078, 0.5176, 0.7804);
+  vec3 coolRim  = vec3(0.4902, 0.8275, 0.9882);
+  vec3 coolDeep = vec3(0.0235, 0.3490, 0.5412);
 
   // Normalized Kelvin parameter k in [0.0 (2700K) .. 1.0 (6500K)]
   float k = clamp((u_kelvin - 2700.0) / 3800.0, 0.0, 1.0);
-  float tWarm = smoothstep(0.0, 0.42, k);
-  float tCool = smoothstep(0.36, 1.0, k);
+  float tWarmToNeut = smoothstep(0.0, 0.36, k);
+  float tNeutToCool = smoothstep(0.34, 1.0, k);
 
-  vec3 coreColor = mix(warm2700, neutral4000, tWarm * 0.72);
-  coreColor = mix(coreColor, cool6500, tCool * 0.78);
+  vec3 coreColor = mix(mix(warmCore, neutCore, tWarmToNeut), coolCore, tNeutToCool);
+  vec3 bodyColor = mix(mix(warmMid, neutMid, tWarmToNeut), coolMid, tNeutToCool);
+  vec3 deepColor = mix(mix(warmDeep, neutDeep, tWarmToNeut), coolDeep, tNeutToCool);
+  vec3 rimGlow   = mix(mix(warmMid, vec3(0.9608, 0.9686, 0.9804), tWarmToNeut), coolRim, tNeutToCool);
+  vec3 haloColor = mix(mix(warmMid, vec3(0.3882, 0.4549, 0.5451), tWarmToNeut), coolRim, tNeutToCool);
 
-  vec3 midColor = mix(warm2700, cool6500, smoothstep(0.12, 0.88, k));
-  vec3 rimColor = mix(mix(neutral4000, cool6500, 0.68), cool6500, k);
-
-  // Centered aspect-corrected coordinates
+  // Centered aspect-corrected coordinates with gentle pointer & scroll parallax
   vec2 p = (uv01 - 0.5) * 2.0;
   p.x *= aspect;
 
-  // Adaptive sphere placement: open right stage on desktop, open top showcase on mobile
   float minExtent = min(aspect, 1.0);
-  vec2 center = aspect > 1.1
-    ? vec2(0.46 * aspect, 0.0)
-    : vec2(0.0, 0.46);
-  float radius = aspect > 1.1 ? 0.68 : minExtent * 0.52;
+  float scrollShift = clamp(u_scroll, -1.0, 1.0) * 0.075 * minExtent;
+  vec2 mouseShift = u_mouse * (0.055 * minExtent);
+  vec2 center = vec2(mouseShift.x, mouseShift.y + scrollShift);
+  float radius = minExtent * 0.66;
 
-  // Gentle damped parallax offset from pointer/drift
-  vec2 mouseOffset = u_mouse * (0.12 * minExtent);
-  vec2 rel = p - (center + mouseOffset * 0.32);
+  vec2 rel = p - center;
   float dist = length(rel);
 
-  // Soft edge-fading mask guaranteeing zero seam at canvas borders
-  float borderFadeX = smoothstep(0.0, 0.08, uv01.x) * smoothstep(0.0, 0.08, 1.0 - uv01.x);
-  float borderFadeY = smoothstep(0.0, 0.08, uv01.y) * smoothstep(0.0, 0.08, 1.0 - uv01.y);
-  float borderMask = borderFadeX * borderFadeY;
+  // Smooth edge-fade mask guarantees zero rectangular seam on Light Studio #F7F6F2
+  float edgeX = smoothstep(0.0, 0.12, uv01.x) * smoothstep(0.0, 0.12, 1.0 - uv01.x);
+  float edgeY = smoothstep(0.0, 0.12, uv01.y) * smoothstep(0.0, 0.12, 1.0 - uv01.y);
+  float borderMask = edgeX * edgeY;
 
-  float t = mod(u_time, 600.0) * 0.18;
+  float t = mod(u_time, 600.0) * 0.55;
 
-  // External optical SDF halo smoothly fading to 0.0 well inside canvas
+  // Soft external optical halo & grounded contact shadow
   float sdf = max(dist - radius, 0.0);
-  float outerHalo = exp(-sdf * 2.8) * smoothstep(radius * 2.25, radius * 0.68, dist);
-  float nearHalo = exp(-sdf * 7.2) * smoothstep(radius * 1.55, radius * 0.72, dist);
+  float outerHalo = exp(-sdf * 4.4) * smoothstep(radius * 1.72, radius * 0.78, dist);
+  float innerHalo = exp(-sdf * 11.0) * smoothstep(radius * 1.28, radius * 0.85, dist);
 
-  vec3 haloTint = mix(midColor, cool6500, 0.32 + 0.38 * k);
-  vec3 col = bg;
-  col += haloTint * outerHalo * 0.34 * u_intensity * borderMask;
-  col += mix(coreColor, rimColor, 0.42) * nearHalo * 0.38 * u_intensity * borderMask;
+  // Subtle floor shadow cast beneath the optical sphere for studio depth
+  vec2 shadowRel = (p - (center + vec2(0.02, -radius * 0.98))) / vec2(radius * 0.86, radius * 0.22);
+  float shadowMask = exp(-dot(shadowRel, shadowRel) * 2.1) * smoothstep(0.0, 0.18, radius * 1.15 - abs(p.x - center.x));
 
-  // Ray-sphere analytical intersection & frosted glass optical caustics
-  float sphereMask = smoothstep(radius + 0.016, radius - 0.012, dist);
+  vec3 col = haloColor;
+  float alpha = (outerHalo * 0.22 + innerHalo * 0.18) * u_intensity * borderMask;
+
+  // Blend subtle warm-graphite studio shadow beneath the sphere
+  vec3 shadowCol = vec3(0.0667, 0.0745, 0.0902);
+  float shadowAlpha = shadowMask * 0.12 * borderMask;
+  float outAlpha = alpha + shadowAlpha * (1.0 - alpha);
+  col = outAlpha > 0.0001 ? (col * alpha + shadowCol * shadowAlpha * (1.0 - alpha)) / outAlpha : col;
+  alpha = outAlpha;
+
+  // Analytical ray-sphere optical glass lens intersection
+  float aa = max(2.2 / min(res.x, res.y), 0.008);
+  float sphereMask = smoothstep(radius + aa, radius - aa, dist);
+
   if (sphereMask > 0.001) {
     vec2 normXY = rel / max(radius, 0.001);
     float r2 = dot(normXY, normXY);
@@ -183,50 +119,65 @@ void main() {
     vec3 N = normalize(vec3(normXY, z));
     vec3 V = vec3(0.0, 0.0, 1.0);
 
-    // Movable internal photometric filament light vector
-    vec3 L = normalize(vec3(-0.32 + u_mouse.x * 0.55, 0.34 + u_mouse.y * 0.45, 0.85));
+    // Primary upper-left studio softbox key light + lower-right refractive caustic focus
+    vec3 L1 = normalize(vec3(-0.42 + u_mouse.x * 0.34, 0.50 + u_mouse.y * 0.30, 0.76));
+    vec3 L2 = normalize(vec3(0.46 - u_mouse.x * 0.22, -0.48 - u_mouse.y * 0.18, 0.72));
 
-    // Slow hypnotic 3D FBM caustics flowing inside the sphere
-    vec3 samplePos = N * 1.75 + vec3(t * 0.48, -t * 0.34, t * 0.28);
-    float flowA = fbm(samplePos);
-    float flowB = fbm(samplePos * 1.48 + vec3(flowA * 0.88, t * 0.24, -flowA * 0.65));
-    float caustic = smoothstep(-0.32, 0.66, flowB);
+    // Smooth internal optical refraction caustics
+    vec3 refrDir = normalize(vec3(normXY * 0.68, z));
+    float causticA = opticalCaustic(refrDir, t);
+    float causticB = opticalCaustic(vec3(-refrDir.y, refrDir.x, refrDir.z) * 1.15, t * 0.82 + 1.4);
+    float caustic = clamp(causticA * 0.62 + causticB * 0.38, 0.0, 1.0);
 
-    // Subsurface volumetric thickness & scattering (NaN-safe pow bases)
-    float thickness = pow(max(z, 0.0001), 0.82);
-    float scatter = clamp(dot(N, L) * 0.5 + 0.5, 0.0, 1.0);
-    float coreGlow = pow(max(thickness, 0.0001), 1.45) * (0.64 + 0.36 * caustic);
+    // Volumetric lens thickness & subsurface core glow
+    float thickness = pow(max(z, 0.0001), 0.72);
+    float keyDiffuse = clamp(dot(N, L1) * 0.5 + 0.5, 0.0, 1.0);
+    float causticPool = pow(max(dot(N, L2), 0.0001), 2.4) * (0.55 + 0.45 * caustic);
 
-    // Fresnel rim light in 6500K spectrum (NaN-safe cubic)
+    // Fresnel refractive glass rim (cubic + sharp grazing edge)
     float f = clamp(1.0 - max(dot(N, V), 0.0), 0.0, 1.0);
     float fresnel = f * f * f;
+    float edgeBevel = smoothstep(0.56, 0.93, f);
+    float crispRim = pow(max(f, 0.0001), 4.6);
 
-    // Specular soft frosted-glass sheen
-    vec3 H = normalize(L + V);
-    float spec = pow(max(dot(N, H), 0.0001), 18.0) * 0.30;
+    // Dual studio specular highlights: sharp softbox catchlight + silky secondary counter-glint
+    vec3 H1 = normalize(L1 + V);
+    float specSharp = pow(max(dot(N, H1), 0.0001), 64.0) * 0.92;
+    float specSoft  = pow(max(dot(N, H1), 0.0001), 11.0) * 0.26;
+    vec3 H2 = normalize(L2 + V);
+    float specCounter = pow(max(dot(N, H2), 0.0001), 28.0) * 0.22;
 
-    vec3 sphereCol = mix(bg * 1.35, midColor, 0.44 + 0.44 * scatter);
-    sphereCol = mix(sphereCol, coreColor, coreGlow * 0.95);
-    sphereCol += mix(warm2700, neutral4000, 0.45 + 0.45 * k) * caustic * thickness * 0.34;
-    sphereCol += rimColor * fresnel * 1.05;
-    sphereCol += neutral4000 * spec;
+    // Compose glass sphere interior: luminous core -> optical body -> sculptural rim depth
+    vec3 glassCol = mix(deepColor, bodyColor, 0.34 + 0.66 * keyDiffuse);
+    glassCol = mix(glassCol, coreColor, thickness * (0.56 + 0.26 * caustic));
 
-    // Subtle dark optical depth toward bottom-left rim
-    float shade = 0.78 + 0.22 * scatter;
-    sphereCol *= shade * u_intensity;
+    // Internal focused caustic bloom at opposite side of lens
+    glassCol += mix(coreColor, rimGlow, 0.42) * causticPool * 0.52;
 
-    col = mix(col, sphereCol, sphereMask * borderMask);
+    // Subtle dark-graphite optical edge bevel so 4000K neutral crystal stays sculptural on #F7F6F2
+    glassCol = mix(glassCol, deepColor * 0.88, edgeBevel * 0.48);
+
+    // Crisp luminous Fresnel glass rim + specular catchlights
+    glassCol += rimGlow * fresnel * 0.52;
+    glassCol += vec3(1.0) * (specSharp + specSoft + specCounter + crispRim * 0.38);
+
+    // Gentle optical highlight compression preserving purity of core
+    glassCol = clamp(glassCol * (0.94 + 0.08 * u_intensity), 0.0, 1.0);
+
+    // Translucent crystal interior (slightly more opaque at rim, airy near center)
+    float sphereAlpha = mix(0.88, 0.99, fresnel) * borderMask;
+
+    col = mix(col, glassCol, sphereMask);
+    alpha = mix(alpha, sphereAlpha, sphereMask);
   }
 
-  // Gentle soft tone compression strictly on added light so borders stay exact #0E1012
-  vec3 addedLight = max(col - bg, vec3(0.0));
-  col = bg + addedLight / (vec3(1.0) + addedLight * 0.28);
-
-  // Film-grain dithering (intensity ~0.015) tapered cleanly to 0 at canvas borders
-  float grain = ditherNoise(gl_FragCoord.xy, u_time) * 0.015 * borderMask;
+  // Micro-dither applied strictly where visible
+  float grain = ditherNoise(gl_FragCoord.xy, u_time) * 0.012 * alpha;
   col = clamp(col + vec3(grain), 0.0, 1.0);
+  alpha = clamp(alpha, 0.0, 1.0);
 
-  gl_FragColor = vec4(col, 1.0);
+  // Premultiplied alpha output for clean compositing onto Light Studio #F7F6F2
+  gl_FragColor = vec4(col * alpha, alpha);
 }
 `;
 
@@ -260,20 +211,37 @@ function compileShader(
   return shader;
 }
 
-function buildFallbackGradient(kelvin: number, intensity: number): string {
+function buildLightStudioFallbackStyle(kelvin: number, intensity: number) {
   const k = (clampKelvin(kelvin) - 2700) / 3800;
-  const warmAlpha = (0.34 - k * 0.24) * intensity;
-  const coolAlpha = (0.12 + k * 0.26) * intensity;
-  const coreHex = k < 0.35 ? '#FFB347' : k < 0.7 ? '#F5F7FA' : '#7DD3FC';
+  const isWarm = k < 0.34;
+  const isCool = k > 0.66;
 
-  return [
-    `radial-gradient(circle at 72% 46%, ${coreHex}42 0%, rgba(255, 179, 71, ${warmAlpha.toFixed(3)}) 22%, rgba(125, 211, 252, ${coolAlpha.toFixed(3)}) 44%, rgba(14, 16, 18, 0) 70%)`,
-    'radial-gradient(circle at 72% 46%, rgba(125, 211, 252, 0.14) 0%, rgba(14, 16, 18, 0) 56%)',
-  ].join(', ');
+  const core = isWarm ? '#FFF7E6' : isCool ? '#E0F2FE' : '#FFFFFF';
+  const body = isWarm ? '#F59E0B' : isCool ? '#0284C7' : '#CBD5E1';
+  const rim = isWarm ? '#B45309' : isCool ? '#0369A1' : '#334155';
+  const halo = isWarm
+    ? `rgba(245, 158, 11, ${(0.24 * intensity).toFixed(3)})`
+    : isCool
+      ? `rgba(2, 132, 199, ${(0.20 * intensity).toFixed(3)})`
+      : `rgba(51, 65, 85, ${(0.12 * intensity).toFixed(3)})`;
+
+  return {
+    halo,
+    sphereBackground: [
+      'radial-gradient(circle at 34% 28%, rgba(255,255,255,0.96) 0%, rgba(255,255,255,0.28) 22%, rgba(255,255,255,0) 44%)',
+      `radial-gradient(circle at 66% 72%, ${core}CC 0%, rgba(255,255,255,0) 46%)`,
+      `radial-gradient(circle at 46% 42%, ${core} 0%, ${body} 62%, ${rim} 100%)`,
+    ].join(', '),
+    rimBorder: isWarm
+      ? 'rgba(180, 83, 9, 0.28)'
+      : isCool
+        ? 'rgba(3, 105, 161, 0.28)'
+        : 'rgba(51, 65, 85, 0.30)',
+  };
 }
 
 export function KelvinLightSphere({
-  kelvin = 3800,
+  kelvin = 2700,
   intensity = 1.0,
   className,
 }: KelvinLightSphereProps) {
@@ -311,7 +279,9 @@ export function KelvinLightSphere({
     let mouseY = 0;
     let targetMouseX = 0;
     let targetMouseY = 0;
-    let elapsedSec = 12.0;
+    let currentScroll = 0;
+    let targetScroll = 0;
+    let elapsedSec = 6.0;
     let lastTs = 0;
 
     let gl: WebGLRenderingContext | null = null;
@@ -324,6 +294,7 @@ export function KelvinLightSphere({
     let uMouse: WebGLUniformLocation | null = null;
     let uKelvin: WebGLUniformLocation | null = null;
     let uIntensity: WebGLUniformLocation | null = null;
+    let uScroll: WebGLUniformLocation | null = null;
 
     const disposeGl = () => {
       if (!gl) return;
@@ -366,7 +337,8 @@ export function KelvinLightSphere({
       try {
         ctx =
           (canvas.getContext('webgl', {
-            alpha: false,
+            alpha: true,
+            premultipliedAlpha: true,
             antialias: false,
             depth: false,
             stencil: false,
@@ -437,6 +409,11 @@ export function KelvinLightSphere({
       uMouse = gl.getUniformLocation(program, 'u_mouse');
       uKelvin = gl.getUniformLocation(program, 'u_kelvin');
       uIntensity = gl.getUniformLocation(program, 'u_intensity');
+      uScroll = gl.getUniformLocation(program, 'u_scroll');
+
+      if (typeof gl.clearColor === 'function') {
+        gl.clearColor(0, 0, 0, 0);
+      }
 
       setUseFallback(false);
       resizeCanvas();
@@ -445,12 +422,18 @@ export function KelvinLightSphere({
 
     const drawFrame = () => {
       if (!gl || !program || gl.isContextLost()) return;
+      if (typeof gl.clear === 'function' && gl.COLOR_BUFFER_BIT) {
+        gl.clear(gl.COLOR_BUFFER_BIT);
+      }
       gl.useProgram(program);
       gl.uniform2f(uResolution, canvas.width, canvas.height);
       gl.uniform1f(uTime, elapsedSec);
       gl.uniform2f(uMouse, mouseX, mouseY);
       gl.uniform1f(uKelvin, currentKelvin);
       gl.uniform1f(uIntensity, currentIntensity);
+      if (uScroll) {
+        gl.uniform1f(uScroll, currentScroll);
+      }
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
 
@@ -474,15 +457,15 @@ export function KelvinLightSphere({
       lastTs = ts;
 
       if (!hasFinePointer) {
-        targetMouseX = Math.sin(elapsedSec * 0.24) * 0.35;
-        targetMouseY = Math.cos(elapsedSec * 0.19) * 0.25;
+        targetMouseX = Math.sin(elapsedSec * 0.28) * 0.28;
+        targetMouseY = Math.cos(elapsedSec * 0.22) * 0.22;
       }
 
-      // Strong damping lerp = 0.03 for serene optical inertia
-      mouseX += (targetMouseX - mouseX) * 0.03;
-      mouseY += (targetMouseY - mouseY) * 0.03;
-      currentKelvin += (targetKelvinRef.current - currentKelvin) * 0.06;
-      currentIntensity += (targetIntensityRef.current - currentIntensity) * 0.06;
+      mouseX += (targetMouseX - mouseX) * 0.045;
+      mouseY += (targetMouseY - mouseY) * 0.045;
+      currentScroll += (targetScroll - currentScroll) * 0.08;
+      currentKelvin += (targetKelvinRef.current - currentKelvin) * 0.07;
+      currentIntensity += (targetIntensityRef.current - currentIntensity) * 0.07;
 
       drawFrame();
       rafId = window.requestAnimationFrame(tick);
@@ -504,6 +487,12 @@ export function KelvinLightSphere({
       const ny = 1 - ((e.clientY - rect.top) / rect.height) * 2;
       targetMouseX = Math.max(-1, Math.min(1, nx));
       targetMouseY = Math.max(-1, Math.min(1, ny));
+    };
+
+    const onScroll = () => {
+      if (typeof window === 'undefined') return;
+      const vh = Math.max(window.innerHeight || 800, 600);
+      targetScroll = Math.max(-1, Math.min(1, window.scrollY / vh));
     };
 
     const onContextLost = (e: Event) => {
@@ -556,6 +545,9 @@ export function KelvinLightSphere({
     if (hasFinePointer && !prefersReducedMotion) {
       window.addEventListener('mousemove', onMouseMove, { passive: true });
     }
+    if (!prefersReducedMotion) {
+      window.addEventListener('scroll', onScroll, { passive: true });
+    }
 
     const ready = initGl();
     if (ready) {
@@ -581,19 +573,20 @@ export function KelvinLightSphere({
       if (io) io.disconnect();
       ro.disconnect();
       window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('scroll', onScroll);
       canvas.removeEventListener('webglcontextlost', onContextLost, false);
       canvas.removeEventListener('webglcontextrestored', onContextRestored, false);
       disposeGl();
     };
   }, []);
 
-  // Re-render static single frame on kelvin/intensity changes when reduced-motion is active
   useEffect(() => {
     if (useFallback) return;
     repaintStaticRef.current?.();
   }, [kelvin, intensity, useFallback]);
 
   const roundedKelvin = Math.round(clampKelvin(kelvin));
+  const fallbackStyle = buildLightStudioFallbackStyle(kelvin, intensity);
 
   return (
     <div
@@ -601,7 +594,7 @@ export function KelvinLightSphere({
       data-kelvin={roundedKelvin}
       aria-hidden="true"
       className={cn(
-        'pointer-events-none absolute inset-0 z-0 overflow-hidden bg-[#0E1012]',
+        'pointer-events-none relative h-full w-full overflow-hidden',
         className,
       )}
     >
@@ -614,30 +607,23 @@ export function KelvinLightSphere({
       {useFallback && (
         <div
           data-testid="kelvin-sphere-fallback"
-          className="absolute inset-0"
-          style={{
-            backgroundColor: '#0E1012',
-            backgroundImage: buildFallbackGradient(kelvin, intensity),
-            transition: 'background-image 300ms ease',
-          }}
-        />
+          className="absolute inset-0 flex items-center justify-center"
+        >
+          <div
+            className="relative flex aspect-square w-[66%] max-w-[340px] items-center justify-center rounded-full transition-all duration-300"
+            style={{
+              background: fallbackStyle.sphereBackground,
+              border: `1px solid ${fallbackStyle.rimBorder}`,
+              boxShadow: `0 28px 64px -20px ${fallbackStyle.halo}, inset 0 -10px 24px rgba(17,19,23,0.14)`,
+            }}
+          >
+            <span
+              className="pointer-events-none absolute top-[14%] left-[18%] h-[22%] w-[34%] -rotate-18 rounded-full bg-white/75"
+              style={{ filter: 'blur(4px)' }}
+            />
+          </div>
+        </div>
       )}
-
-      {/* Protective text-zone vignette — leaves right desktop stage & top mobile stage 100% unobstructed */}
-      <div
-        className="pointer-events-none absolute inset-0 hidden lg:block"
-        style={{
-          background:
-            'linear-gradient(90deg, rgba(14,16,18,0.82) 0%, rgba(14,16,18,0.44) 38%, rgba(14,16,18,0.0) 56%)',
-        }}
-      />
-      <div
-        className="pointer-events-none absolute inset-0 lg:hidden"
-        style={{
-          background:
-            'linear-gradient(180deg, rgba(14,16,18,0.0) 0%, rgba(14,16,18,0.0) 36%, rgba(14,16,18,0.62) 54%, rgba(14,16,18,0.88) 100%)',
-        }}
-      />
     </div>
   );
 }

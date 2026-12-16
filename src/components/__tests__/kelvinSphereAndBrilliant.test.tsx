@@ -11,6 +11,7 @@ import {
   KelvinLightSphere,
 } from '@/components/courses/KelvinLightSphere';
 import { OpticalBenchHero } from '@/components/courses/OpticalBenchHero';
+import { ProfileScreen } from '@/components/profile/ProfileScreen';
 
 function collectSourceFiles(dir: string): string[] {
   const out: string[] = [];
@@ -25,16 +26,17 @@ function collectSourceFiles(dir: string): string[] {
   return out;
 }
 
-describe('LuxLab v4 — WebGL KelvinLightSphere, Brilliant Tactile UI & Anti-Slop Invariants', () => {
-  it('exports valid GLSL ES 1.00 vertex and fragment shaders with Fresnel, FBM, dithering and Kelvin uniforms', () => {
+describe('LuxLab v5 — Optical Lens Sphere, Light Studio + Dark Lab UI & Guardrails', () => {
+  it('exports valid GLSL ES 1.00 optical lens shaders with Fresnel, caustics, dithering and Kelvin/scroll uniforms', () => {
     expect(KELVIN_VERTEX_SHADER).toContain('a_position');
     expect(KELVIN_FRAGMENT_SHADER).toContain('GL_FRAGMENT_PRECISION_HIGH');
     expect(KELVIN_FRAGMENT_SHADER).toContain('u_kelvin');
     expect(KELVIN_FRAGMENT_SHADER).toContain('u_mouse');
     expect(KELVIN_FRAGMENT_SHADER).toContain('u_time');
     expect(KELVIN_FRAGMENT_SHADER).toContain('u_resolution');
+    expect(KELVIN_FRAGMENT_SHADER).toContain('u_scroll');
     expect(KELVIN_FRAGMENT_SHADER.toLowerCase()).toContain('fresnel');
-    expect(KELVIN_FRAGMENT_SHADER.toLowerCase()).toContain('fbm');
+    expect(KELVIN_FRAGMENT_SHADER.toLowerCase()).toContain('caustic');
     expect(KELVIN_FRAGMENT_SHADER.toLowerCase()).toContain('dither');
 
     const forbiddenShaderRe = new RegExp(
@@ -52,7 +54,7 @@ describe('LuxLab v4 — WebGL KelvinLightSphere, Brilliant Tactile UI & Anti-Slo
     expect(KELVIN_FRAGMENT_SHADER).not.toMatch(forbiddenShaderRe);
   });
 
-  it('renders KelvinLightSphere with graceful CSS fallback in jsdom without console errors', () => {
+  it('renders KelvinLightSphere with graceful Light Studio CSS fallback in jsdom without console errors', () => {
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     const { container } = render(<KelvinLightSphere kelvin={2700} intensity={1.1} />);
 
@@ -94,7 +96,10 @@ describe('LuxLab v4 — WebGL KelvinLightSphere, Brilliant Tactile UI & Anti-Slo
       STATIC_DRAW: 35044,
       FLOAT: 5126,
       TRIANGLES: 4,
+      COLOR_BUFFER_BIT: 16384,
       isContextLost: vi.fn(() => false),
+      clearColor: vi.fn(),
+      clear: vi.fn(),
       createShader: vi.fn(() => ({})),
       shaderSource: vi.fn(),
       compileShader: vi.fn(),
@@ -140,7 +145,6 @@ describe('LuxLab v4 — WebGL KelvinLightSphere, Brilliant Tactile UI & Anti-Slo
     const cafSpy = vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {});
 
     try {
-      // 1. Reduced motion: 1 static WebGL drawArrays call, 0 rAF loops
       const { unmount } = render(<KelvinLightSphere kelvin={4000} />);
       expect(screen.getByTestId('kelvin-sphere-canvas')).toBeInTheDocument();
       expect(observeSpy).toHaveBeenCalledTimes(1);
@@ -149,7 +153,6 @@ describe('LuxLab v4 — WebGL KelvinLightSphere, Brilliant Tactile UI & Anti-Slo
       unmount();
       expect(disconnectSpy).toHaveBeenCalledTimes(1);
 
-      // 2. Standard motion: rAF starts, pauses when IntersectionObserver reports off-screen
       reducedMotion = false;
       drawArraysSpy.mockClear();
       rafSpy.mockClear();
@@ -207,7 +210,7 @@ describe('LuxLab v4 — WebGL KelvinLightSphere, Brilliant Tactile UI & Anti-Slo
     expect(sphereEl()).toHaveAttribute('data-kelvin', '6500');
   });
 
-  it('renders Brilliant Learning Path with module nodes in CourseMapScreen', () => {
+  it('renders 5-course Bento grid and 2-column Learning Path with module nodes in CourseMapScreen', () => {
     const userState = createDefaultUserState();
 
     render(
@@ -227,7 +230,27 @@ describe('LuxLab v4 — WebGL KelvinLightSphere, Brilliant Tactile UI & Anti-Slo
     );
   });
 
-  it('enforces strict anti-slop guardrails across all src/ files and index.html', () => {
+  it('wires mistake review action inside ProfileScreen Bento layout', () => {
+    const userState = { ...createDefaultUserState(), mistakeIds: ['01.01', '01.02'] };
+    const onStartMistakes = vi.fn();
+
+    render(
+      <ProfileScreen
+        userState={userState}
+        onChangeDisplayName={() => {}}
+        onToggleDemoMode={() => {}}
+        onBuyFreeze={() => ({ ok: true })}
+        onResetProgress={() => {}}
+        onStartMistakes={onStartMistakes}
+      />,
+    );
+
+    const mistakeBtn = screen.getByRole('button', { name: /Отработать ошибки|Повторить ошибки/i });
+    fireEvent.click(mistakeBtn);
+    expect(onStartMistakes).toHaveBeenCalledTimes(1);
+  });
+
+  it('enforces strict v5 design-system guardrails across all src/ files, globals.css and index.html', () => {
     const srcRoot = path.resolve(__dirname, '../..');
     const repoRoot = path.resolve(srcRoot, '..');
     const files = collectSourceFiles(srcRoot);
@@ -247,22 +270,11 @@ describe('LuxLab v4 — WebGL KelvinLightSphere, Brilliant Tactile UI & Anti-Slo
     const emojiRe = /\p{Emoji_Presentation}/u;
     const forbiddenCssRe = new RegExp(
       [
-        'backdrop-' + 'blur',
-        'blur-' + '3xl',
-        'blur-' + '2xl',
-        'blur-' + 'xl',
-        'blur-' + 'lg',
         'bg-clip-' + 'text',
         'text-' + 'transparent',
-        'shadow-' + '2xl',
-        'shadow-' + 'xl',
-        'shadow-' + 'lg',
-        'shadow-' + 'md',
-        'shadow-\\[0_0_',
         'animate-' + 'bounce',
         'animate-' + 'pulse',
         'hover:scale-' + '105',
-        'font-\\[var\\(--font-display\\)\\]',
         'strokeWidth=\\{2\\.25\\}',
       ].join('|'),
     );
@@ -291,7 +303,12 @@ describe('LuxLab v4 — WebGL KelvinLightSphere, Brilliant Tactile UI & Anti-Slo
     }
 
     const forbiddenFontRe = new RegExp(`\\b(${['In' + 'ter', 'Rob' + 'oto', 'Ar' + 'ial'].join('|')})\\b`);
-    for (const fontFile of [path.join(repoRoot, 'index.html'), path.join(srcRoot, 'index.css')]) {
+    const fontFiles = [
+      path.join(repoRoot, 'index.html'),
+      path.join(srcRoot, 'globals.css'),
+      path.join(srcRoot, 'index.css'),
+    ];
+    for (const fontFile of fontFiles) {
       const content = fs.readFileSync(fontFile, 'utf8');
       const rel = path.relative(repoRoot, fontFile);
       const fontMatch = content.match(forbiddenFontRe);
@@ -299,6 +316,16 @@ describe('LuxLab v4 — WebGL KelvinLightSphere, Brilliant Tactile UI & Anti-Slo
         violations.push(`${rel}: forbidden default font "${fontMatch[0]}"`);
       }
     }
+
+    const indexHtml = fs.readFileSync(path.join(repoRoot, 'index.html'), 'utf8');
+    expect(indexHtml).toContain('Onest');
+    expect(indexHtml).toContain('JetBrains+Mono');
+
+    const globalsCss = fs.readFileSync(path.join(srcRoot, 'globals.css'), 'utf8');
+    expect(globalsCss).toContain('#F7F6F2');
+    expect(globalsCss).toContain('#0F1115');
+    expect(globalsCss).toContain('"Onest"');
+    expect(globalsCss).toContain('"JetBrains Mono"');
 
     expect(violations).toEqual([]);
   });

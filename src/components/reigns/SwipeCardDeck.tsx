@@ -88,23 +88,23 @@ export function SwipeCardDeck({
   };
 
   return (
-    <div className="space-y-3">
-      {/* Iconic Reigns Portrait Card Stack */}
-      <div className="relative mx-auto h-[244px] w-[226px] sm:h-[292px] sm:w-[271px] select-none">
+    <div className="space-y-4">
+      {/* 3D Stacked Portrait Card Deck */}
+      <div className="relative mx-auto h-[242px] w-[226px] sm:h-[300px] sm:w-[278px] lg:h-[348px] lg:w-[322px] select-none">
         {thirdCard && (
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-4 top-3 bottom-0 opacity-65 scale-[0.94]"
+            className="pointer-events-none absolute inset-x-5 top-4 bottom-0 opacity-50 scale-[0.92] -rotate-2"
           >
-            <ReignsCardBack />
+            <ReignsCardBack className="border-white/15" />
           </div>
         )}
         {nextCard && (
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-2 top-1.5 bottom-0 opacity-90 scale-[0.97]"
+            className="pointer-events-none absolute inset-x-2.5 top-2 bottom-0 opacity-85 scale-[0.96] rotate-1"
           >
-            <ReignsCardBack />
+            <ReignsCardBack className="border-white/20" />
           </div>
         )}
 
@@ -123,8 +123,8 @@ export function SwipeCardDeck({
         </AnimatePresence>
       </div>
 
-      {/* High-contrast tactile Reigns choice buttons */}
-      <div className="grid grid-cols-2 gap-2.5">
+      {/* High-contrast Dark Optical Lab tactile choice buttons */}
+      <div className="grid grid-cols-2 gap-3">
         <button
           type="button"
           onClick={() => commitChoice('left')}
@@ -132,10 +132,12 @@ export function SwipeCardDeck({
           onMouseLeave={() => handleHoverPreview(null)}
           onFocus={() => handleHoverPreview('left')}
           onBlur={() => handleHoverPreview(null)}
-          className="flex min-h-[50px] items-center justify-start gap-2 rounded-[12px] border border-[#24190C] border-b-[3px] bg-[#382815] px-3 py-2 text-left text-[#F5F7FA] hover:bg-[#4A351D] active:translate-y-[2px] active:border-b cursor-pointer"
+          className="group flex min-h-[58px] items-center justify-start gap-2.5 rounded-[14px] border border-white/[0.12] border-b-[3px] border-b-[#07080B] bg-[#1D222B] px-3.5 py-2.5 text-left text-[#F3F5F8] hover:border-[#F59E0B]/60 hover:bg-[#242A36] active:translate-y-[1px] active:border-b-2 cursor-pointer"
         >
-          <ArrowLeft className="h-4 w-4 shrink-0 text-[#FFB347]" strokeWidth={1.75} />
-          <span className="text-xs font-semibold leading-tight text-[#F5F7FA]">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] border border-white/[0.10] bg-[#0F1115] text-[#F59E0B] group-hover:bg-[#F59E0B] group-hover:text-[#0F1115]">
+            <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
+          </span>
+          <span className="text-xs sm:text-[13px] font-semibold leading-snug text-[#F3F5F8]">
             {card.left.label}
           </span>
         </button>
@@ -147,12 +149,14 @@ export function SwipeCardDeck({
           onMouseLeave={() => handleHoverPreview(null)}
           onFocus={() => handleHoverPreview('right')}
           onBlur={() => handleHoverPreview(null)}
-          className="flex min-h-[50px] items-center justify-end gap-2 rounded-[12px] border border-[#24190C] border-b-[3px] bg-[#382815] px-3 py-2 text-right text-[#F5F7FA] hover:bg-[#4A351D] active:translate-y-[2px] active:border-b cursor-pointer"
+          className="group flex min-h-[58px] items-center justify-end gap-2.5 rounded-[14px] border border-white/[0.12] border-b-[3px] border-b-[#07080B] bg-[#1D222B] px-3.5 py-2.5 text-right text-[#F3F5F8] hover:border-[#7DD3FC]/60 hover:bg-[#242A36] active:translate-y-[1px] active:border-b-2 cursor-pointer"
         >
-          <span className="text-xs font-semibold leading-tight text-[#F5F7FA]">
+          <span className="text-xs sm:text-[13px] font-semibold leading-snug text-[#F3F5F8]">
             {card.right.label}
           </span>
-          <ArrowRight className="h-4 w-4 shrink-0 text-[#FFB347]" strokeWidth={1.75} />
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] border border-white/[0.10] bg-[#0F1115] text-[#7DD3FC] group-hover:bg-[#7DD3FC] group-hover:text-[#0F1115]">
+            <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
+          </span>
         </button>
       </div>
     </div>
@@ -160,10 +164,10 @@ export function SwipeCardDeck({
 }
 
 const CARD_VARIANTS = {
-  initial: { scale: 0.94, opacity: 0, y: 12 },
+  initial: { scale: 0.94, opacity: 0, y: 14 },
   animate: { scale: 1, opacity: 1, y: 0 },
   exit: (dir: 'left' | 'right' | null) => ({
-    x: dir === 'left' ? -340 : 340,
+    x: dir === 'left' ? -360 : 360,
     rotate: dir === 'left' ? -18 : 18,
     opacity: 0,
     transition: { duration: 0.22 },
@@ -173,6 +177,8 @@ const CARD_VARIANTS = {
 function DraggableReignsCard({
   card,
   scenarioId,
+  cardNumber,
+  totalCards,
   hoveredDir,
   customDirection,
   onCommit,
@@ -188,7 +194,7 @@ function DraggableReignsCard({
   onPreviewDirection: (dir: 'left' | 'right' | null) => void;
 }) {
   const x = useMotionValue(0);
-  const rotate = useTransform(x, [-200, 0, 200], [-14, 0, 14]);
+  const rotate = useTransform(x, [-220, 0, 220], [-14, 0, 14]);
   const leftBannerOpacity = useTransform(x, [-100, -18], [1, 0]);
   const rightBannerOpacity = useTransform(x, [18, 100], [0, 1]);
 
@@ -229,43 +235,51 @@ function DraggableReignsCard({
       animate="animate"
       exit="exit"
       transition={{ type: 'spring', stiffness: 390, damping: 28 }}
-      className="absolute inset-0 cursor-grab overflow-hidden rounded-[18px] border-[3px] border-[#382815] bg-[#1C1510] active:cursor-grabbing touch-pan-y"
+      className="absolute inset-0 cursor-grab overflow-hidden rounded-[22px] border-2 border-[#F59E0B]/45 bg-[#161920] active:cursor-grabbing touch-pan-y"
     >
-      {/* Colorful Reigns geometric character portrait */}
+      {/* Crisp Character Portrait Artwork */}
       <ReignsCharacterPortrait role={card.role} scenarioId={scenarioId} className="h-full w-full" />
 
-      {/* Top speech overlay bar triggered by drag left */}
+      {/* Decision Stamp Overlay — Drag Left */}
       <motion.div
         style={{ opacity: hoveredDir === 'left' ? 1 : leftBannerOpacity }}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 z-20 border-b border-white/15 bg-[#1C1612]/95 px-4 py-3 text-left"
+        className="pointer-events-none absolute inset-x-0 top-0 z-20 border-b-2 border-[#F59E0B] bg-[#0F1115]/95 px-4 py-3 text-left"
       >
-        <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#FFB347]">
-          &lt;- ВЛЕВО
+        <div className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#F59E0B]">
+          &lt;- РЕШЕНИЕ ВЛЕВО
         </div>
-        <div className="mt-0.5 text-sm font-semibold leading-snug text-[#F5F7FA]">
+        <div className="mt-0.5 text-sm font-semibold leading-snug text-[#F3F5F8]">
           {card.left.label}
         </div>
       </motion.div>
 
-      {/* Top speech overlay bar triggered by drag right */}
+      {/* Decision Stamp Overlay — Drag Right */}
       <motion.div
         style={{ opacity: hoveredDir === 'right' ? 1 : rightBannerOpacity }}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 z-20 border-b border-white/15 bg-[#1C1612]/95 px-4 py-3 text-right"
+        className="pointer-events-none absolute inset-x-0 top-0 z-20 border-b-2 border-[#7DD3FC] bg-[#0F1115]/95 px-4 py-3 text-right"
       >
-        <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-[#FFB347]">
-          ВПРАВО -&gt;
+        <div className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#7DD3FC]">
+          РЕШЕНИЕ ВПРАВО -&gt;
         </div>
-        <div className="mt-0.5 text-sm font-semibold leading-snug text-[#F5F7FA]">
+        <div className="mt-0.5 text-sm font-semibold leading-snug text-[#F3F5F8]">
           {card.right.label}
         </div>
       </motion.div>
 
-      {/* Subtle inner card frame rim */}
+      {/* Bottom Card Index Pill */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-2 rounded-[12px] border border-white/25"
+        className="pointer-events-none absolute right-3 bottom-3 rounded-[8px] border border-white/15 bg-[#0F1115]/85 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#F3F5F8] tabular-nums"
+      >
+        {String(cardNumber).padStart(2, '0')} / {String(totalCards).padStart(2, '0')}
+      </div>
+
+      {/* Subtle inner optical frame */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-2 rounded-[16px] border border-white/20"
       />
     </motion.article>
   );

@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { cn } from '@/lib/utils';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
+export type ButtonVariant = 'primary' | 'secondary' | 'dark' | 'outline' | 'ghost' | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'lg' | 'icon';
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -12,19 +12,20 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary: 'btn-tactile-primary',
   secondary: 'btn-tactile-secondary',
+  dark: 'btn-tactile-dark',
   outline:
-    'bg-[#14171B] text-[var(--text-primary)] border border-white/[0.12] border-b-[3px] border-b-[#07080A] hover:bg-[#1B1F26] hover:border-white/[0.20] active:translate-y-[2px] active:border-b font-medium',
+    'bg-white text-[#111317] border border-[#111317]/12 hover:bg-[#F7F6F2] hover:border-[#111317]/22 font-medium',
   ghost:
-    'bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[#1B1F26] border border-transparent font-medium',
+    'bg-transparent text-[#5A6270] hover:text-[#111317] hover:bg-[#111317]/[0.05] border border-transparent font-medium',
   danger:
-    'bg-[var(--status-crit-soft)] text-[var(--status-crit)] border border-[var(--status-crit)]/40 border-b-[3px] border-b-[#6B1D19] hover:bg-[var(--status-crit)]/20 active:translate-y-[2px] active:border-b font-medium',
+    'bg-[#DC2626]/10 text-[#DC2626] border border-[#DC2626]/25 hover:bg-[#DC2626]/16 font-medium',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
   sm: 'min-h-9 px-3.5 text-xs rounded-[10px]',
   md: 'min-h-11 px-4 text-sm rounded-[12px]',
-  lg: 'min-h-12 px-5 text-sm rounded-[12px]',
-  icon: 'h-11 w-11 p-0 rounded-[10px]',
+  lg: 'min-h-12 px-5 text-sm rounded-[14px]',
+  icon: 'h-10 w-10 p-0 rounded-[10px]',
 };
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(

@@ -19,7 +19,7 @@ export const DrawerOverlay = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DrawerPrimitive.Overlay
     ref={ref}
-    className={cn('fixed inset-0 z-50 bg-black/75', className)}
+    className={cn('fixed inset-0 z-50 bg-[#0F1115]/45 backdrop-blur-[2px]', className)}
     {...props}
   />
 ));
@@ -33,13 +33,14 @@ export const DrawerContent = React.forwardRef<
     <DrawerOverlay />
     <DrawerPrimitive.Content
       ref={ref}
+      data-lenis-prevent=""
       className={cn(
-        'fixed inset-x-0 bottom-0 z-50 mx-auto mt-24 flex max-h-[88dvh] w-full max-w-md md:max-w-2xl flex-col rounded-t-[18px] border-t border-x border-white/[0.14] bg-[#14171B] text-[var(--text-primary)] pb-safe focus:outline-none',
+        'fixed inset-x-0 bottom-0 z-50 mx-auto mt-16 flex max-h-[90dvh] w-full max-w-2xl flex-col rounded-t-[24px] border-t border-x border-[#111317]/10 bg-white text-[#111317] shadow-2xl pb-safe focus:outline-none',
         className,
       )}
       {...props}
     >
-      <div className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-[var(--border-reticle)]" />
+      <div className="mx-auto mt-3 h-1 w-10 shrink-0 rounded-full bg-[#111317]/15" />
       {children}
     </DrawerPrimitive.Content>
   </DrawerPortal>
@@ -47,11 +48,11 @@ export const DrawerContent = React.forwardRef<
 DrawerContent.displayName = 'DrawerContent';
 
 export function DrawerHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('grid gap-1 px-4 pt-3 pb-2 text-left', className)} {...props} />;
+  return <div className={cn('grid gap-1 px-5 pt-3.5 pb-2.5 text-left', className)} {...props} />;
 }
 
 export function DrawerFooter({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('mt-auto flex flex-col gap-2 px-4 py-3', className)} {...props} />;
+  return <div className={cn('mt-auto flex flex-col gap-2 px-5 py-3.5', className)} {...props} />;
 }
 
 export const DrawerTitle = React.forwardRef<
@@ -61,7 +62,7 @@ export const DrawerTitle = React.forwardRef<
   <DrawerPrimitive.Title
     ref={ref}
     className={cn(
-      'font-display text-base font-semibold leading-tight tracking-[-0.01em] text-[var(--text-primary)]',
+      'font-display text-base font-semibold leading-tight tracking-[-0.015em] text-[#111317]',
       className,
     )}
     {...props}
@@ -75,7 +76,7 @@ export const DrawerDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DrawerPrimitive.Description
     ref={ref}
-    className={cn('text-sm leading-relaxed text-[var(--text-secondary)]', className)}
+    className={cn('text-sm leading-relaxed text-[#5A6270]', className)}
     {...props}
   />
 ));

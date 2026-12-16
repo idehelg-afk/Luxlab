@@ -25,26 +25,25 @@ export function DailyQuestsPanel({
   return (
     <section
       aria-label="Ежедневные инженерные контракты"
-      className="brilliant-card rounded-[16px] text-left overflow-hidden"
+      className="studio-card rounded-[20px] text-left overflow-hidden"
     >
-      <div className="flex items-center justify-between gap-2 border-b border-white/[0.08] px-4 py-3 sm:px-5">
+      <div className="flex items-center justify-between gap-2 border-b border-[#111317]/[0.08] px-5 py-3.5">
         <div className="flex items-center gap-2">
-          <ClipboardCheck className="h-4 w-4 text-[#FFB347]" strokeWidth={1.75} />
-          <h2 className="font-display text-sm font-semibold text-[#F5F7FA]">
-            Задания дня
+          <ClipboardCheck className="h-4 w-4 text-[#D97706]" strokeWidth={1.75} />
+          <h2 className="font-display text-sm font-semibold text-[#111317]">
+            Ежедневные контракты
           </h2>
         </div>
-        <span className="font-mono text-xs font-medium text-[#B8C1CC] tabular-nums">
+        <span className="font-mono text-xs font-medium text-[#5A6270] tabular-nums">
           {completedCount} / {quests.length}
         </span>
       </div>
 
-      {/* Single-layer hairline-divided band (zero nested card boxes) */}
       <div
         className={cn(
           layout === 'inline'
-            ? 'grid grid-cols-1 divide-y divide-white/[0.08] md:grid-cols-3 md:divide-y-0 md:divide-x'
-            : 'divide-y divide-white/[0.08]',
+            ? 'grid grid-cols-1 divide-y divide-[#111317]/[0.08] md:grid-cols-3 md:divide-y-0 md:divide-x'
+            : 'divide-y divide-[#111317]/[0.08]',
         )}
       >
         {quests.map((quest) => {
@@ -55,33 +54,38 @@ export function DailyQuestsPanel({
             <div
               key={quest.id}
               className={cn(
-                'flex flex-col justify-between p-4 sm:p-5 space-y-3.5',
-                canClaim && 'bg-[#FFB347]/[0.06]',
+                'flex flex-col justify-between p-5 space-y-4 transition-colors duration-200',
+                canClaim && 'bg-[#F59E0B]/[0.06]',
               )}
             >
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <div className="flex items-start justify-between gap-2">
-                  <span className="text-sm font-semibold text-[#F5F7FA]">{quest.title}</span>
-                  <span className="shrink-0 font-mono text-xs font-semibold text-[#FFB347] tabular-nums">
+                  <span className="text-sm font-semibold text-[#111317]">{quest.title}</span>
+                  <span className="shrink-0 font-mono text-xs font-semibold text-[#D97706] tabular-nums">
                     +{quest.rewardLux} лк
                   </span>
                 </div>
-                <p className="text-xs leading-relaxed text-[#B8C1CC]">{quest.description}</p>
+                <p className="text-xs leading-relaxed text-[#5A6270]">{quest.description}</p>
               </div>
 
               <div className="space-y-2.5">
                 <div className="space-y-1.5">
-                  <div className="flex items-center justify-between font-mono text-[11px] text-[#B8C1CC] tabular-nums">
+                  <div className="flex items-center justify-between font-mono text-[11px] text-[#5A6270] tabular-nums">
                     <span>+{quest.rewardXp} XP</span>
-                    <span className="font-semibold text-[#F5F7FA]">
+                    <span className="font-semibold text-[#111317]">
                       {quest.current} / {quest.target}
                     </span>
                   </div>
-                  <Progress value={pct} showTicks={false} className="h-1.5 rounded-full" />
+                  <Progress
+                    value={pct}
+                    showTicks={false}
+                    indicatorClassName={quest.completed ? 'bg-[#16A34A]' : 'bg-[#F59E0B]'}
+                    className="h-1.5 rounded-full"
+                  />
                 </div>
 
                 {quest.claimed ? (
-                  <div className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.06em] text-[#2FD08F]">
+                  <div className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.06em] text-[#16A34A]">
                     <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.75} />
                     <span>Награда получена</span>
                   </div>
