@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { BookMarked, ChevronDown, Search, X } from 'lucide-react';
 import { motion } from 'motion/react';
 import { GLOSSARY_TERMS } from '@/data/glossary';
@@ -29,6 +29,39 @@ export interface GlossaryDrawerProps {
   onOpenChange: (open: boolean) => void;
 }
 
+/**
+ * Renders lightweight lighting-engineering math notation (`_{sub}` and `^{sup}`)
+ * into semantic HTML `<sub>` and `<sup>` elements without external math libraries.
+ */
+export function MathText({ text }: { text: string }) {
+  const tokens = text.split(/(_\{[^}]+\}|\^\{[^}]+\})/g);
+  return (
+    <>
+      {tokens.map((token, idx) => {
+        if (token.startsWith('_{') && token.endsWith('}')) {
+          return (
+            <sub key={idx} className="text-[0.75em] leading-none align-[-0.2em]">
+              {token.slice(2, -1)}
+            </sub>
+          );
+        }
+        if (token.startsWith('^{') && token.endsWith('}')) {
+          return (
+            <sup key={idx} className="text-[0.75em] leading-none align-[0.35em]">
+              {token.slice(2, -1)}
+            </sup>
+          );
+        }
+        return <Fragment key={idx}>{token}</Fragment>;
+      })}
+    </>
+  );
+}
+
+function stripMathMarkup(text?: string): string {
+  return (text ?? '').replace(/[_^]\{([^}]+)\}/g, '$1').toLowerCase();
+}
+
 export function GlossaryDrawer({ open, onOpenChange }: GlossaryDrawerProps) {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<'Все' | GlossaryTerm['category']>('Все');
@@ -40,11 +73,11 @@ export function GlossaryDrawer({ open, onOpenChange }: GlossaryDrawerProps) {
       if (category !== 'Все' && item.category !== category) return false;
       if (!q) return true;
       return (
-        item.term.toLowerCase().includes(q) ||
+        stripMathMarkup(item.term).includes(q) ||
         item.definition.toLowerCase().includes(q) ||
-        (item.symbol?.toLowerCase().includes(q) ?? false) ||
-        (item.unit?.toLowerCase().includes(q) ?? false) ||
-        (item.formula?.toLowerCase().includes(q) ?? false)
+        stripMathMarkup(item.symbol).includes(q) ||
+        stripMathMarkup(item.unit).includes(q) ||
+        stripMathMarkup(item.formula).includes(q)
       );
     });
   }, [query, category]);
@@ -180,17 +213,17 @@ export function GlossaryDrawer({ open, onOpenChange }: GlossaryDrawerProps) {
                           </Badge>
                           {item.symbol && (
                             <span className="rounded-[6px] border border-[#F59E0B]/35 bg-[#F59E0B]/[0.12] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#B45309] tabular-nums">
-                              {item.symbol}
+                              <MathText text={item.symbol} />
                             </span>
                           )}
                           {item.unit && (
                             <span className="rounded-[6px] border border-[#0284C7]/25 bg-[#0284C7]/[0.08] px-2 py-0.5 font-mono text-[11px] font-medium text-[#0284C7] tabular-nums">
-                              {item.unit}
+                              <MathText text={item.unit} />
                             </span>
                           )}
                         </div>
                         <h3 className="font-display text-[15px] font-semibold leading-snug text-[#111317]">
-                          {item.term}
+                          <MathText text={item.term} />
                         </h3>
                       </div>
 
@@ -204,8 +237,11 @@ export function GlossaryDrawer({ open, onOpenChange }: GlossaryDrawerProps) {
                     </button>
 
                     {item.formula && (
-                      <div className="mt-3 rounded-[10px] border border-[#0284C7]/18 bg-[#0284C7]/[0.05] px-3 py-2 font-mono text-xs font-semibold text-[#0284C7] tabular-nums">
-                        {item.formula}
+                      <div
+                        data-testid={`glossary-formula-${item.id}`}
+                        className="mt-3 overflow-x-auto rounded-[10px] border border-[#0284C7]/20 bg-[#0284C7]/[0.06] px-3 py-2 font-mono text-[12.5px] font-semibold leading-relaxed text-[#0369A1] tabular-nums whitespace-nowrap"
+                      >
+                        <MathText text={item.formula} />
                       </div>
                     )}
 
@@ -220,8 +256,16 @@ export function GlossaryDrawer({ open, onOpenChange }: GlossaryDrawerProps) {
                       {expanded && (
                         <div className="mt-2.5 flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-[0.06em] text-[#8B93A1]">
                           <span>Код: {item.id}</span>
-                          {item.symbol && <span>· Обозначение: {item.symbol}</span>}
-                          {item.unit && <span>· СИ: {item.unit}</span>}
+                          {item.symbol && (
+                            <span>
+                              · Обозначение: <MathText text={item.symbol} />
+                            </span>
+                          )}
+                          {item.unit && (
+                            <span>
+                              · СИ: <MathText text={item.unit} />
+                            </span>
+                          )}
                         </div>
                       )}
                     </div>

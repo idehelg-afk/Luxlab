@@ -17,6 +17,10 @@ import type { Course, CourseModuleMeta } from '@/types/luxlab';
 
 export type KelvinPreset = 2700 | 4000 | 6500;
 
+export const KELVIN_MIN = 1800;
+export const KELVIN_MAX = 7500;
+export const KELVIN_STEP = 50;
+
 const LUMINOUS_FLUX_LM = 1200;
 
 const KELVIN_PRESETS: Array<{
@@ -24,30 +28,58 @@ const KELVIN_PRESETS: Array<{
   label: string;
   role: string;
   dot: string;
-  halo: string;
 }> = [
-  {
-    k: 2700,
-    label: '2700K',
-    role: 'Тёплый',
-    dot: '#F59E0B',
-    halo: 'radial-gradient(circle, rgba(245,158,11,0.20) 0%, rgba(245,158,11,0.06) 44%, rgba(247,246,242,0) 72%)',
-  },
-  {
-    k: 4000,
-    label: '4000K',
-    role: 'Нейтральный',
-    dot: '#111317',
-    halo: 'radial-gradient(circle, rgba(17,19,23,0.10) 0%, rgba(51,65,85,0.04) 44%, rgba(247,246,242,0) 72%)',
-  },
-  {
-    k: 6500,
-    label: '6500K',
-    role: 'Дневной',
-    dot: '#0284C7',
-    halo: 'radial-gradient(circle, rgba(2,132,199,0.18) 0%, rgba(125,211,252,0.08) 44%, rgba(247,246,242,0) 72%)',
-  },
+  { k: 2700, label: '2700K', role: 'Тёплый', dot: '#F59E0B' },
+  { k: 4000, label: '4000K', role: 'Нейтральный', dot: '#111317' },
+  { k: 6500, label: '6500K', role: 'Дневной', dot: '#0284C7' },
 ];
+
+function describeKelvinSpectrum(kelvin: number): {
+  label: string;
+  dot: string;
+  halo: string;
+} {
+  if (kelvin < 2350) {
+    return {
+      label: 'Свечной янтарь',
+      dot: '#EA580C',
+      halo: 'radial-gradient(circle, rgba(234,88,12,0.22) 0%, rgba(245,158,11,0.08) 44%, rgba(247,246,242,0) 72%)',
+    };
+  }
+  if (kelvin < 3250) {
+    return {
+      label: 'Тёплый вольфрам',
+      dot: '#F59E0B',
+      halo: 'radial-gradient(circle, rgba(245,158,11,0.20) 0%, rgba(245,158,11,0.06) 44%, rgba(247,246,242,0) 72%)',
+    };
+  }
+  if (kelvin < 3800) {
+    return {
+      label: 'Мягкий белый',
+      dot: '#D97706',
+      halo: 'radial-gradient(circle, rgba(217,119,6,0.14) 0%, rgba(148,163,184,0.05) 44%, rgba(247,246,242,0) 72%)',
+    };
+  }
+  if (kelvin <= 4500) {
+    return {
+      label: 'Нейтральный белый',
+      dot: '#111317',
+      halo: 'radial-gradient(circle, rgba(17,19,23,0.10) 0%, rgba(51,65,85,0.04) 44%, rgba(247,246,242,0) 72%)',
+    };
+  }
+  if (kelvin < 5800) {
+    return {
+      label: 'Дневной свет',
+      dot: '#0EA5E9',
+      halo: 'radial-gradient(circle, rgba(14,165,233,0.16) 0%, rgba(125,211,252,0.07) 44%, rgba(247,246,242,0) 72%)',
+    };
+  }
+  return {
+    label: 'Холодный дневной',
+    dot: '#0284C7',
+    halo: 'radial-gradient(circle, rgba(2,132,199,0.20) 0%, rgba(125,211,252,0.08) 44%, rgba(247,246,242,0) 72%)',
+  };
+}
 
 export function computeOpticalBenchMetrics(angleDeg: number, distanceM: number) {
   const halfRad = ((angleDeg / 2) * Math.PI) / 180;
@@ -77,8 +109,8 @@ export interface OpticalBenchHeroProps {
   onStartMistakes: () => void;
   onOpenFormulaTrainer: () => void;
   onOpenReigns?: () => void;
-  kelvin?: KelvinPreset;
-  onKelvinChange?: (k: KelvinPreset) => void;
+  kelvin?: number;
+  onKelvinChange?: (k: number) => void;
 }
 
 export function OpticalBenchHero({
@@ -97,7 +129,7 @@ export function OpticalBenchHero({
   kelvin: controlledKelvin,
   onKelvinChange,
 }: OpticalBenchHeroProps) {
-  const [internalKelvin, setInternalKelvin] = useState<KelvinPreset>(2700);
+  const [internalKelvin, setInternalKelvin] = useState<number>(2700);
   const activeKelvin = controlledKelvin ?? internalKelvin;
 
   const modPct = Math.min(
@@ -105,27 +137,27 @@ export function OpticalBenchHero({
     Math.round((moduleSolved / Math.max(1, recommendedModule.questionCount)) * 100),
   );
 
-  const handleSelectKelvin = (nextK: KelvinPreset) => {
-    setInternalKelvin(nextK);
-    onKelvinChange?.(nextK);
+  const handleSelectKelvin = (nextK: number) => {
+    const clamped = Math.max(KELVIN_MIN, Math.min(KELVIN_MAX, Math.round(nextK)));
+    setInternalKelvin(clamped);
+    onKelvinChange?.(clamped);
   };
 
-  const activePreset =
-    KELVIN_PRESETS.find((p) => p.k === activeKelvin) ?? KELVIN_PRESETS[0];
+  const spectrum = describeKelvinSpectrum(activeKelvin);
 
   return (
     <section aria-label="Светлая студия и текущая смена">
-      {/* Unified Light Studio Editorial Hero */}
-      <div className="grid min-h-[76dvh] lg:min-h-[82dvh] grid-cols-1 items-center gap-8 py-2 sm:py-4 lg:grid-cols-12 lg:gap-12">
-        {/* Left Column: Display Typography, Current Module Strip, CTAs & Kelvin Switcher */}
-        <div className="order-2 space-y-6 text-left lg:order-1 lg:col-span-6">
+      {/* Unified Light Studio Editorial Hero — compact balanced rhythm */}
+      <div className="grid grid-cols-1 items-center gap-6 py-2 sm:py-3 lg:grid-cols-12 lg:gap-10 lg:py-4">
+        {/* Left Column: Display Typography, Current Module Strip, CTAs & Continuous Kelvin Slider */}
+        <div className="order-2 space-y-5 text-left lg:order-1 lg:col-span-6">
           <BlurFade delay={0.02} duration={0.35} offset={8}>
             <div className="inline-flex flex-wrap items-center gap-2.5 rounded-full border border-[#E4E2DC] bg-white px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#565E6C] tabular-nums">
               <span className="inline-flex items-center gap-1.5 font-semibold text-[#111317]">
                 <span
                   aria-hidden="true"
                   className="h-2 w-2 rounded-full"
-                  style={{ backgroundColor: activePreset.dot }}
+                  style={{ backgroundColor: spectrum.dot }}
                 />
                 {String(recommendedModule.moduleNumber).padStart(2, '0')} · {recommendedCourse.shortTitle}
               </span>
@@ -231,17 +263,48 @@ export function OpticalBenchHero({
             </div>
           </BlurFade>
 
-          {/* Interactive Kelvin Switcher 2700K · 4000K · 6500K with layoutId pill */}
+          {/* Continuous Kelvin Temperature Slider (1800K–7500K) + Quick Presets */}
           <BlurFade delay={0.18} duration={0.4} offset={10}>
-            <div className="space-y-2 pt-1">
-              <div className="flex items-center justify-between max-w-md font-mono text-[11px] uppercase tracking-[0.12em] text-[#7A8291]">
-                <span>Цветовая температура студии</span>
-                <span className="font-semibold text-[#111317] tabular-nums">{activeKelvin}K</span>
+            <div className="max-w-md space-y-3 rounded-[16px] border border-[#E4E2DC] bg-white px-4 py-3.5 shadow-[0_1px_2px_rgba(17,19,23,0.04)]">
+              <div className="flex items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-[0.1em] text-[#7A8291]">
+                <span>Цветовая температура</span>
+                <span className="inline-flex items-center gap-1.5 font-semibold text-[#111317] tabular-nums">
+                  <span
+                    aria-hidden="true"
+                    className="h-2 w-2 rounded-full"
+                    style={{ backgroundColor: spectrum.dot }}
+                  />
+                  {activeKelvin}K ·{' '}
+                  <span className="font-sans text-[11px] font-medium normal-case tracking-normal text-[#565E6C]">
+                    {spectrum.label}
+                  </span>
+                </span>
               </div>
+
+              <div className="space-y-1.5">
+                <input
+                  type="range"
+                  min={KELVIN_MIN}
+                  max={KELVIN_MAX}
+                  step={KELVIN_STEP}
+                  value={activeKelvin}
+                  data-testid="kelvin-slider"
+                  aria-label="Цветовая температура сферы в Кельвинах"
+                  aria-valuetext={`${activeKelvin}K — ${spectrum.label}`}
+                  onChange={(e) => handleSelectKelvin(Number(e.target.value))}
+                  className="kelvin-range w-full"
+                />
+                <div className="flex items-center justify-between font-mono text-[10px] text-[#7A8291] tabular-nums">
+                  <span>1800K</span>
+                  <span>4000K</span>
+                  <span>7500K</span>
+                </div>
+              </div>
+
               <div
                 role="group"
-                aria-label="Выбор цветовой температуры сферы"
-                className="inline-flex flex-wrap items-center gap-1 rounded-[14px] border border-[#E4E2DC] bg-[#F0EEE9] p-1"
+                aria-label="Быстрые пресеты цветовой температуры"
+                className="flex flex-wrap items-center gap-1.5 pt-0.5"
               >
                 {KELVIN_PRESETS.map((preset) => {
                   const active = activeKelvin === preset.k;
@@ -253,26 +316,26 @@ export function OpticalBenchHero({
                       aria-pressed={active}
                       onClick={() => handleSelectKelvin(preset.k)}
                       className={cn(
-                        'relative inline-flex h-9 items-center gap-2 rounded-[10px] px-3.5 font-mono text-xs cursor-pointer tabular-nums',
+                        'relative inline-flex h-8 items-center gap-1.5 rounded-[9px] border px-2.5 font-mono text-[11px] cursor-pointer tabular-nums transition-colors',
                         active
-                          ? 'text-[#111317] font-semibold'
-                          : 'text-[#565E6C] hover:text-[#111317]',
+                          ? 'border-[#111317]/20 bg-[#F0EEE9] text-[#111317] font-semibold'
+                          : 'border-[#E4E2DC] bg-white text-[#565E6C] hover:border-[#111317]/20 hover:text-[#111317]',
                       )}
                     >
                       {active && (
                         <motion.span
                           layoutId="hero-kelvin-pill"
                           transition={{ type: 'spring', stiffness: 440, damping: 34 }}
-                          className="absolute inset-0 rounded-[10px] border border-[#111317]/[0.08] bg-white shadow-[0_1px_4px_rgba(17,19,23,0.08)]"
+                          className="absolute inset-0 rounded-[8px] border border-[#111317]/[0.10] bg-[#F0EEE9]"
                         />
                       )}
                       <span
                         aria-hidden="true"
-                        className="relative z-10 h-2 w-2 rounded-full"
+                        className="relative z-10 h-1.5 w-1.5 rounded-full"
                         style={{ backgroundColor: preset.dot }}
                       />
                       <span className="relative z-10">{preset.label}</span>
-                      <span className="relative z-10 hidden font-sans text-[11px] font-normal text-[#7A8291] sm:inline">
+                      <span className="relative z-10 hidden font-sans text-[10px] font-normal text-[#7A8291] sm:inline">
                         {preset.role}
                       </span>
                     </button>
@@ -283,14 +346,14 @@ export function OpticalBenchHero({
           </BlurFade>
         </div>
 
-        {/* Right Column: Spacious Optical Stage hosting WebGL Optical Lens Sphere */}
+        {/* Right Column: Balanced Optical Stage hosting WebGL Optical Lens Sphere */}
         <div className="order-1 relative flex flex-col items-center justify-center lg:order-2 lg:col-span-6">
-          <div className="relative flex aspect-square w-full max-w-[440px] sm:max-w-[520px] lg:max-w-[600px] items-center justify-center">
+          <div className="relative flex aspect-square w-full max-w-[320px] sm:max-w-[390px] lg:max-w-[460px] items-center justify-center">
             {/* Soft Reactive Kelvin Radial Ambient Halo */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-2 rounded-full transition-all duration-500"
-              style={{ background: activePreset.halo }}
+              className="pointer-events-none absolute inset-2 rounded-full transition-all duration-300"
+              style={{ background: spectrum.halo }}
             />
 
             {/* Minimal Studio Optical Calibration Reticle */}

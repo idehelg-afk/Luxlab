@@ -223,6 +223,58 @@
   border: 1px solid rgba(2, 132, 199, 0.18);
 }
 
+/* Smooth Kelvin Spectrum Range Slider */
+.kelvin-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 10px;
+  border-radius: 9999px;
+  border: 1px solid rgba(17, 19, 23, 0.12);
+  background: linear-gradient(
+    90deg,
+    #EA580C 0%,
+    #F59E0B 18%,
+    #FDE68A 36%,
+    #F8FAFC 50%,
+    #BAE6FD 72%,
+    #0284C7 100%
+  );
+  outline: none;
+  cursor: pointer;
+}
+
+.kelvin-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #FFFFFF;
+  border: 2.5px solid #111317;
+  box-shadow: 0 2px 6px rgba(17, 19, 23, 0.22);
+  cursor: grab;
+  transition: transform 0.15s ease;
+}
+
+.kelvin-range::-webkit-slider-thumb:active {
+  cursor: grabbing;
+  transform: scale(1.06);
+}
+
+.kelvin-range::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #FFFFFF;
+  border: 2.5px solid #111317;
+  box-shadow: 0 2px 6px rgba(17, 19, 23, 0.22);
+  cursor: grab;
+}
+
+.kelvin-range:focus-visible {
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.28);
+}
+
 .pb-safe {
   padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }

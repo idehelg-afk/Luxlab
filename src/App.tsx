@@ -16,10 +16,9 @@ import {
   setDisplayName,
   unlockScenarioWithLux,
 } from '@/lib/storage';
-import { type ActiveLessonRequest, CourseMapScreen } from '@/components/courses/CourseMapScreen';
+import { CourseMapScreen, type ActiveLessonRequest } from '@/components/courses/CourseMapScreen';
 import { GlossaryDrawer } from '@/components/courses/GlossaryDrawer';
 import { LessonRunner } from '@/components/courses/LessonRunner';
-import { type KelvinPreset } from '@/components/courses/OpticalBenchHero';
 import { BottomNav } from '@/components/layout/BottomNav';
 import { DesktopHeader } from '@/components/layout/DesktopSidebar';
 import { TopInstrumentBar } from '@/components/layout/TopInstrumentBar';
@@ -41,7 +40,7 @@ export function App() {
   userStateRef.current = userState;
 
   const [activeTab, setActiveTab] = useState<ActiveTab>('courses');
-  const [activeKelvin, setActiveKelvin] = useState<KelvinPreset>(2700);
+  const [activeKelvin, setActiveKelvin] = useState<number>(2700);
   const [activeLesson, setActiveLesson] = useState<ActiveLessonRequest | null>(null);
   const [busyMistakes, setBusyMistakes] = useState(false);
   const [pendingScenarioId, setPendingScenarioId] = useState<string | null>(null);
@@ -50,7 +49,7 @@ export function App() {
   const isLessonFocus = Boolean(activeLesson);
   const isReignsTab = !isLessonFocus && activeTab === 'reigns';
 
-  useLenis({ paused: glossaryOpen || isLessonFocus || activeTab === 'reigns' });
+  useLenis({ paused: glossaryOpen || isLessonFocus, resetKey: activeTab });
 
   useEffect(() => {
     saveUserState(userState);

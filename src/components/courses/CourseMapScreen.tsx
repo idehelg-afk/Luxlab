@@ -32,7 +32,7 @@ import { formatDateKey } from '@/lib/storage';
 import SpotlightCard from '@/components/SpotlightCard';
 import { CourseSchematicSvg } from '@/components/courses/CourseSvgSchematics';
 import { DailyQuestsPanel } from '@/components/courses/DailyQuestsPanel';
-import { type KelvinPreset, OpticalBenchHero } from '@/components/courses/OpticalBenchHero';
+import { OpticalBenchHero } from '@/components/courses/OpticalBenchHero';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
@@ -121,8 +121,8 @@ export interface CourseMapScreenProps {
   onClaimQuest: (questId: DailyQuestId) => void;
   onUnlockScenarioWithLux: (scenarioId: string) => { ok: boolean; error?: string };
   onOpenProfile?: () => void;
-  activeKelvin?: KelvinPreset;
-  onKelvinChange?: (k: KelvinPreset) => void;
+  activeKelvin?: number;
+  onKelvinChange?: (k: number) => void;
   onStartMistakes?: () => void;
   busyMistakes?: boolean;
 }
@@ -385,8 +385,8 @@ export function CourseMapScreen({
   };
 
   return (
-    <div className="space-y-12 lg:space-y-16">
-      {/* 1. Light Studio Hero + Dark Optical Laboratory */}
+    <div className="space-y-6 lg:space-y-8">
+      {/* 1. Unified Light Studio Hero */}
       <OpticalBenchHero
         recommendedCourse={recommended.course}
         recommendedModule={recommended.mod}
@@ -510,8 +510,8 @@ export function CourseMapScreen({
       </section>
 
       {/* 3. «Пять курсов светотехники» Asymmetric Bento Grid + 2-Column Module Map */}
-      <section aria-label="Банки курсов и тренажёров" className="space-y-8">
-        <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#111317]/[0.08] pb-5 text-left">
+      <section aria-label="Банки курсов и тренажёров" className="space-y-5">
+        <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#111317]/[0.08] pb-3.5 text-left">
           <div>
             <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#0284C7]">
               ПРОГРАММА ОБУЧЕНИЯ

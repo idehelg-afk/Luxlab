@@ -3,16 +3,16 @@ import { cn } from '@/lib/utils';
 
 export interface ScrollProgressProps
   extends Omit<React.HTMLAttributes<HTMLElement>, keyof MotionProps> {
-  kelvin?: 2700 | 4000 | 6500;
+  kelvin?: number;
   style?: MotionProps['style'];
   ref?: React.Ref<HTMLDivElement>;
 }
 
-const KELVIN_BAR_COLOR: Record<2700 | 4000 | 6500, string> = {
-  2700: '#F59E0B',
-  4000: '#111317',
-  6500: '#0284C7',
-};
+function getKelvinBarColor(kelvin: number): string {
+  if (kelvin < 3400) return '#F59E0B';
+  if (kelvin <= 4700) return '#111317';
+  return '#0284C7';
+}
 
 export function ScrollProgress({
   className,
@@ -35,7 +35,7 @@ export function ScrollProgress({
       )}
       style={{
         scaleX: scrollYProgress,
-        backgroundColor: KELVIN_BAR_COLOR[kelvin],
+        backgroundColor: getKelvinBarColor(kelvin),
         ...style,
       }}
       {...props}

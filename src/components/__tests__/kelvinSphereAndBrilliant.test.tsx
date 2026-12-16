@@ -3,8 +3,10 @@ import path from 'node:path';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { COURSES } from '@/data/contentLoader';
+import { GLOSSARY_TERMS } from '@/data/glossary';
 import { createDefaultUserState } from '@/lib/storage';
 import { CourseMapScreen } from '@/components/courses/CourseMapScreen';
+import { MathText } from '@/components/courses/GlossaryDrawer';
 import {
   KELVIN_FRAGMENT_SHADER,
   KELVIN_VERTEX_SHADER,
@@ -210,6 +212,30 @@ describe('LuxLab v6 — Optical Lens Sphere, Unified Light Studio UI & Guardrail
 
     fireEvent.click(screen.getByTestId('kelvin-preset-6500'));
     expect(sphereEl()).toHaveAttribute('data-kelvin', '6500');
+
+    // Continuous slider supports any intermediate Kelvin value across 1800K..7500K
+    const slider = screen.getByTestId('kelvin-slider') as HTMLInputElement;
+    expect(slider.min).toBe('1800');
+    expect(slider.max).toBe('7500');
+    fireEvent.change(slider, { target: { value: '3450' } });
+    expect(sphereEl()).toHaveAttribute('data-kelvin', '3450');
+
+    fireEvent.change(slider, { target: { value: '1950' } });
+    expect(sphereEl()).toHaveAttribute('data-kelvin', '1950');
+  });
+
+  it('renders all Glossary formulas, symbols and units cleanly with semantic sub/sup and no raw ASCII markup', () => {
+    expect(GLOSSARY_TERMS.length).toBeGreaterThanOrEqual(20);
+    for (const item of GLOSSARY_TERMS) {
+      const combined = [item.term, item.symbol ?? '', item.unit ?? '', item.formula ?? ''].join(' ');
+      const { container, unmount } = render(<MathText text={combined} />);
+      const renderedText = container.textContent ?? '';
+      expect(renderedText).not.toMatch(/[_^]\{|\^½|->|<=/);
+      if (item.formula && /[_^]\{/.test(item.formula)) {
+        expect(container.querySelectorAll('sub, sup').length).toBeGreaterThan(0);
+      }
+      unmount();
+    }
   });
 
   it('renders 5-course Bento grid, Learning Path modules and culminating Final Boss card in CourseMapScreen', () => {

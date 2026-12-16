@@ -3,14 +3,15 @@ import Lenis from 'lenis';
 
 export interface UseLenisOptions {
   paused?: boolean;
+  resetKey?: string;
 }
 
 /**
  * Inertial smooth scroll via Lenis for content screens.
  * Automatically disabled under prefers-reduced-motion and in test environments,
- * and paused while drawers, lessons, or fullscreen simulator views are active.
+ * and paused only while modal drawers or fullscreen lesson focus views are active.
  */
-export function useLenis({ paused = false }: UseLenisOptions = {}) {
+export function useLenis({ paused = false, resetKey }: UseLenisOptions = {}) {
   const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
@@ -55,8 +56,16 @@ export function useLenis({ paused = false }: UseLenisOptions = {}) {
       instance.stop();
     } else {
       instance.start();
+      instance.resize();
     }
   }, [paused]);
+
+  useEffect(() => {
+    const instance = lenisRef.current;
+    if (!instance || paused) return;
+    instance.scrollTo(0, { immediate: true });
+    instance.resize();
+  }, [resetKey, paused]);
 
   return lenisRef;
 }

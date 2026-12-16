@@ -44,7 +44,11 @@ void main() {
   vec2 uv01 = gl_FragCoord.xy / res;
   float aspect = res.x / res.y;
 
-  // Strict v5 Kelvin palette: 2700K (#F59E0B), 4000K (#F5F7FA / #334155 rim), 6500K (#0284C7 / #7DD3FC)
+  // Continuous Kelvin spectrum: 1800K (#EA580C candle) -> 2700K (#F59E0B) -> 4000K (#F5F7FA / #334155 rim) -> 6500K-7500K (#0284C7 / #7DD3FC)
+  vec3 emberCore = vec3(1.0000, 0.8902, 0.7216);
+  vec3 emberMid  = vec3(0.9176, 0.3451, 0.0471);
+  vec3 emberDeep = vec3(0.5882, 0.1843, 0.0235);
+
   vec3 warmCore = vec3(1.0000, 0.9529, 0.8392);
   vec3 warmMid  = vec3(0.9608, 0.6196, 0.0431);
   vec3 warmDeep = vec3(0.7059, 0.3255, 0.0353);
@@ -58,16 +62,17 @@ void main() {
   vec3 coolRim  = vec3(0.4902, 0.8275, 0.9882);
   vec3 coolDeep = vec3(0.0235, 0.3490, 0.5412);
 
-  // Normalized Kelvin parameter k in [0.0 (2700K) .. 1.0 (6500K)]
-  float k = clamp((u_kelvin - 2700.0) / 3800.0, 0.0, 1.0);
-  float tWarmToNeut = smoothstep(0.0, 0.36, k);
-  float tNeutToCool = smoothstep(0.34, 1.0, k);
+  // Smooth continuous Kelvin interpolation across [1800K .. 7500K]
+  float kClamped = clamp(u_kelvin, 1800.0, 7500.0);
+  float tEmberToWarm = smoothstep(1800.0, 2700.0, kClamped);
+  float tWarmToNeut  = smoothstep(2700.0, 4100.0, kClamped);
+  float tNeutToCool  = smoothstep(4100.0, 6800.0, kClamped);
 
-  vec3 coreColor = mix(mix(warmCore, neutCore, tWarmToNeut), coolCore, tNeutToCool);
-  vec3 bodyColor = mix(mix(warmMid, neutMid, tWarmToNeut), coolMid, tNeutToCool);
-  vec3 deepColor = mix(mix(warmDeep, neutDeep, tWarmToNeut), coolDeep, tNeutToCool);
-  vec3 rimGlow   = mix(mix(warmMid, vec3(0.9608, 0.9686, 0.9804), tWarmToNeut), coolRim, tNeutToCool);
-  vec3 haloColor = mix(mix(warmMid, vec3(0.3882, 0.4549, 0.5451), tWarmToNeut), coolRim, tNeutToCool);
+  vec3 coreColor = mix(mix(mix(emberCore, warmCore, tEmberToWarm), neutCore, tWarmToNeut), coolCore, tNeutToCool);
+  vec3 bodyColor = mix(mix(mix(emberMid, warmMid, tEmberToWarm), neutMid, tWarmToNeut), coolMid, tNeutToCool);
+  vec3 deepColor = mix(mix(mix(emberDeep, warmDeep, tEmberToWarm), neutDeep, tWarmToNeut), coolDeep, tNeutToCool);
+  vec3 rimGlow   = mix(mix(mix(emberMid, warmMid, tEmberToWarm), vec3(0.9608, 0.9686, 0.9804), tWarmToNeut), coolRim, tNeutToCool);
+  vec3 haloColor = mix(mix(mix(emberMid, warmMid, tEmberToWarm), vec3(0.3882, 0.4549, 0.5451), tWarmToNeut), coolRim, tNeutToCool);
 
   // Centered aspect-corrected coordinates with gentle pointer & scroll parallax
   vec2 p = (uv01 - 0.5) * 2.0;
@@ -188,7 +193,7 @@ export interface KelvinLightSphereProps {
 }
 
 function clampKelvin(k: number): number {
-  return Math.max(2700, Math.min(6500, k));
+  return Math.max(1800, Math.min(7500, k));
 }
 
 function clampIntensity(v: number): number {
@@ -212,18 +217,21 @@ function compileShader(
 }
 
 function buildLightStudioFallbackStyle(kelvin: number, intensity: number) {
-  const k = (clampKelvin(kelvin) - 2700) / 3800;
-  const isWarm = k < 0.34;
-  const isCool = k > 0.66;
+  const clamped = clampKelvin(kelvin);
+  const isEmber = clamped < 2350;
+  const isWarm = clamped >= 2350 && clamped < 3500;
+  const isCool = clamped > 4600;
 
-  const core = isWarm ? '#FFF7E6' : isCool ? '#E0F2FE' : '#FFFFFF';
-  const body = isWarm ? '#F59E0B' : isCool ? '#0284C7' : '#CBD5E1';
-  const rim = isWarm ? '#B45309' : isCool ? '#0369A1' : '#334155';
-  const halo = isWarm
-    ? `rgba(245, 158, 11, ${(0.24 * intensity).toFixed(3)})`
-    : isCool
-      ? `rgba(2, 132, 199, ${(0.20 * intensity).toFixed(3)})`
-      : `rgba(51, 65, 85, ${(0.12 * intensity).toFixed(3)})`;
+  const core = isEmber ? '#FFEDD5' : isWarm ? '#FFF7E6' : isCool ? '#E0F2FE' : '#FFFFFF';
+  const body = isEmber ? '#EA580C' : isWarm ? '#F59E0B' : isCool ? '#0284C7' : '#CBD5E1';
+  const rim = isEmber ? '#9A3412' : isWarm ? '#B45309' : isCool ? '#0369A1' : '#334155';
+  const halo = isEmber
+    ? `rgba(234, 88, 12, ${(0.24 * intensity).toFixed(3)})`
+    : isWarm
+      ? `rgba(245, 158, 11, ${(0.24 * intensity).toFixed(3)})`
+      : isCool
+        ? `rgba(2, 132, 199, ${(0.20 * intensity).toFixed(3)})`
+        : `rgba(51, 65, 85, ${(0.12 * intensity).toFixed(3)})`;
 
   return {
     halo,
@@ -232,11 +240,13 @@ function buildLightStudioFallbackStyle(kelvin: number, intensity: number) {
       `radial-gradient(circle at 66% 72%, ${core}CC 0%, rgba(255,255,255,0) 46%)`,
       `radial-gradient(circle at 46% 42%, ${core} 0%, ${body} 62%, ${rim} 100%)`,
     ].join(', '),
-    rimBorder: isWarm
-      ? 'rgba(180, 83, 9, 0.28)'
-      : isCool
-        ? 'rgba(3, 105, 161, 0.28)'
-        : 'rgba(51, 65, 85, 0.30)',
+    rimBorder: isEmber
+      ? 'rgba(154, 52, 18, 0.30)'
+      : isWarm
+        ? 'rgba(180, 83, 9, 0.28)'
+        : isCool
+          ? 'rgba(3, 105, 161, 0.28)'
+          : 'rgba(51, 65, 85, 0.30)',
   };
 }
 
