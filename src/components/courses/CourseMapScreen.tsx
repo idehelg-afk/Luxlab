@@ -27,7 +27,7 @@ import {
   getDailyQuests,
   getModuleSolvedCount,
 } from '@/lib/motivation';
-import { isScenarioUnlocked } from '@/lib/reignsEngine';
+import { getScenarioUnlockProgress, isScenarioUnlocked } from '@/lib/reignsEngine';
 import { formatDateKey } from '@/lib/storage';
 import SpotlightCard from '@/components/SpotlightCard';
 import { CourseSchematicSvg } from '@/components/courses/CourseSvgSchematics';
@@ -365,12 +365,19 @@ export function CourseMapScreen({
   const firstUnlockedScenario =
     REIGNS_SCENARIOS.find((s) => isScenarioUnlocked(s, userState)) ?? REIGNS_SCENARIOS[0];
 
-  const courseScenarioUnlocked = courseLinkedScenario
-    ? isScenarioUnlocked(courseLinkedScenario, userState)
-    : false;
+  const courseBossProgress = courseLinkedScenario
+    ? getScenarioUnlockProgress(courseLinkedScenario, userState)
+    : null;
+  const courseScenarioUnlocked = courseBossProgress?.unlocked ?? false;
   const courseScenarioWon = courseLinkedScenario
     ? userState.completedScenarioIds.includes(courseLinkedScenario.id)
     : false;
+  const courseBossPct = courseBossProgress
+    ? Math.min(
+        100,
+        Math.round((courseBossProgress.completed / Math.max(1, courseBossProgress.total)) * 100),
+      )
+    : 0;
 
   const handleSelectCourse = (courseId: CourseId) => {
     setSelectedCourseId(courseId);
@@ -726,44 +733,60 @@ export function CourseMapScreen({
               </div>
             </div>
 
-            {/* Linked Reigns Engineering Object Card */}
-            {courseLinkedScenario && (
-              <div className="lab-surface rounded-[22px] border border-white/[0.08] p-5 text-left space-y-3.5">
+            {/* Light Studio Linked Final Boss Status Card */}
+            {courseLinkedScenario && courseBossProgress && (
+              <div className="studio-card rounded-[22px] border border-[#F59E0B]/35 p-5 text-left space-y-3.5">
                 <div className="flex items-center justify-between gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.12em]">
-                  <span className="text-[#F59E0B]">СИМУЛЯТОР ОБЪЕКТА</span>
+                  <span className="text-[#B45309]">ФИНАЛЬНЫЙ БОСС КУРСА</span>
                   {courseScenarioWon ? (
-                    <span className="text-[#4ADE80]">ПРОЙДЕН</span>
+                    <Badge variant="ok">ПРОЙДЕН</Badge>
                   ) : courseScenarioUnlocked ? (
-                    <span className="text-[#7DD3FC]">ОТКРЫТ</span>
+                    <Badge variant="science">ОТКРЫТ</Badge>
                   ) : (
-                    <span className="text-[#788294]">ЗАКРЫТ</span>
+                    <Badge variant="neutral">ЗАКРЫТ</Badge>
                   )}
                 </div>
 
                 <div className="space-y-1">
-                  <h4 className="font-display text-base font-semibold text-[#F3F5F8]">
+                  <h4 className="font-display text-base font-bold text-[#111317]">
                     {courseLinkedScenario.title}
                   </h4>
-                  <p className="text-xs leading-relaxed text-[#A9B2C0] line-clamp-2">
+                  <p className="text-xs leading-relaxed text-[#565E6C] line-clamp-2">
                     {courseLinkedScenario.location}
                   </p>
                 </div>
 
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between font-mono text-[11px] tabular-nums">
+                    <span className="text-[#565E6C]">Допуск по модулям</span>
+                    <span className="font-semibold text-[#111317]">
+                      {courseBossProgress.completed} / {courseBossProgress.total}
+                    </span>
+                  </div>
+                  <Progress
+                    value={courseBossPct}
+                    showTicks={false}
+                    indicatorClassName={courseScenarioWon ? 'bg-[#16A34A]' : 'bg-[#F59E0B]'}
+                    className="h-1.5 rounded-full"
+                  />
+                </div>
+
                 {courseScenarioUnlocked ? (
-                  <button
-                    type="button"
+                  <Button
+                    variant="primary"
+                    size="sm"
                     onClick={() => onOpenReignsScenario(courseLinkedScenario.id)}
-                    className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-[11px] border border-[#F59E0B]/40 bg-[#F59E0B] px-4 text-xs font-semibold text-[#111317] hover:bg-[#FBBF24] cursor-pointer"
+                    className="h-10 w-full rounded-[11px] text-xs"
                   >
                     <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1.75} />
-                    <span>Открыть сценарий Reigns</span>
+                    <span>{courseScenarioWon ? 'Переиграть босса' : 'Пройти финального босса'}</span>
                     <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} />
-                  </button>
+                  </Button>
                 ) : (
                   <button
                     type="button"
                     onClick={() => handleEarlyUnlockScenario(courseLinkedScenario.id)}
-                    className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-[11px] border border-[#F59E0B]/40 bg-[#F59E0B]/14 px-4 font-mono text-xs font-semibold text-[#F59E0B] hover:bg-[#F59E0B] hover:text-[#111317] cursor-pointer tabular-nums"
+                    className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-[11px] border border-[#F59E0B]/45 bg-[#F59E0B]/12 px-4 font-mono text-xs font-semibold text-[#B45309] hover:bg-[#F59E0B] hover:text-[#111317] cursor-pointer tabular-nums"
                   >
                     <Lock className="h-3.5 w-3.5" strokeWidth={1.75} />
                     <Sun className="h-3.5 w-3.5" strokeWidth={1.75} />
@@ -774,8 +797,8 @@ export function CourseMapScreen({
                 {unlockNotice?.id === courseLinkedScenario.id && (
                   <p
                     className={cn(
-                      'text-xs',
-                      unlockNotice.ok ? 'text-[#4ADE80]' : 'text-[#F87171]',
+                      'text-xs font-medium',
+                      unlockNotice.ok ? 'text-[#16A34A]' : 'text-[#DC2626]',
                     )}
                   >
                     {unlockNotice.text}
@@ -828,20 +851,6 @@ export function CourseMapScreen({
                   100,
                   Math.round((effectiveSolved / Math.max(1, mod.questionCount)) * 100),
                 );
-
-                const linkedScenario = mod.linkedScenarioId
-                  ? REIGNS_SCENARIOS.find((s) => s.id === mod.linkedScenarioId)
-                  : undefined;
-                const isPrimaryScenarioLink =
-                  linkedScenario &&
-                  linkedScenario.unlockCourseId === activeCourse.id &&
-                  linkedScenario.unlockModuleNumber === mod.moduleNumber;
-                const scenarioUnlocked = linkedScenario
-                  ? isScenarioUnlocked(linkedScenario, userState)
-                  : false;
-                const scenarioWon = linkedScenario
-                  ? userState.completedScenarioIds.includes(linkedScenario.id)
-                  : false;
 
                 const launchStage =
                   activeStageFilter === 'all' ? undefined : activeStageFilter;
@@ -1023,22 +1032,6 @@ export function CourseMapScreen({
                           </div>
 
                           <div className="flex items-center gap-2 shrink-0">
-                            {linkedScenario && !isPrimaryScenarioLink && scenarioUnlocked && (
-                              <Button
-                                variant="secondary"
-                                size="sm"
-                                onClick={() => onOpenReignsScenario(linkedScenario.id)}
-                                title={linkedScenario.title}
-                                className="h-10 rounded-[10px] px-3 gap-1.5 text-xs"
-                              >
-                                <SlidersHorizontal
-                                  className="h-3.5 w-3.5 text-[#0284C7]"
-                                  strokeWidth={1.75}
-                                />
-                                <span>Кейс</span>
-                              </Button>
-                            )}
-
                             <Button
                               variant={isMastered ? 'secondary' : 'primary'}
                               size="sm"
@@ -1067,78 +1060,133 @@ export function CourseMapScreen({
                         </div>
                       </div>
                     </motion.article>
-
-                    {/* Dedicated Reigns Checkpoint Node directly on the Learning Path */}
-                    {linkedScenario && isPrimaryScenarioLink && (
-                      <div
-                        data-testid={`learning-path-checkpoint-${linkedScenario.id}`}
-                        className="relative"
-                      >
-                        <div
-                          aria-hidden="true"
-                          className="absolute -left-12 sm:-left-15 top-4 flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-[12px] border border-[#F59E0B]/55 bg-[#0F1115]"
-                        >
-                          <SlidersHorizontal
-                            className="h-4 w-4 text-[#F59E0B]"
-                            strokeWidth={1.75}
-                          />
-                        </div>
-
-                        <div className="lab-surface rounded-[18px] border border-white/[0.10] px-5 py-4 text-left space-y-2.5">
-                          <div className="flex flex-wrap items-center justify-between gap-3">
-                            <div className="min-w-0 space-y-0.5">
-                              <div className="flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#F59E0B]">
-                                <span>ЧЕКПОИНТ REIGNS</span>
-                                {scenarioWon && (
-                                  <span className="text-[#4ADE80]">· СДАН</span>
-                                )}
-                              </div>
-                              <div className="font-display text-sm sm:text-base font-semibold text-[#F3F5F8]">
-                                {linkedScenario.title}
-                              </div>
-                            </div>
-
-                            {scenarioUnlocked ? (
-                              <button
-                                type="button"
-                                onClick={() => onOpenReignsScenario(linkedScenario.id)}
-                                className="inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-white/[0.14] bg-[#1D222B] px-3.5 text-xs font-semibold text-[#F3F5F8] hover:border-[#F59E0B]/60 hover:text-[#F59E0B] cursor-pointer"
-                              >
-                                <span>Играть</span>
-                                <ArrowUpRight
-                                  className="h-3.5 w-3.5 text-[#F59E0B]"
-                                  strokeWidth={1.75}
-                                />
-                              </button>
-                            ) : (
-                              <button
-                                type="button"
-                                onClick={() => handleEarlyUnlockScenario(linkedScenario.id)}
-                                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[10px] border border-[#F59E0B]/45 bg-[#F59E0B]/14 px-3 font-mono text-xs font-semibold text-[#F59E0B] hover:bg-[#F59E0B] hover:text-[#111317] cursor-pointer tabular-nums"
-                              >
-                                <Lock className="h-3 w-3" strokeWidth={1.75} />
-                                <Sun className="h-3 w-3" strokeWidth={1.75} />
-                                <span>Открыть за {EARLY_UNLOCK_SCENARIO_COST} лк</span>
-                              </button>
-                            )}
-                          </div>
-
-                          {unlockNotice?.id === linkedScenario.id && (
-                            <p
-                              className={cn(
-                                'text-xs',
-                                unlockNotice.ok ? 'text-[#4ADE80]' : 'text-[#F87171]',
-                              )}
-                            >
-                              {unlockNotice.text}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    )}
                   </div>
                 );
               })}
+
+              {/* Culminating Course Final Boss Card (always visible at end of learning-path, outside stage filter) */}
+              {courseLinkedScenario && courseBossProgress && (
+                <div
+                  data-testid="learning-path-final-boss"
+                  className="relative pt-2"
+                >
+                  <div
+                    aria-hidden="true"
+                    className={cn(
+                      'absolute -left-12 sm:-left-15 top-6 flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-[14px] border-2 bg-white shadow-[0_2px_8px_rgba(17,19,23,0.08)]',
+                      courseScenarioWon
+                        ? 'border-[#16A34A] text-[#16A34A]'
+                        : 'border-[#F59E0B] text-[#D97706]',
+                    )}
+                  >
+                    <SlidersHorizontal className="h-5 w-5" strokeWidth={1.75} />
+                  </div>
+
+                  <div
+                    className={cn(
+                      'studio-card rounded-[20px] border-2 p-5 sm:p-6 text-left space-y-4',
+                      courseScenarioWon
+                        ? 'border-[#16A34A]/40'
+                        : 'border-[#F59E0B]/45',
+                    )}
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.12em]">
+                          <span className="text-[#B45309]">ФИНАЛЬНЫЙ БОСС КУРСА · REIGNS</span>
+                          <span className="text-[#111317]/20">·</span>
+                          <span className="text-[#565E6C] tabular-nums">
+                            {courseLinkedScenario.cards.length} решений
+                          </span>
+                        </div>
+                        <h4 className="font-display text-lg sm:text-xl font-bold text-[#111317]">
+                          {courseLinkedScenario.title}
+                        </h4>
+                        <p className="text-xs sm:text-sm leading-relaxed text-[#565E6C]">
+                          {courseLinkedScenario.subtitle}
+                        </p>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        {courseScenarioWon ? (
+                          <Badge variant="ok">СДАН</Badge>
+                        ) : courseScenarioUnlocked ? (
+                          <Badge variant="science">ОТКРЫТ</Badge>
+                        ) : (
+                          <Badge variant="neutral" className="gap-1">
+                            <Lock className="h-3 w-3" strokeWidth={1.75} />
+                            <span>ЗАКРЫТ</span>
+                          </Badge>
+                        )}
+                        <Badge variant="accent">
+                          +{courseLinkedScenario.rewardXp} XP · +{courseLinkedScenario.rewardLux} лк
+                        </Badge>
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5 rounded-[14px] border border-[#E4E2DC] bg-[#F7F6F2] p-3.5">
+                      <div className="flex items-center justify-between font-mono text-xs tabular-nums">
+                        <span className="text-[#565E6C]">
+                          Пройдено модулей: {courseBossProgress.completed} / {courseBossProgress.total}
+                        </span>
+                        <span className="font-semibold text-[#111317]">{courseBossPct}%</span>
+                      </div>
+                      <Progress
+                        value={courseBossPct}
+                        showTicks={false}
+                        indicatorClassName={courseScenarioWon ? 'bg-[#16A34A]' : 'bg-[#F59E0B]'}
+                        className="h-2 rounded-full"
+                      />
+                    </div>
+
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                      {courseScenarioUnlocked ? (
+                        <Button
+                          variant="primary"
+                          size="md"
+                          onClick={() => onOpenReignsScenario(courseLinkedScenario.id)}
+                          className="rounded-[12px] px-5 text-sm"
+                        >
+                          <Play className="h-4 w-4 fill-current" strokeWidth={1.75} />
+                          <span>
+                            {courseScenarioWon
+                              ? 'Переиграть финального босса'
+                              : 'Пройти финального босса'}
+                          </span>
+                          <ArrowUpRight className="h-4 w-4" strokeWidth={1.75} />
+                        </Button>
+                      ) : (
+                        <div className="flex flex-wrap items-center gap-3">
+                          <button
+                            type="button"
+                            onClick={() => handleEarlyUnlockScenario(courseLinkedScenario.id)}
+                            className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-[12px] border border-[#F59E0B]/45 bg-[#F59E0B]/14 px-4 font-mono text-xs font-semibold text-[#B45309] hover:bg-[#F59E0B] hover:text-[#111317] cursor-pointer tabular-nums"
+                          >
+                            <Lock className="h-3.5 w-3.5" strokeWidth={1.75} />
+                            <Sun className="h-3.5 w-3.5" strokeWidth={1.75} />
+                            <span>Открыть досрочно за {EARLY_UNLOCK_SCENARIO_COST} лк</span>
+                          </button>
+                          <p className="text-xs text-[#565E6C]">
+                            Откроется автоматически после всех {courseBossProgress.total} модулей или в
+                            Демо-режиме для проверки.
+                          </p>
+                        </div>
+                      )}
+                    </div>
+
+                    {unlockNotice?.id === courseLinkedScenario.id && (
+                      <p
+                        className={cn(
+                          'text-xs font-medium',
+                          unlockNotice.ok ? 'text-[#16A34A]' : 'text-[#DC2626]',
+                        )}
+                      >
+                        {unlockNotice.text}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>

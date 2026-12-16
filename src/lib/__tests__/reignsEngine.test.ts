@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
+import { COURSES, REIGNS_SCENARIOS } from '@/data/contentLoader';
 import {
   applyReignsChoice,
   createReignsSession,
   getPreviewImpacts,
+  getScenarioUnlockProgress,
   INITIAL_METRICS,
   isScenarioUnlocked,
+  METRIC_KEYS,
 } from '@/lib/reignsEngine';
 import type { ReignsScenario } from '@/types/luxlab';
 
@@ -130,5 +133,117 @@ describe('reignsEngine', () => {
         unlockedScenarioIds: ['sc-test'],
       }),
     ).toBe(true);
+  });
+
+  it('requires all course modules 1..requiredModuleCount to unlock a course final boss and reports progress', () => {
+    const bossScenario: ReignsScenario = {
+      ...sampleScenario,
+      id: 'sc-boss-test',
+      unlockCourseId: 'part4',
+      unlockModuleNumber: 6,
+      requiredModuleCount: 6,
+    };
+
+    const partialState = {
+      demoMode: false,
+      completedModules: ['part4:1', 'part4:2', 'part4:3', 'part4:6'],
+      unlockedScenarioIds: [],
+    };
+    expect(isScenarioUnlocked(bossScenario, partialState)).toBe(false);
+    expect(getScenarioUnlockProgress(bossScenario, partialState)).toEqual({
+      completed: 4,
+      total: 6,
+      unlocked: false,
+    });
+
+    const fullState = {
+      demoMode: false,
+      completedModules: ['part4:1', 'part4:2', 'part4:3', 'part4:4', 'part4:5', 'part4:6'],
+      unlockedScenarioIds: [],
+    };
+    expect(isScenarioUnlocked(bossScenario, fullState)).toBe(true);
+    expect(getScenarioUnlockProgress(bossScenario, fullState)).toEqual({
+      completed: 6,
+      total: 6,
+      unlocked: true,
+    });
+
+    const demoState = {
+      demoMode: true,
+      completedModules: ['part4:1'],
+      unlockedScenarioIds: [],
+    };
+    expect(getScenarioUnlockProgress(bossScenario, demoState)).toEqual({
+      completed: 1,
+      total: 6,
+      unlocked: true,
+    });
+
+    const luxUnlockedState = {
+      demoMode: false,
+      completedModules: [],
+      unlockedScenarioIds: ['sc-boss-test'],
+    };
+    expect(isScenarioUnlocked(bossScenario, luxUnlockedState)).toBe(true);
+  });
+
+  it('validates all 5 course final bosses: 1:1 course coverage, 45 unique roles, academic fixes, and winnable trajectories in 1..99', () => {
+    expect(REIGNS_SCENARIOS).toHaveLength(5);
+
+    const courseIds = new Set(COURSES.map((c) => c.id));
+    const bossCourseIds = new Set(REIGNS_SCENARIOS.map((s) => s.unlockCourseId));
+    expect(bossCourseIds).toEqual(courseIds);
+
+    const allRoles = new Set<string>();
+    for (const scenario of REIGNS_SCENARIOS) {
+      const course = COURSES.find((c) => c.id === scenario.unlockCourseId);
+      expect(course).toBeDefined();
+      expect(scenario.unlockedByDefault).toBe(false);
+      expect(scenario.cards).toHaveLength(9);
+      expect(scenario.requiredModuleCount).toBe(course?.modules.length);
+      expect(scenario.unlockModuleNumber).toBe(course?.modules.length);
+
+      for (const card of scenario.cards) {
+        allRoles.add(card.role);
+      }
+
+      // Verify at least one full winning trajectory exists where every metric stays strictly within 1..99 on every turn
+      let winningPathFound = false;
+      const totalMasks = 1 << scenario.cards.length;
+      for (let mask = 0; mask < totalMasks; mask += 1) {
+        let session = createReignsSession(scenario);
+        let valid = true;
+        for (let step = 0; step < scenario.cards.length; step += 1) {
+          const dir = (mask & (1 << step)) === 0 ? 'left' : 'right';
+          session = applyReignsChoice(scenario, session, dir);
+          for (const key of METRIC_KEYS) {
+            if (session.metrics[key] <= 0 || session.metrics[key] >= 100) {
+              valid = false;
+              break;
+            }
+          }
+          if (!valid || session.status === 'lost') {
+            valid = false;
+            break;
+          }
+        }
+        if (valid && session.status === 'won') {
+          winningPathFound = true;
+          break;
+        }
+      }
+      expect(winningPathFound, `No winnable 1..99 trajectory for ${scenario.id}`).toBe(true);
+    }
+
+    expect(allRoles.size).toBe(45);
+
+    // Academic accuracy checks
+    const sc01Card9 = REIGNS_SCENARIOS.find((s) => s.id === 'sc-01-photometry')?.cards[8];
+    expect(sc01Card9?.formulaHint).toContain('0,6');
+    expect(sc01Card9?.formulaHint).not.toContain('0,7');
+
+    const sc02Card3 = REIGNS_SCENARIOS.find((s) => s.id === 'sc-02-colorimetry')?.cards[2];
+    expect(sc02Card3?.tag).toBe('Биннинг / SDCM');
+    expect(sc02Card3?.tag).not.toMatch(/метамер/i);
   });
 });

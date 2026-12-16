@@ -37,12 +37,12 @@ type Settings = {
 
 const THEMES: Record<'dark' | 'light', Palette> = {
   dark: {
-    surface: '#161920',
-    border: 'rgba(255, 255, 255, 0.09)',
-    shadow: '0 24px 48px -24px rgba(0, 0, 0, 0.6)',
-    light: '#F3F5F8',
-    fill: 0.9,
-    edge: 0.9
+    surface: '#F0EEE9',
+    border: 'rgba(17, 19, 23, 0.10)',
+    shadow: '0 1px 2px rgba(17, 19, 23, 0.04), 0 10px 28px -14px rgba(17, 19, 23, 0.10)',
+    light: '#F59E0B',
+    fill: 0.18,
+    edge: 0.72
   },
   light: {
     surface: '#FFFFFF',
@@ -95,7 +95,7 @@ const SpotlightCard = ({
   ambient = false,
   flare = true,
   grain = 0,
-  theme = 'dark',
+  theme = 'light',
   ...rest
 }: SpotlightCardProps) => {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -103,7 +103,7 @@ const SpotlightCard = ({
   const grainRef = useRef<HTMLSpanElement>(null);
   const edgeRef = useRef<HTMLSpanElement>(null);
   const wakeRef = useRef<(() => void) | null>(null);
-  const palette = THEMES[theme] ?? THEMES.dark;
+  const palette = THEMES[theme] ?? THEMES.light;
   const color = spotlightColor ?? palette.light;
   const form = SHAPES.includes(shape) ? shape : 'circle';
   const settings: Settings = {

@@ -226,6 +226,38 @@ export function isScenarioUnlocked(
   ) {
     return true;
   }
+
+  if (typeof scenario.requiredModuleCount === 'number' && scenario.requiredModuleCount > 0) {
+    for (let mod = 1; mod <= scenario.requiredModuleCount; mod += 1) {
+      if (!userState.completedModules.includes(`${scenario.unlockCourseId}:${mod}`)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   const requiredKey = `${scenario.unlockCourseId}:${scenario.unlockModuleNumber}`;
   return userState.completedModules.includes(requiredKey);
+}
+
+export function getScenarioUnlockProgress(
+  scenario: ReignsScenario,
+  userState: Pick<UserState, 'demoMode' | 'completedModules' | 'unlockedScenarioIds'>,
+): { completed: number; total: number; unlocked: boolean } {
+  const unlocked = isScenarioUnlocked(scenario, userState);
+
+  if (typeof scenario.requiredModuleCount === 'number' && scenario.requiredModuleCount > 0) {
+    const total = scenario.requiredModuleCount;
+    let completed = 0;
+    for (let mod = 1; mod <= total; mod += 1) {
+      if (userState.completedModules.includes(`${scenario.unlockCourseId}:${mod}`)) {
+        completed += 1;
+      }
+    }
+    return { completed, total, unlocked };
+  }
+
+  const requiredKey = `${scenario.unlockCourseId}:${scenario.unlockModuleNumber}`;
+  const completed = userState.completedModules.includes(requiredKey) ? 1 : 0;
+  return { completed, total: 1, unlocked };
 }

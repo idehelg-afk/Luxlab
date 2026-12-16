@@ -191,12 +191,7 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div
-        className={cn(
-          'flex min-h-dvh flex-col transition-colors duration-200',
-          isReignsTab ? 'bg-[#0F1115] text-[#F3F5F8]' : 'bg-[#F7F6F2] text-[#111317]',
-        )}
-      >
+      <div className="flex min-h-dvh flex-col bg-[#F7F6F2] text-[#111317] transition-colors duration-200">
         {!isLessonFocus && <ScrollProgress kelvin={activeKelvin} />}
 
         {!isLessonFocus && (
@@ -206,7 +201,6 @@ export function App() {
               activeTab={activeTab}
               onSelectTab={handleSelectTab}
               onOpenGlossary={() => setGlossaryOpen(true)}
-              isDark={isReignsTab}
             />
 
             <TopInstrumentBar
@@ -214,7 +208,6 @@ export function App() {
               streak={userState.streak}
               lux={userState.lux}
               onOpenGlossary={() => setGlossaryOpen(true)}
-              isDark={isReignsTab}
               onSelectHome={() => handleSelectTab('courses')}
             />
           </>
@@ -271,6 +264,7 @@ export function App() {
                     onClearInitialScenario={handleClearInitialScenario}
                     onScenarioWon={handleScenarioWon}
                     onEnableDemoMode={() => handleToggleDemoMode(true)}
+                    onToggleDemoMode={handleToggleDemoMode}
                     onUnlockScenarioWithLux={handleUnlockScenarioWithLux}
                   />
                 )}
@@ -296,7 +290,6 @@ export function App() {
             activeTab={activeTab}
             onSelectTab={handleSelectTab}
             mistakeCount={userState.mistakeIds.length}
-            isDark={isReignsTab}
           />
         )}
 

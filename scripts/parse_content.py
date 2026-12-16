@@ -58,10 +58,11 @@ EXPECTED_MODULE_COUNTS = {
 }
 
 LINKED_SCENARIOS = {
-    ("base", 1): "sc-01-photometry",
-    ("base", 2): "sc-01-photometry",
-    ("part2", 1): "sc-02-colorimetry",
-    ("part3", 1): "sc-03-vision-norms",
+    ("base", 10): "sc-01-photometry",
+    ("formulas", 10): "sc-04-formulas",
+    ("part2", 9): "sc-02-colorimetry",
+    ("part3", 8): "sc-03-vision-norms",
+    ("part4", 6): "sc-05-vision-models",
 }
 
 COURSE_META = [

@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { useState } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { COURSES, REIGNS_SCENARIOS } from '@/data/contentLoader';
@@ -25,8 +26,10 @@ function collectSourceFiles(dir: string): string[] {
   return out;
 }
 
-describe('LuxLab v3 Redesign — Artwork, Reigns Flow, Editorial CourseMap & Guardrails', () => {
-  it('renders ReignsSceneBackdrop for all 3 scenarios, ReignsCardBack, and unique portraits for all 27 roles', () => {
+describe('LuxLab v6 — 5 Course Final Bosses Artwork, Reigns Flow, Editorial CourseMap & Guardrails', () => {
+  it('renders ReignsSceneBackdrop for all 5 scenarios, ReignsCardBack, and unique portraits for all 45 roles', () => {
+    expect(REIGNS_SCENARIOS).toHaveLength(5);
+
     for (const scenario of REIGNS_SCENARIOS) {
       const { container, unmount } = render(
         <ReignsSceneBackdrop scenarioId={scenario.id} />,
@@ -54,6 +57,7 @@ describe('LuxLab v3 Redesign — Artwork, Reigns Flow, Editorial CourseMap & Gua
         );
         const svg = container.querySelector('svg');
         expect(svg).toBeInTheDocument();
+        expect(svg?.getAttribute('data-archetype')).not.toBe('engineer-default');
         renderedSignatures.add(
           `${svg?.getAttribute('data-archetype') ?? ''}:${svg?.getAttribute('data-palette') ?? ''}`,
         );
@@ -61,25 +65,29 @@ describe('LuxLab v3 Redesign — Artwork, Reigns Flow, Editorial CourseMap & Gua
       }
     }
 
-    expect(uniqueRoles.size).toBe(27);
-    // Ensure distinct visual variety across roles (at least 12 distinct archetype+palette variants)
-    expect(renderedSignatures.size).toBeGreaterThanOrEqual(12);
+    expect(uniqueRoles.size).toBe(45);
+    expect(renderedSignatures.size).toBe(45);
   });
 
-  it('supports full ReignsScreen flow: 3 posters -> play -> formula toggle -> choice -> feedback', () => {
-    const userState = createDefaultUserState();
+  it('supports full ReignsScreen flow: 5 posters -> Demo Mode toggle -> play -> formula toggle -> choice -> feedback', () => {
     const onScenarioWon = vi.fn();
 
-    render(
-      <ReignsScreen
-        userState={userState}
-        onScenarioWon={onScenarioWon}
-        onEnableDemoMode={() => {}}
-        onUnlockScenarioWithLux={() => ({ ok: false, error: 'Недостаточно Люксов' })}
-      />,
-    );
+    function StatefulReignsWrapper() {
+      const [userState, setUserState] = useState(() => createDefaultUserState());
+      return (
+        <ReignsScreen
+          userState={userState}
+          onScenarioWon={onScenarioWon}
+          onEnableDemoMode={() => setUserState((prev) => ({ ...prev, demoMode: true }))}
+          onToggleDemoMode={(enabled) => setUserState((prev) => ({ ...prev, demoMode: enabled }))}
+          onUnlockScenarioWithLux={() => ({ ok: false, error: 'Недостаточно Люксов' })}
+        />
+      );
+    }
 
-    // All 3 scenario posters should be visible
+    render(<StatefulReignsWrapper />);
+
+    // All 5 final boss posters should be visible
     for (const scenario of REIGNS_SCENARIOS) {
       expect(screen.getByText(scenario.title)).toBeInTheDocument();
       expect(
@@ -87,12 +95,20 @@ describe('LuxLab v3 Redesign — Artwork, Reigns Flow, Editorial CourseMap & Gua
       ).toBeInTheDocument();
     }
 
-    // Launch the first unlocked scenario
+    // Demo Mode toggle opens all 5 final bosses for professor inspection
+    const demoToggle = screen.getByTestId('reigns-demo-toggle');
+    expect(demoToggle).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(demoToggle);
+    expect(demoToggle).toHaveAttribute('aria-pressed', 'true');
+
+    // Launch the first unlocked final boss
     const firstScenario = REIGNS_SCENARIOS[0];
     const firstCard = firstScenario.cards[0];
     const secondCard = firstScenario.cards[1];
 
-    fireEvent.click(screen.getByRole('button', { name: /Играть|Запустить/i }));
+    const playButtons = screen.getAllByRole('button', { name: /^Играть$/i });
+    expect(playButtons).toHaveLength(5);
+    fireEvent.click(playButtons[0]);
 
     // Active game shows scenario backdrop, card prompt, role, and formula toggle
     expect(screen.getByTestId(`reigns-scene-${firstScenario.id}`)).toBeInTheDocument();

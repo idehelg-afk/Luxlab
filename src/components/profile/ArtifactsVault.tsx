@@ -75,12 +75,12 @@ export function ArtifactsVault({ userState }: ArtifactsVaultProps) {
                   )}
                 </div>
 
-                {/* Dark Optical Diagram Viewport for crisp luminous schematics */}
-                <div className="rounded-[14px] border border-[#111317]/[0.10] bg-[#0F1115] px-3 py-3">
+                {/* Light Studio Optical Diagram Viewport */}
+                <div className="rounded-[14px] border border-[#E4E2DC] bg-[#F7F6F2] px-3 py-3">
                   <ArtifactSchematicSvg
                     artifactId={art.id}
                     unlocked={art.unlocked}
-                    surface="dark"
+                    surface="light"
                     className="h-20 w-full"
                   />
                 </div>

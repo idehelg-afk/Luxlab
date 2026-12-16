@@ -12,7 +12,7 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary: 'btn-tactile-primary',
   secondary: 'btn-tactile-secondary',
-  dark: 'btn-tactile-dark',
+  dark: 'bg-[#111317] text-white border border-[#111317] border-b-[3px] border-b-[#000000] hover:bg-[#1E242E] font-semibold',
   outline:
     'bg-white text-[#111317] border border-[#111317]/12 hover:bg-[#F7F6F2] hover:border-[#111317]/22 font-medium',
   ghost:

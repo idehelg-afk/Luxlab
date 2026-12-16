@@ -29,23 +29,20 @@ function getMeterState(val: number): 'danger' | 'warn' | 'nominal' {
 }
 
 function getFillHex(state: 'danger' | 'warn' | 'nominal'): string {
-  if (state === 'danger') return '#F87171';
+  if (state === 'danger') return '#DC2626';
   if (state === 'warn') return '#F59E0B';
-  return '#7DD3FC';
+  return '#0284C7';
 }
 
 function getValueTextClass(state: 'danger' | 'warn' | 'nominal'): string {
-  if (state === 'danger') return 'text-[#F87171]';
-  if (state === 'warn') return 'text-[#F59E0B]';
-  return 'text-[#F3F5F8]';
+  if (state === 'danger') return 'text-[#DC2626]';
+  if (state === 'warn') return 'text-[#B45309]';
+  return 'text-[#111317]';
 }
 
 export function ScaleMeters({ metrics, previewImpacts }: ScaleMetersProps) {
   return (
-    <div
-      aria-label="Приборные шкалы сценария"
-      className="w-full"
-    >
+    <div aria-label="Приборные шкалы сценария" className="w-full">
       {/* Responsive single-mount grid: 4 compact columns on mobile, 1 vertical stack of 4 rich telemetry cards on desktop */}
       <div className="grid grid-cols-4 gap-2 lg:grid-cols-1 lg:gap-3">
         {METRIC_KEYS.map((key) => {
@@ -62,12 +59,12 @@ export function ScaleMeters({ metrics, previewImpacts }: ScaleMetersProps) {
             <div
               key={key}
               className={cn(
-                'flex flex-col items-center gap-1.5 rounded-[14px] border bg-[#161920] px-2 py-2.5 lg:items-stretch lg:gap-2.5 lg:px-4 lg:py-3.5 transition-colors',
+                'flex flex-col items-center gap-1.5 rounded-[14px] border bg-white px-2 py-2.5 lg:items-stretch lg:gap-2.5 lg:px-4 lg:py-3.5 transition-colors shadow-[0_1px_2px_rgba(17,19,23,0.04)]',
                 isDanger
-                  ? 'border-[#F87171]/55 bg-[#F87171]/[0.07]'
+                  ? 'border-[#DC2626]/50 bg-[#DC2626]/[0.04]'
                   : impact !== 'none'
-                    ? 'border-[#F59E0B]/50'
-                    : 'border-white/[0.09]',
+                    ? 'border-[#F59E0B]/60'
+                    : 'border-[#E4E2DC]',
               )}
             >
               {/* Mobile Compact Header + Impact Pip / Desktop Top Row */}
@@ -77,25 +74,25 @@ export function ScaleMeters({ metrics, previewImpacts }: ScaleMetersProps) {
                     className={cn(
                       'flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] border',
                       isDanger
-                        ? 'border-[#F87171]/40 bg-[#F87171]/15 text-[#F87171]'
-                        : 'border-white/[0.10] bg-[#0F1115] text-[#7DD3FC]',
+                        ? 'border-[#DC2626]/30 bg-[#DC2626]/10 text-[#DC2626]'
+                        : 'border-[#E4E2DC] bg-[#F7F6F2] text-[#0284C7]',
                     )}
                   >
                     <Icon className="h-4 w-4" strokeWidth={1.75} />
                   </span>
-                  <span className="truncate text-xs font-semibold text-[#F3F5F8]">
+                  <span className="truncate text-xs font-semibold text-[#111317]">
                     {METRIC_FULL_LABELS[key]}
                   </span>
                 </div>
 
-                {/* Single impact preview pip (works on both mobile and desktop!) */}
+                {/* Single impact preview pip (works on both mobile and desktop) */}
                 <div className="flex h-3.5 items-center justify-center gap-1.5">
                   {impact !== 'none' && (
                     <span
                       data-testid={`preview-pip-${key}`}
                       aria-label={`Влияние на ${meta.label}: ${impact === 'large' ? 'сильное' : 'умеренное'}`}
                       className={cn(
-                        'rounded-full bg-[#F59E0B] ring-2 ring-[#F59E0B]/40',
+                        'rounded-full bg-[#F59E0B] ring-2 ring-[#F59E0B]/35',
                         impact === 'large' ? 'h-3 w-3' : 'h-2 w-2',
                       )}
                     />
@@ -112,29 +109,29 @@ export function ScaleMeters({ metrics, previewImpacts }: ScaleMetersProps) {
               </div>
 
               {/* Mobile Vertical Vessel */}
-              <div className="relative flex h-11 w-11 items-end justify-center overflow-hidden rounded-[11px] border border-white/[0.12] bg-[#0F1115] lg:hidden">
+              <div className="relative flex h-11 w-11 items-end justify-center overflow-hidden rounded-[11px] border border-[#E4E2DC] bg-[#F0EEE9] lg:hidden">
                 <div
                   className="w-full transition-all duration-200 ease-out"
                   style={{
                     height: `${fillPct}%`,
                     backgroundColor: fillHex,
-                    opacity: 0.92,
+                    opacity: 0.9,
                   }}
                 />
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                  <Icon className="h-4 w-4 text-[#F3F5F8]" strokeWidth={1.75} />
+                  <Icon className="h-4 w-4 text-[#111317]" strokeWidth={1.75} />
                 </div>
                 <div
                   className="pointer-events-none absolute inset-0 flex items-center justify-center transition-all duration-200 ease-out"
                   style={{ clipPath: `inset(${100 - fillPct}% 0 0 0)` }}
                 >
-                  <Icon className="h-4 w-4 text-[#0F1115]" strokeWidth={1.75} />
+                  <Icon className="h-4 w-4 text-white" strokeWidth={1.75} />
                 </div>
               </div>
 
               {/* Mobile Label + Value */}
               <div className="flex items-center gap-1 font-mono text-[10px] leading-none tabular-nums lg:hidden">
-                <span className="uppercase tracking-[0.04em] text-[#A9B2C0]">
+                <span className="uppercase tracking-[0.04em] text-[#565E6C]">
                   {meta.shortLabel}
                 </span>
                 <span className={cn('font-bold', getValueTextClass(state))}>{value}</span>
@@ -142,15 +139,15 @@ export function ScaleMeters({ metrics, previewImpacts }: ScaleMetersProps) {
 
               {/* Desktop Horizontal Telemetry Bar with Danger Corridor Markers */}
               <div className="hidden lg:block space-y-1.5">
-                <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-[#0F1115] border border-white/[0.08]">
+                <div className="relative h-2.5 w-full overflow-hidden rounded-full border border-[#E4E2DC] bg-[#F0EEE9]">
                   {/* Safe corridor markers at 20% and 80% */}
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-0 left-[20%] z-10 w-px bg-white/20"
+                    className="pointer-events-none absolute inset-y-0 left-[20%] z-10 w-px bg-[#111317]/20"
                   />
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-0 left-[80%] z-10 w-px bg-white/20"
+                    className="pointer-events-none absolute inset-y-0 left-[80%] z-10 w-px bg-[#111317]/20"
                   />
                   <div
                     className="h-full rounded-full transition-all duration-200 ease-out"
@@ -161,10 +158,10 @@ export function ScaleMeters({ metrics, previewImpacts }: ScaleMetersProps) {
                   />
                 </div>
 
-                <div className="flex items-center justify-between font-mono text-[10px] text-[#788294] tabular-nums">
+                <div className="flex items-center justify-between font-mono text-[10px] text-[#7A8291] tabular-nums">
                   <span>0</span>
                   {isDanger ? (
-                    <span className="inline-flex items-center gap-1 font-semibold text-[#F87171]">
+                    <span className="inline-flex items-center gap-1 font-semibold text-[#DC2626]">
                       <AlertTriangle className="h-3 w-3" strokeWidth={1.75} />
                       <span>{value <= 20 ? 'Критично низко' : 'Критично высоко'}</span>
                     </span>
