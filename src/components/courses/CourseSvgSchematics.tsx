@@ -9,9 +9,9 @@ export function CourseSchematicSvg({
   active?: boolean;
   className?: string;
 }) {
-  const strokeMain = active ? '#22D3EE' : '#C8D1DF';
-  const strokeSub = '#3B4A62';
-  const accent = '#F5A623';
+  const strokeMain = active ? '#7DD3FC' : '#B8C1CC';
+  const strokeSub = '#3A4350';
+  const accent = '#FFB347';
 
   switch (courseId) {
     case 'base':
@@ -117,11 +117,11 @@ export function ArtifactSchematicSvg({
   unlocked: boolean;
   className?: string;
 }) {
-  const main = unlocked ? '#F8FAFC' : '#7C8BA1';
-  const accent = unlocked ? '#F5A623' : '#43536B';
-  const cyan = unlocked ? '#22D3EE' : '#3B4A62';
-  const sub = '#253144';
-  const ok = unlocked ? '#2FD08F' : '#43536B';
+  const main = unlocked ? '#F5F7FA' : '#7C8794';
+  const accent = unlocked ? '#FFB347' : '#454F5E';
+  const cyan = unlocked ? '#7DD3FC' : '#3A4350';
+  const sub = '#2A313C';
+  const ok = unlocked ? '#2FD08F' : '#454F5E';
 
   switch (artifactId) {
     case 'art-luxmeter':
@@ -189,7 +189,7 @@ export function ArtifactSchematicSvg({
           <line x1="26" y1="42" x2="26" y2="54" stroke={main} strokeWidth="2" />
           <line x1="12" y1="38" x2="76" y2="38" stroke={main} strokeWidth="1.5" />
           <line x1="72" y1="20" x2="84" y2="56" stroke={accent} strokeWidth="2.4" />
-          <line x1="78" y1="38" x2="134" y2="20" stroke="#FF5A4E" strokeWidth="1.5" />
+          <line x1="78" y1="38" x2="134" y2="20" stroke="#E5534B" strokeWidth="1.5" />
           <line x1="78" y1="38" x2="134" y2="38" stroke={ok} strokeWidth="1.5" />
           <line x1="78" y1="38" x2="134" y2="56" stroke={cyan} strokeWidth="1.5" />
           <line x1="136" y1="14" x2="136" y2="62" stroke={sub} strokeWidth="1.5" />

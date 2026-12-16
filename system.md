@@ -1,76 +1,69 @@
-# LuxLab Design System v3 (`system.md`)
+# LuxLab Design System v4 (`system.md`)
 
-## 1. Visual Direction: Light-Art Editorial + Colorful Engineering Reigns
+## 1. Visual Direction: Brilliant.org Tactile + Cinematic WebGL Kelvin Sphere
 
-LuxLab v3 pairs **Awakening Bangkok Light-Art Editorial** for learning, lessons, and profile screens with a **vibrant illustrated Reigns card deck** for engineering scenario gameplay across Desktop, Tablet, and Mobile viewports.
+LuxLab v4 pairs **Brilliant.org tactile physicality** (solid 3D button lips, vertical learning path with SVG progress medallions, spring `motion/react` transitions) and a **pure WebGL Kelvin light sphere** (`KelvinLightSphere.tsx`) on matte graphite `#0E1012` with the **illustrated Reigns card simulator** across Desktop (`1440×900`) and Mobile (`390×844`).
 
-### Hard Design Guardrails
-- **Zero `purple`/`violet`/`fuchsia`/`indigo` colors or AI-slop gradients.** Spectral lighting accents are strictly tungsten amber, daylight cyan, neon coral, emerald, and warm gold.
-- **Zero emoji anywhere in UI chrome, labels, cards, badges, or leaderboards.** Only crisp geometric SVG (`lucide-react`, interactive photometric light-art, and flat-vector Reigns illustrations).
-- **High-contrast legibility:** `#F8FAFC` pure white on headings/values, `#C8D1DF` bright silver on descriptions, `#0B0D11` dark ink on amber fills (`#F5A623` / `#FFB84D`).
-- **One Screen = One Primary Action:** retired the heavy 248px sidebar and 304px right telemetry rail in favor of a clean 64px top editorial header and focused content flow.
-- **Tabular numerals (`font-variant-numeric: tabular-nums`)** on every metric, lux/candela readout, XP counter, streak count, combo badge, gauge value, and slide citation.
+### Hard Anti-Slop Design Guardrails (Enforced by Automated Tests)
+- **Strict Kelvin color discipline:** zero banned hues (`#FFB347` 2700K, `#F5F7FA` 4000K, `#7DD3FC` 6500K, restrained `#2FD08F` success, `#E5534B` error).
+- **Zero glassmorphism & zero SaaS shadows:** 0 `backdrop-blur`, 0 blurred color blobs (`blur-3xl/2xl/xl/lg`), 0 soft blurred drop-shadows (`shadow-md/lg/xl/2xl`, colored glow shadows). Depth comes exclusively from matte surface contrast (`#0E1012` → `#14171B` → `#1B1F26`), crisp `1px` hairlines (`rgba(255,255,255,0.09)`), and solid tactile 3D lips (`border-b-[3px]`).
+- **Zero gradient text (`bg-clip-text`, `text-transparent`):** headings are solid high-contrast `#F5F7FA`.
+- **Zero card-in-card nesting:** maximum 1 container level; internal sections use `border-t`/`divide-y` hairlines only.
+- **Editorial typography:** `Space Grotesk` (display) + `Golos Text` (Cyrillic-first body) + `JetBrains Mono` (`tabular-nums` on every numeric readout). Zero default `Inter`/`Roboto`/`Arial`.
+- **Zero emoji, single icon family:** `lucide-react` with uniform `strokeWidth={1.75}`, plus real photometric SVG diagrams and WebGL `KelvinLightSphere`.
+- **Restrained motion:** global `<MotionConfig reducedMotion="user">`, 0 `animate-bounce`, 0 `animate-pulse`, 0 `hover:scale-105`.
 
 ---
 
 ## 2. Color Tokens (`src/index.css`)
 
-### 2.1. Editorial Dark Surfaces & Typography
+### 2.1. Matte Graphite Surfaces & Typography
 
 | Token | Value | Usage |
 |---|---|---|
-| `--surface-chassis` | `#0B0D11` | Clean deep graphite canvas (`.editorial-canvas`) |
-| `--surface-panel` | `#121721` | Top bars, recessed containers, drawers, controls |
-| `--surface-card` | `#161D29` | Editorial cards (`.editorial-card`), module tiles, question panels |
-| `--surface-card-elevated` | `#1E2738` | Hovered/selected cards and interactive controls |
-| `--border-hairline` | `rgba(255, 255, 255, 0.10)` | Crisp hairline dividers and card borders |
-| `--border-reticle` | `rgba(255, 255, 255, 0.22)` | Active hover rims and drawer edges |
-| `--text-primary` | `#F8FAFC` | Primary headings, prompts, key metrics |
-| `--text-secondary` | `#C8D1DF` | Descriptions, explanations, secondary labels |
-| `--text-muted` | `#93A1B8` | Subtle metadata and hints |
+| `--surface-chassis` | `#0E1012` | Seamless matte graphite canvas & WebGL background |
+| `--surface-panel` | `#14171B` | Cards (`.brilliant-card`), drawers, top bars |
+| `--surface-card-elevated` | `#1B1F26` | Interactive option tiles, secondary 3D buttons, active tabs |
+| `--border-hairline` | `rgba(255, 255, 255, 0.09)` | Crisp 1px card edges and internal hairline dividers |
+| `--border-reticle` | `rgba(255, 255, 255, 0.16)` | Interactive hover borders and drawer rims |
+| `--text-primary` | `#F5F7FA` | Primary headings, prompts, key metrics |
+| `--text-secondary` | `#B8C1CC` | Descriptions, explanations, secondary labels |
+| `--text-muted` | `#8490A0` | Subtle metadata and axis captions |
 
-### 2.2. Spectral Light Accents & Reigns Palette
+### 2.2. Kelvin Scale Accents & Reigns Palette
 
 | Token | Hex | Meaning |
 |---|---|---|
-| `--accent-primary` | `#F5A623` | Tungsten 2700K primary CTA, Lux currency, active highlights (hover `#FFB84D`, ink `#0B0D11`) |
-| `--accent-cyan` | `#22D3EE` | Daylight 6500K optical tunnel, photometry, active lesson progress |
-| `--accent-coral` | `#FF5A4E` | Critical alerts, errors, streak flame, mistake badges |
-| `--accent-emerald` | `#2FD08F` | Verified answers, mastered modules, unlocked artifacts |
-| `--accent-gold` | `#FBBF24` | Warm spectral highlight for course 5 & badges |
+| `--kelvin-warm` / `--accent-primary` | `#FFB347` | 2700K warm core, primary CTA (hover `#FFC46B`, 3D lip `#A86A14`, ink `#0E1012`) |
+| `--kelvin-neutral` | `#F5F7FA` | 4000K neutral white sphere core & display ink |
+| `--kelvin-cool` / `--accent-cyan` | `#7DD3FC` | 6500K Fresnel rim, photometry readouts, lesson progress |
+| `--status-ok` | `#2FD08F` | Verified answers, mastered modules, unlocked artifacts |
+| `--status-crit` | `#E5534B` | Errors, streak flame, mistake indicators |
 | `--reigns-parchment` | `#E8CE97` / `#F2DFB4` | High-contrast central Reigns play column |
-| `--reigns-wood` | `#382815` / `#24190C` | Top & bottom Reigns column bars and choice buttons |
-| `--reigns-ink` | `#1C1917` | Crisp dark typography on parchment |
+| `--reigns-wood` | `#382815` / `#24190C` | Reigns header/footer bars and tactile choice buttons |
+| `--reigns-ink` | `#1C1917` | High-contrast ink on parchment |
 
 ---
 
-## 3. Responsive Architecture (`360px -> 1440px`)
+## 3. Core Components
 
-- **Desktop (`lg: >= 1024px`):**
-  - `DesktopHeader` (`DesktopSidebar.tsx`, sticky `h-16`, `max-w-[1320px]`): `LUXLAB` mark left, 3 centered pill tabs (`Обучение`, `Симулятор`, `Профиль`), compact `Страйк`, `Люксы`, and `Глоссарий` pills right.
-  - Main workspace (`max-w-[1320px]`, or `max-w-[1440px]` for full-bleed *Reigns* stage): generous whitespace, 2-column hero, single collapsible daily quests strip, horizontal spectral course tabs, and 2-column module grid.
-- **Mobile (`< 1024px`):** `TopInstrumentBar` (`h-14`) + single-column editorial flow + `BottomNav` (`pb-safe`). In active *Reigns* play, the portrait card (`h-[236px]`) and compact bars fit within a `390×844` viewport without vertical scroll fighting horizontal swipe (`drag="x"`).
+### 3.1. Pure WebGL `KelvinLightSphere` (`src/components/courses/KelvinLightSphere.tsx`)
+- Pure `<canvas>` + GLSL ES 1.00 shaders (`KELVIN_VERTEX_SHADER`, `KELVIN_FRAGMENT_SHADER`), zero 3D libraries.
+- Ray-sphere analytical intersection + subsurface scatter + 4-octave 3D Simplex FBM internal caustics + 6500K Fresnel rim + film-grain dithering (`0.015`) + smooth border fade to `#0E1012` (zero canvas seams).
+- Performance & accessibility: `dpr <= 1.5`, `ResizeObserver`, `IntersectionObserver` pause off-screen, `prefers-reduced-motion` single static frame, cursor parallax with `lerp = 0.03` on fine pointers (autonomous drift on touch), `webglcontextlost`/`restored` recovery, and graceful CSS `radial-gradient` fallback (`data-testid="kelvin-sphere-fallback"`).
 
----
+### 3.2. Brilliant Hero & Live Sandbox (`OpticalBenchHero.tsx`)
+- Open `#0E1012` hero backed by `KelvinLightSphere` + protective text-zone vignette.
+- Left column: left-aligned `Space Grotesk` display heading, module progress, tactile 3D CTAs (`.btn-tactile-primary` / `.btn-tactile-secondary`), and `2700K / 4000K / 6500K` preset chips.
+- Right column: single matte `.brilliant-card` with hairline-separated top **interactive *Reigns* Kelvin dilemma** (`data-testid="hero-reigns-demo"`, `drag="x"` + `2700K`/`6500K` buttons live-driving sphere temperature) and bottom **compact photometric bench $E_0 = I/r^2$**.
 
-## 4. Core Components & Interaction Specs
+### 3.3. Brilliant Learning Path (`CourseMapScreen.tsx`)
+- Collapsible «Задания дня» bar (`aria-expanded="false"` by default) revealing hairline-divided `DailyQuestsPanel`.
+- 5 Kelvin-tinted course tabs (`role="tablist"` / `role="tab"`) with spring `layoutId="active-course-tab"`.
+- Vertical **Learning Path (`data-testid="learning-path"`)**: continuous luminous track, SVG progress ring medallions, flat single-level module cards with tactile 3D buttons, and dedicated **Reigns checkpoint nodes** directly on the path (preserving `90 лк` early unlock).
 
-### 4.1. Light-Art Optical Bench Hero (`OpticalBenchHero`)
-- Left half: amber kicker, bold display title (`36–44px`), clean progress bar, 1 primary CTA («Начать урок» / «Продолжить урок») and 1 secondary CTA («Разбор ошибок» / «Симулятор Reigns» / «Тренажёр формул»).
-- Right half: luminous SVG light-art installation (`Φ = 1200 лм`) with concentric cyan depth portals and dynamic volumetric beam cone responding to pointer tilt, beam angle (`24° / 60° / 100°`), and distance (`1.5–4.0 м`), computing $I = \Phi/\Omega$, $E_0 = I/r^2$, and $D = 2r\tan(\alpha/2)$.
-
-### 4.2. Spectral Course Tabs & Modules (`CourseMapScreen`, `DailyQuestsPanel`)
-- Collapsible top bar «Задания дня (X/3)» revealing `DailyQuestsPanel` in a 3-column horizontal strip, paired with a quick «Ошибки (N)» trigger.
-- 5 courses as scrollable spectral tabs (`role="tablist"` / `role="tab"`), each tinted with its own light color.
-- Airy 2-column module cards with one progress bar, compact stage pills, primary launch CTA, and a concise linked *Reigns* row (preserving `90 лк` early unlock).
-
-### 4.3. Colorful Reigns Simulator (`ReignsScreen`, `ReignsArtwork`, `SwipeCardDeck`, `ScaleMeters`)
-- Selection screen: 3 wide illustrated scenario posters with `ReignsSceneBackdrop` panoramas, lead character portrait medallions, rewards, and «Играть» / «За 90 лк» controls.
-- Active gameplay: full-bleed atmospheric `ReignsSceneBackdrop` with a centered `#E8CE97` parchment column framed by `#382815` wood bars:
-  - Top bar: 4 iconic `ScaleMeters` vessels with glowing preview impact pips (`data-testid="preview-pip-*"`).
-  - Center: dilemma prompt, draggable `SwipeCardDeck` with unique flat-vector `ReignsCharacterPortrait` across all 27 roles over ornate `ReignsCardBack`, and a dark speech overlay banner sliding onto the tilted card face on drag/hover.
-  - Footer: character role/tag, collapsible `Формула` hint toggle, compact `data-testid="reigns-feedback"` log, and turn counter (`X / 9`). Supports `[←]` / `[→]` arrow keys with `committedCardIdRef` guard.
-
-### 4.4. Focused Lesson & Editorial Profile (`LessonRunner`, `ProfileScreen`, `ArtifactsVault`)
-- `LessonRunner`: centered `max-w-3xl` stage with high-contrast prompts, live combo multiplier (`x1.5` / `x2.0`), `[1–4]` & `[Enter]` shortcuts, and post-submit `FeedbackDrawer`.
-- `ProfileScreen`: 2-column editorial dossier with prominent rank display, editable engineer name, luminous 6-instrument `ArtifactsVault`, 12-week spectral `ActivityHeatmap`, and 4-tier `LeagueLeaderboard`.
+### 3.4. Navigation, Lessons, Profile & Reigns
+- `DesktopHeader`, `TopInstrumentBar`, `BottomNav`: solid matte `#0E1012` with spring `layoutId` active indicators.
+- `LessonRunner` & `QuestionRenderers`: tactile 3D option tiles (`border-b-[3px]`, physical press), spring combo badge, keyboard shortcuts (`1–4`, `Enter`), hairline-structured `FeedbackDrawer`.
+- `ProfileScreen`, `ArtifactsVault`, `ActivityHeatmap`, `LeagueLeaderboard`: matte `#0E1012`/`#14171B` with flat top-level cards (zero nested boxes).
+- `ReignsScreen`, `ScaleMeters`, `SwipeCardDeck`, `ReignsArtwork`: preserves the colorful illustrated backdrops, 27 character portraits, and parchment play column while removing blur and soft-shadow utilities.

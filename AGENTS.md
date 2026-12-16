@@ -1,6 +1,6 @@
 # LuxLab — Project Guide (`AGENTS.md`)
 
-Adaptive Desktop + Mobile PWA («Инженерная студия светотехники»): 5 контентных банков (1 091 задание, 43 модуля), интерактивный фотометрический стенд, карточный инженерный симулятор *Reigns* и четырёхслойная система мотивации (комбо-множитель, ежедневные контракты, звания инженера и витрина оптических приборов).
+Adaptive Desktop + Mobile PWA («Инженерная студия светотехники»): 5 контентных банков (1 091 задание, 43 модуля), WebGL-сфера цветовой температуры Кельвинов, интерактивный фотометрический стенд, карточный инженерный симулятор *Reigns* и четырёхслойная система мотивации (комбо-множитель, ежедневные контракты, звания инженера и витрина оптических приборов).
 
 ## 1. Структура модулей
 
@@ -16,11 +16,15 @@ Adaptive Desktop + Mobile PWA («Инженерная студия светот�
   - `reignsEngine.ts` — дельты 4 шкал (`norms`, `budget`, `energy`, `comfort`) в `0..100`, win/lose (`<= 0` или `>= 100`), предпросмотр влияния (`small`/`large`), проверка разблокировки сценариев (включая досрочный допуск за `90` Люксов).
   - `storage.ts` — обратно-совместимая персистентность `localStorage` (`luxlab_state_v1`), начисление XP/Люксов с учётом комбо, страйк + «Заморозка» (`120` Люксов), клейм контрактов, досрочное открытие объектов *Reigns* (`90` Люксов), 12-недельная тепловая карта и 4 лиги.
 - `src/components/`:
-  - `ui/` — `drawer.tsx` (`vaul`, адаптирован до `md:max-w-2xl` на ПК), `progress.tsx` & `tabs.tsx` (`@radix-ui`), `button.tsx`, `badge.tsx`.
-  - `layout/` — `DesktopSidebar.tsx` (верхний эдиториал-бар ПК `DesktopHeader` `h-16` / `max-w-[1320px]` с `LUXLAB`, 3 вкладками и пилюлями «Страйк / Люксы / Глоссарий»; экспортирует также алиас `DesktopSidebar`), `TopInstrumentBar.tsx` (`lg:hidden`) и `BottomNav.tsx` (`lg:hidden`).
-  - `courses/` — `OpticalBenchHero.tsx` (2-колонный Light-Art Editorial hero со световой SVG-инсталляцией $E_0 = I/r^2$ и быстрым стартом урока), `CourseSvgSchematics.tsx` (чертежи 5 курсов и 6 приборов), `DailyQuestsPanel.tsx` (3-колонная горизонтальная лента заданий дня), `CourseMapScreen.tsx` (чистый одноколоночный эдиториал-поток без 304px rail: раскрываемая полоса «Задания дня», 5 спектральных вкладок курсов и воздушная 2-колонная сетка модулей), `GlossaryDrawer.tsx`, `LessonRunner.tsx` (комбо + клавиши `1–4` / `Enter`), `QuestionRenderers.tsx`, `FeedbackDrawer.tsx`.
-  - `reigns/` — `ReignsArtwork.tsx` (`ReignsSceneBackdrop` для 3 сценариев, `ReignsCharacterPortrait` с уникальными геометрическими портретами для всех 27 ролей, декоративная рубашка `ReignsCardBack`), `ReignsScreen.tsx` (3 иллюстрированных постера выбора и полноширинная сцена с центральной пергаментной колонкой `#E8CE97` / `#382815`), `ScaleMeters.tsx` (4 сосуда-шкалы с точками предпросмотра), `SwipeCardDeck.tsx` (портретная стопка карт поверх рубашки, всплывающая тёмная речевая полоса при наклоне/наведении, клавиши `ArrowLeft`/`ArrowRight` с защитой от двойного свайпа).
-  - `profile/` — `ProfileScreen.tsx` (Bento-досье инженера с редактируемым именем), `ArtifactsVault.tsx` (витрина 6 приборов), `ActivityHeatmap.tsx`, `LeagueLeaderboard.tsx`.
+  - `ui/` — `drawer.tsx` (`vaul`, матовая панель `#14171B` до `md:max-w-2xl` на ПК), `progress.tsx` & `tabs.tsx` (`@radix-ui`), тактильный 3D `button.tsx` (`.btn-tactile-primary` / `.btn-tactile-secondary`), `badge.tsx`.
+  - `layout/` — `DesktopSidebar.tsx` (верхний матовый бар ПК `DesktopHeader` `h-16` / `max-w-[1320px]` с `LUXLAB`, 3 вкладками с spring `layoutId` и пилюлями «Страйк / Люксы / Глоссарий»; экспортирует также алиас `DesktopSidebar`), `TopInstrumentBar.tsx` (`lg:hidden`) и `BottomNav.tsx` (`lg:hidden`, spring `layoutId`).
+  - `courses/`:
+    - `KelvinLightSphere.tsx` — чистый WebGL (GLSL ES 1.00, без Three.js): 3D Simplex + 4-октавный FBM, ray-sphere + subsurface scatter + Fresnel rim, анимированный dithering (`0.015`), строгая шкала `2700K #FFB347` ↔ `4000K #F5F7FA` ↔ `6500K #7DD3FC` на `#0E1012`, `dpr <= 1.5`, `IntersectionObserver`, `prefers-reduced-motion`, recovery `webglcontextlost`/`restored` и CSS radial-gradient fallback.
+    - `OpticalBenchHero.tsx` — Brilliant Hero поверх `KelvinLightSphere` с тактильными 3D-кнопками, пресетами Кельвинов `2700K/4000K/6500K`, интерактивной мини-карточкой *Reigns* (`data-testid="hero-reigns-demo"`, меняющей температуру сферы в реальном времени) и компактным фотометрическим стендом $E_0 = I/r^2$.
+    - `CourseMapScreen.tsx` — сворачиваемая полоса «Задания дня», 5 Кельвин-вкладок курсов с spring `layoutId` и игровой маршрут модулей Brilliant Learning Path (`data-testid="learning-path"`) с вертикальной траекторией, SVG-кольцами прогресса и выделенными чекпоинт-узлами *Reigns*.
+    - `CourseSvgSchematics.tsx`, `DailyQuestsPanel.tsx`, `GlossaryDrawer.tsx`, `LessonRunner.tsx` (комбо + клавиши `1–4` / `Enter`), `QuestionRenderers.tsx` (тактильные 3D-карточки ответов), `FeedbackDrawer.tsx`.
+  - `reigns/` — `ReignsArtwork.tsx` (`ReignsSceneBackdrop` для 3 сценариев, `ReignsCharacterPortrait` для 27 ролей, рубашка `ReignsCardBack`), `ReignsScreen.tsx` (3 постера выбора и полноширинная сцена с пергаментной колонкой `#E8CE97`/`#382815`), `ScaleMeters.tsx` (4 сосуда-шкалы), `SwipeCardDeck.tsx` (портретная стопка карт, клавиши `ArrowLeft`/`ArrowRight`).
+  - `profile/` — `ProfileScreen.tsx` (досье инженера с редактируемым именем без вложенных карточек), `ArtifactsVault.tsx` (плоская витрина 6 приборов), `ActivityHeatmap.tsx`, `LeagueLeaderboard.tsx`.
 
 ## 2. Контракты данных
 
@@ -28,11 +32,11 @@ Adaptive Desktop + Mobile PWA («Инженерная студия светот�
 - **`ReignsScenario`:** `unlockedByDefault || demoMode || unlockedScenarioIds.includes(id) || completedModules.includes("<courseId>:<moduleNumber>")`.
 - **`localStorage`:** версионированный ключ `luxlab_state_v1` (`version: 1`) с безопасной миграцией старых сохранений v1.
 
-## 3. Дизайн-инварианты (`system.md` v3)
+## 3. Дизайн-инварианты (`system.md` v4)
 
-- **Light-Art Editorial (`max-w-[1320px] mx-auto`):** чистый глубокий графит `#0B0D11` (`.editorial-canvas` с деликатным верхним ореолом циана `#22D3EE` и вольфрама `#F5A623`, без шумной `.drafting-grid`), панели `#121721`, карточки `#161D29` / `#1E2738` с hairline-гранями `rgba(255,255,255,0.10)`. Высококонтрастная типографика: белый `#F8FAFC` на заголовках и основном тексте, светло-серебристый `#C8D1DF` на описаниях.
-- **Спектральная палитра света:** вольфрам `#F5A623` (`#FFB84D` hover, текст поверх строго `#0B0D11`), дневной циан `#22D3EE`, коралл `#FF5A4E`, изумруд `#2FD08F`, тёплое золото `#FBBF24` (без переключателя `data-kelvin`). В режиме *Reigns* — полноэкранный пейзаж сценария + центральная пергаментная колонка `#E8CE97`/`#F2DFB4` с кофейными планками `#382815` и чернилом `#1C1917`.
-- **Строгий запрет:** 0 эмодзи и 0 фиолетовых цветов (`purple`, `violet`, `fuchsia`, `indigo`) во всём коде и текстах UI. Только векторная геометрия (`lucide-react` + авторские SVG-инсталляции/портреты) и `tabular-nums` на всех цифрах.
+- **Brilliant Tactile + Matte Graphite (`#0E1012`):** чистый матовый графит `#0E1012` (база), поверхности `#14171B` / `#1B1F26`, тонкие грани `rgba(255,255,255,0.09)`, сплошные 3D-бортики `border-b-[3px]` на тактильных кнопках и карточках. Типографика: **`Space Grotesk`** (display) + **`Golos Text`** (кириллический текст) + **`JetBrains Mono`** (`.tabular-nums`). Глобальный `<MotionConfig reducedMotion="user">` в `src/App.tsx`.
+- **Палитра Кельвинов:** тёплый `2700K` `#FFB347` (hover `#FFC46B`, бортик `#A86A14`, текст поверх строго `#0E1012`), нейтральный `4000K` `#F5F7FA`, холодный `6500K` `#7DD3FC`, успех `#2FD08F`, ошибка `#E5534B`. В *Reigns* сохраняется пергаментная колонка `#E8CE97`/`#F2DFB4` с `#382815` и `#1C1917`.
+- **Строгие анти-слоп запреты (покрыты автотестом `kelvinSphereAndBrilliant.test.tsx`):** 0 эмодзи, 0 запрещённых цветов, 0 `backdrop-blur`, 0 `blur-3xl/2xl/xl/lg`, 0 `bg-clip-text`/`text-transparent`, 0 мягких SaaS-теней и цветных glow-теней, 0 `animate-bounce`/`animate-pulse`/`hover:scale-105`, 0 «матрёшек» (карточек внутри карточек), 0 `Inter`/`Roboto`/`Arial`, единый `lucide-react` `strokeWidth={1.75}`.
 
 ## 4. Команды проверки
 

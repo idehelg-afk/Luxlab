@@ -16,15 +16,15 @@ export interface ScaleMetersProps {
 }
 
 function getVesselFillColor(val: number): string {
-  if (val <= 14 || val >= 86) return '#FF5A4E';
-  if (val <= 24 || val >= 76) return '#F5A623';
+  if (val <= 14 || val >= 86) return '#E5534B';
+  if (val <= 24 || val >= 76) return '#FFB347';
   return '#F2DFB4';
 }
 
 function getValueTextClass(val: number): string {
-  if (val <= 14 || val >= 86) return 'text-[#FF7A70]';
-  if (val <= 24 || val >= 76) return 'text-[#FFB84D]';
-  return 'text-[#F8FAFC]';
+  if (val <= 14 || val >= 86) return 'text-[#FF8A80]';
+  if (val <= 24 || val >= 76) return 'text-[#FFB347]';
+  return 'text-[#F5F7FA]';
 }
 
 export function ScaleMeters({ metrics, previewImpacts }: ScaleMetersProps) {
@@ -43,14 +43,14 @@ export function ScaleMeters({ metrics, previewImpacts }: ScaleMetersProps) {
 
           return (
             <div key={key} className="flex flex-col items-center gap-1">
-              {/* Preview impact pip above each icon (Reigns signature mechanic) */}
+              {/* Preview impact pip above each icon (crisp solid ring) */}
               <div className="flex h-3.5 items-center justify-center">
                 {impact !== 'none' && (
                   <span
                     data-testid={`preview-pip-${key}`}
                     aria-label={`Влияние на ${meta.label}: ${impact === 'large' ? 'сильное' : 'умеренное'}`}
                     className={cn(
-                      'rounded-full bg-[#F5A623] shadow-[0_0_10px_rgba(245,166,35,0.9)] animate-pulse',
+                      'rounded-full bg-[#FFB347] ring-2 ring-[#FFB347]/45',
                       impact === 'large' ? 'h-3 w-3' : 'h-2 w-2',
                     )}
                   />
@@ -61,7 +61,7 @@ export function ScaleMeters({ metrics, previewImpacts }: ScaleMetersProps) {
               {(() => {
                 const fillPct = Math.max(4, Math.min(100, value));
                 return (
-                  <div className="relative flex h-11 w-11 sm:h-12 sm:w-12 items-end justify-center overflow-hidden rounded-[12px] border border-[#E8CE97]/30 bg-[#23180B] shadow-inner">
+                  <div className="relative flex h-11 w-11 sm:h-12 sm:w-12 items-end justify-center overflow-hidden rounded-[12px] border border-[#E8CE97]/35 bg-[#23180B]">
                     <div
                       className="w-full transition-all duration-200 ease-out"
                       style={{
@@ -70,16 +70,14 @@ export function ScaleMeters({ metrics, previewImpacts }: ScaleMetersProps) {
                         opacity: 0.94,
                       }}
                     />
-                    {/* Light icon layer visible over unfilled dark background */}
                     <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                      <Icon className="h-5 w-5 text-[#F2DFB4]" strokeWidth={2.2} />
+                      <Icon className="h-5 w-5 text-[#F2DFB4]" strokeWidth={1.75} />
                     </div>
-                    {/* Dark icon layer clipped strictly to the bright filled portion */}
                     <div
                       className="pointer-events-none absolute inset-0 flex items-center justify-center transition-all duration-200 ease-out"
                       style={{ clipPath: `inset(${100 - fillPct}% 0 0 0)` }}
                     >
-                      <Icon className="h-5 w-5 text-[#1C1917]" strokeWidth={2.3} />
+                      <Icon className="h-5 w-5 text-[#1C1917]" strokeWidth={1.75} />
                     </div>
                   </div>
                 );

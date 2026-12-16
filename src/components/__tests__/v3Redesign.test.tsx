@@ -144,7 +144,7 @@ describe('LuxLab v3 Redesign — Artwork, Reigns Flow, Editorial CourseMap & Gua
     expect(screen.getByLabelText('Ежедневные инженерные контракты')).toBeInTheDocument();
   });
 
-  it('enforces design guardrails across src/: zero emoji and zero forbidden purple/violet/fuchsia/indigo colors', () => {
+  it('enforces design guardrails across src/: zero emoji and zero forbidden spectral-violation colors', () => {
     const srcRoot = path.resolve(__dirname, '../..');
     const files = collectSourceFiles(srcRoot);
     expect(files.length).toBeGreaterThan(10);

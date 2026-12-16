@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowUpRight,
-  CheckCircle2,
+  Check,
   ChevronDown,
   ClipboardCheck,
   Loader2,
@@ -51,39 +51,30 @@ const STAGE_LABELS: Record<TrainingStage, string> = {
   trap: 'Ловушка',
 };
 
+// Strict Kelvin-range course spectrum (zero forbidden colors)
 const COURSE_SPECTRUM: Record<
   CourseId,
-  { color: string; softBg: string; border: string; indicator: string }
+  { color: string; indicator: string }
 > = {
   base: {
-    color: '#22D3EE',
-    softBg: 'rgba(34, 211, 238, 0.14)',
-    border: 'rgba(34, 211, 238, 0.50)',
-    indicator: 'bg-[#22D3EE]',
+    color: '#7DD3FC',
+    indicator: 'bg-[#7DD3FC]',
   },
   formulas: {
-    color: '#F5A623',
-    softBg: 'rgba(245, 166, 35, 0.16)',
-    border: 'rgba(245, 166, 35, 0.55)',
-    indicator: 'bg-[#F5A623]',
+    color: '#FFB347',
+    indicator: 'bg-[#FFB347]',
   },
   part2: {
-    color: '#FF5A4E',
-    softBg: 'rgba(255, 90, 78, 0.15)',
-    border: 'rgba(255, 90, 78, 0.50)',
-    indicator: 'bg-[#FF5A4E]',
+    color: '#F5F7FA',
+    indicator: 'bg-[#F5F7FA]',
   },
   part3: {
     color: '#2FD08F',
-    softBg: 'rgba(47, 208, 143, 0.15)',
-    border: 'rgba(47, 208, 143, 0.50)',
     indicator: 'bg-[#2FD08F]',
   },
   part4: {
-    color: '#FBBF24',
-    softBg: 'rgba(251, 191, 36, 0.15)',
-    border: 'rgba(251, 191, 36, 0.50)',
-    indicator: 'bg-[#FBBF24]',
+    color: '#E5A93C',
+    indicator: 'bg-[#E5A93C]',
   },
 };
 
@@ -287,12 +278,28 @@ export function CourseMapScreen({
     Math.round((activeCourseSolved / Math.max(1, activeCourse.totalQuestions)) * 100),
   );
 
+  // Determine the first unfinished module in the active course for the highlighted path medallion
+  const activeModuleNumber = useMemo(() => {
+    const nextUnfinished = activeCourse.modules.find((m) => {
+      const solved = getModuleSolvedCount(
+        userState.answeredQuestionIds,
+        activeCourse.id,
+        m.moduleNumber,
+      );
+      const legacyDone =
+        solved === 0 &&
+        userState.completedModules.includes(`${activeCourse.id}:${m.moduleNumber}`);
+      return !legacyDone && solved < m.questionCount;
+    });
+    return nextUnfinished?.moduleNumber ?? activeCourse.modules[0]?.moduleNumber ?? 1;
+  }, [activeCourse, userState.answeredQuestionIds, userState.completedModules]);
+
   const firstUnlockedScenario =
     REIGNS_SCENARIOS.find((s) => isScenarioUnlocked(s, userState)) ?? REIGNS_SCENARIOS[0];
 
   return (
     <div className="space-y-8">
-      {/* Editorial Light-Art Hero */}
+      {/* Brilliant Hero with WebGL KelvinLightSphere & Live Dilemma */}
       <OpticalBenchHero
         recommendedCourse={recommended.course}
         recommendedModule={recommended.mod}
@@ -313,9 +320,9 @@ export function CourseMapScreen({
         onOpenReigns={() => onOpenReignsScenario(firstUnlockedScenario.id)}
       />
 
-      {/* Compact Action Ribbon: Daily Quests Toggle + Mistakes Quick Badge */}
+      {/* Collapsible Daily Quests Ribbon */}
       <div className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-white/10 bg-[#121721]/85 px-4 py-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-white/[0.09] bg-[#14171B] px-4 py-2.5">
           <button
             type="button"
             aria-expanded={questsExpanded}
@@ -323,22 +330,22 @@ export function CourseMapScreen({
             className="flex flex-1 items-center justify-between gap-3 text-left cursor-pointer min-w-[200px]"
           >
             <div className="flex items-center gap-2.5">
-              <ClipboardCheck className="h-4 w-4 text-[var(--accent-primary)]" strokeWidth={2} />
-              <span className="text-sm font-semibold text-[#F8FAFC]">
+              <ClipboardCheck className="h-4 w-4 text-[#FFB347]" strokeWidth={1.75} />
+              <span className="text-sm font-semibold text-[#F5F7FA]">
                 Задания дня ({completedQuestsCount}/{dailyQuests.length})
               </span>
               {claimableQuestsCount > 0 && (
-                <span className="inline-flex items-center rounded-full bg-[var(--status-ok)] px-2 py-0.5 font-mono text-[10px] font-bold text-[#0B0D11] tabular-nums">
+                <span className="inline-flex items-center rounded-full bg-[#2FD08F] px-2 py-0.5 font-mono text-[10px] font-bold text-[#0E1012] tabular-nums">
                   +{claimableQuestsCount} к выдаче
                 </span>
               )}
             </div>
             <ChevronDown
               className={cn(
-                'h-4 w-4 text-[#C8D1DF] transition-transform duration-200',
-                questsExpanded && 'rotate-180 text-[var(--accent-primary)]',
+                'h-4 w-4 text-[#B8C1CC] transition-transform duration-200',
+                questsExpanded && 'rotate-180 text-[#FFB347]',
               )}
-              strokeWidth={2}
+              strokeWidth={1.75}
             />
           </button>
 
@@ -347,12 +354,12 @@ export function CourseMapScreen({
               type="button"
               disabled={loadingKey === 'mistakes'}
               onClick={() => void handleStartMistakes()}
-              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--accent-coral)]/45 bg-[var(--accent-coral-soft)] px-3 font-mono text-xs font-semibold text-[#F8FAFC] hover:border-[var(--accent-coral)] cursor-pointer tabular-nums"
+              className="inline-flex h-8 items-center gap-1.5 rounded-[10px] border border-[#E5534B]/45 bg-[#E5534B]/14 px-3 font-mono text-xs font-semibold text-[#F5F7FA] hover:border-[#E5534B] cursor-pointer tabular-nums"
             >
               {loadingKey === 'mistakes' ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--accent-coral)]" />
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#E5534B]" strokeWidth={1.75} />
               ) : (
-                <AlertTriangle className="h-3.5 w-3.5 text-[var(--accent-coral)]" strokeWidth={2} />
+                <AlertTriangle className="h-3.5 w-3.5 text-[#E5534B]" strokeWidth={1.75} />
               )}
               <span>Ошибки ({userState.mistakeIds.length})</span>
             </button>
@@ -368,26 +375,27 @@ export function CourseMapScreen({
         )}
       </div>
 
-      {/* Spectral Course Selector Tabs */}
-      <section aria-label="Банки курсов и тренажёров" className="space-y-5">
-        <div className="flex flex-wrap items-end justify-between gap-2 border-b border-white/10 pb-4">
+      {/* Brilliant Course Selector & Interactive Learning Path */}
+      <section aria-label="Банки курсов и тренажёров" className="space-y-6">
+        <div className="flex flex-wrap items-end justify-between gap-2 border-b border-white/[0.08] pb-4 text-left">
           <div>
-            <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--accent-cyan)]">
-              ПРОГРАММА ОБУЧЕНИЯ
+            <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#7DD3FC]">
+              МАРШРУТ ОБУЧЕНИЯ
             </div>
-            <h2 className="mt-1 font-[var(--font-display)] text-2xl font-bold tracking-[-0.02em] text-[#F8FAFC]">
+            <h2 className="mt-1 font-display text-2xl font-bold tracking-[-0.02em] text-[#F5F7FA]">
               Пять курсов светотехники
             </h2>
           </div>
-          <span className="font-mono text-xs text-[#C8D1DF] tabular-nums">
+          <span className="font-mono text-xs text-[#B8C1CC] tabular-nums">
             43 модуля · 1 091 задание
           </span>
         </div>
 
+        {/* 5 Kelvin-Tinted Course Tabs with Spring layoutId Indicator */}
         <div
           role="tablist"
           aria-label="Выбор курса"
-          className="flex gap-2.5 overflow-x-auto pb-1"
+          className="flex gap-2 overflow-x-auto pb-1"
         >
           {COURSES.map((course) => {
             const selected = course.id === selectedCourseId;
@@ -405,38 +413,35 @@ export function CourseMapScreen({
                 role="tab"
                 aria-selected={selected}
                 onClick={() => setSelectedCourseId(course.id)}
-                style={
-                  selected
-                    ? {
-                        borderColor: spectrum.border,
-                        backgroundColor: spectrum.softBg,
-                      }
-                    : undefined
-                }
                 className={cn(
-                  'group relative flex min-w-[168px] shrink-0 flex-1 items-center justify-between gap-3 rounded-full border px-4 py-2.5 text-left cursor-pointer',
+                  'relative flex min-w-[168px] shrink-0 flex-1 items-center justify-between gap-3 rounded-[12px] border px-4 py-2.5 text-left cursor-pointer',
                   selected
-                    ? 'text-[#F8FAFC]'
-                    : 'border-white/10 bg-[#121721]/85 text-[#C8D1DF] hover:border-white/25 hover:text-[#F8FAFC]',
+                    ? 'border-white/[0.18] text-[#F5F7FA]'
+                    : 'border-white/[0.08] bg-[#14171B] text-[#B8C1CC] hover:border-white/[0.16] hover:text-[#F5F7FA]',
                 )}
               >
-                <div className="flex min-w-0 items-center gap-2.5">
+                {selected && (
+                  <motion.span
+                    layoutId="active-course-tab"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    className="pointer-events-none absolute inset-0 rounded-[11px] bg-[#1B1F26] border-b-[3px] border-b-[#FFB347]"
+                  />
+                )}
+
+                <div className="relative z-10 flex min-w-0 items-center gap-2.5">
                   <span
                     aria-hidden="true"
                     className="h-2.5 w-2.5 shrink-0 rounded-full"
-                    style={{
-                      backgroundColor: spectrum.color,
-                      boxShadow: selected ? `0 0 12px ${spectrum.color}` : undefined,
-                    }}
+                    style={{ backgroundColor: spectrum.color }}
                   />
-                  <span className="truncate font-[var(--font-display)] text-sm font-semibold">
+                  <span className="truncate font-display text-sm font-semibold">
                     {course.shortTitle}
                   </span>
                 </div>
 
                 <span
-                  className="shrink-0 font-mono text-xs font-semibold tabular-nums"
-                  style={{ color: selected ? spectrum.color : '#C8D1DF' }}
+                  className="relative z-10 shrink-0 font-mono text-xs font-semibold tabular-nums"
+                  style={{ color: selected ? spectrum.color : '#B8C1CC' }}
                 >
                   {pct}%
                 </span>
@@ -446,27 +451,27 @@ export function CourseMapScreen({
         </div>
 
         {/* Active Course Editorial Header */}
-        <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-5 sm:flex-row sm:items-end">
+        <div className="flex flex-col justify-between gap-4 border-b border-white/[0.08] pb-5 text-left sm:flex-row sm:items-end">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.1em]">
               <span style={{ color: activeSpectrum.color }} className="font-semibold">
                 {activeCourse.kind === 'trainer' ? 'ТРЕНАЖЁР ФОРМУЛ' : 'КУРС'}
               </span>
               <span className="text-white/25">·</span>
-              <span className="text-[#C8D1DF] tabular-nums">
+              <span className="text-[#B8C1CC] tabular-nums">
                 {activeCourse.modules.length} модулей · {activeCourse.totalQuestions} заданий
               </span>
             </div>
-            <h3 className="font-[var(--font-display)] text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#F8FAFC]">
+            <h3 className="font-display text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[#F5F7FA]">
               {activeCourse.title}
             </h3>
-            <p className="max-w-2xl text-sm text-[#C8D1DF]">{activeCourse.subtitle}</p>
+            <p className="max-w-2xl text-sm text-[#B8C1CC]">{activeCourse.subtitle}</p>
           </div>
 
           <div className="min-w-[200px] space-y-2 sm:text-right">
             <div className="flex items-center justify-between gap-3 font-mono text-xs tabular-nums sm:justify-end">
-              <span className="text-[#C8D1DF]">Освоено</span>
-              <span className="font-semibold text-[#F8FAFC]">
+              <span className="text-[#B8C1CC]">Освоено</span>
+              <span className="font-semibold text-[#F5F7FA]">
                 {activeCourseSolved} / {activeCourse.totalQuestions} ({activeCoursePct}%)
               </span>
             </div>
@@ -479,8 +484,17 @@ export function CourseMapScreen({
           </div>
         </div>
 
-        {/* Airy 2-Column Module Grid */}
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        {/* Brilliant Learning Path (Continuous Vertical Luminous Trajectory + Checkpoints) */}
+        <div
+          data-testid="learning-path"
+          className="relative mx-auto max-w-4xl space-y-4 pl-14 sm:pl-16"
+        >
+          {/* Continuous Vertical Track Line */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-7 bottom-7 left-[22px] sm:left-[23px] w-[2px] bg-white/[0.10]"
+          />
+
           {activeCourse.modules.map((mod, idx) => {
             const modKey = `${activeCourse.id}:${mod.moduleNumber}`;
             const solved = getModuleSolvedCount(
@@ -492,6 +506,7 @@ export function CourseMapScreen({
               solved === 0 && userState.completedModules.includes(modKey);
             const effectiveSolved = legacyCompleted ? mod.questionCount : solved;
             const isMastered = effectiveSolved >= mod.questionCount;
+            const isCurrentActive = mod.moduleNumber === activeModuleNumber && !isMastered;
             const pct = Math.min(
               100,
               Math.round((effectiveSolved / Math.max(1, mod.questionCount)) * 100),
@@ -513,182 +528,266 @@ export function CourseMapScreen({
 
             const launchAllKey = `${activeCourse.id}:${mod.moduleNumber}:all:0`;
 
+            // SVG progress ring geometry (r = 18, circumference ≈ 113.1)
+            const ringR = 18;
+            const ringC = 2 * Math.PI * ringR;
+            const ringOffset = ringC * (1 - pct / 100);
+            const ringStroke = isMastered
+              ? '#2FD08F'
+              : isCurrentActive
+                ? '#FFB347'
+                : activeSpectrum.color;
+
             return (
-              <motion.article
-                key={modKey}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{
-                  type: 'spring',
-                  stiffness: 380,
-                  damping: 32,
-                  delay: Math.min(idx * 0.02, 0.16),
-                }}
-                className={cn(
-                  'editorial-card flex flex-col justify-between rounded-[16px] p-5 space-y-4',
-                  isMastered && 'border-[var(--status-ok)]/40',
-                )}
-              >
-                <div className="space-y-3.5">
-                  {/* Module Number & Status */}
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="space-y-1 min-w-0">
-                      <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.1em] tabular-nums">
-                        <span
-                          className="font-bold"
-                          style={{ color: isMastered ? '#2FD08F' : activeSpectrum.color }}
-                        >
-                          МОДУЛЬ {String(mod.moduleNumber).padStart(2, '0')}
-                        </span>
-                        <span className="text-white/25">·</span>
-                        <span className="text-[#C8D1DF]">{mod.questionCount} задач</span>
-                      </div>
-                      <h4 className="font-[var(--font-display)] text-base sm:text-lg font-semibold leading-snug text-[#F8FAFC]">
-                        {mod.title}
-                      </h4>
-                    </div>
-
-                    {isMastered && (
-                      <Badge variant="ok" className="shrink-0 gap-1">
-                        <CheckCircle2 className="h-3 w-3" strokeWidth={2.2} />
-                        <span>ГОТОВО</span>
-                      </Badge>
+              <div key={modKey} className="space-y-4">
+                <motion.article
+                  data-testid={`learning-path-node-${mod.moduleNumber}`}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{
+                    type: 'spring',
+                    stiffness: 380,
+                    damping: 32,
+                    delay: Math.min(idx * 0.02, 0.14),
+                  }}
+                  className="relative"
+                >
+                  {/* Step Medallion with SVG Progress Ring */}
+                  <div
+                    aria-hidden="true"
+                    className={cn(
+                      'absolute -left-14 sm:-left-16 top-5 flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-[#0E1012]',
+                      isCurrentActive && 'ring-2 ring-[#FFB347]/65 ring-offset-2 ring-offset-[#0E1012]',
                     )}
-                  </div>
-
-                  {/* Single Clean Progress Bar */}
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between font-mono text-xs tabular-nums">
-                      <span className="text-[#C8D1DF]">
-                        Решено {effectiveSolved} / {mod.questionCount}
-                      </span>
-                      <span className="font-semibold text-[#F8FAFC]">{pct}%</span>
-                    </div>
-                    <Progress
-                      value={pct}
-                      showTicks={false}
-                      indicatorClassName={isMastered ? 'bg-[#2FD08F]' : activeSpectrum.indicator}
-                      className="h-1.5 rounded-full"
-                    />
-                  </div>
-
-                  {/* Compact Stage Pills */}
-                  <div className="flex flex-wrap gap-1.5">
-                    {mod.stages.map((stage) => {
-                      const stageBtnKey = `${activeCourse.id}:${mod.moduleNumber}:${stage}:0`;
-                      const busy = loadingKey === stageBtnKey;
-                      const stats = stageStatsByKey?.get(
-                        `${activeCourse.id}:${mod.moduleNumber}:${stage}`,
-                      );
-
-                      return (
-                        <button
-                          key={stage}
-                          type="button"
-                          disabled={busy}
-                          onClick={() =>
-                            void handleLaunchModule(activeCourse, mod, stage, 0)
-                          }
-                          className="inline-flex h-7 items-center gap-1.5 rounded-full border border-white/10 bg-[#111620] px-2.5 font-mono text-[11px] text-[#C8D1DF] hover:border-white/30 hover:text-[#F8FAFC] cursor-pointer disabled:opacity-45 tabular-nums"
-                        >
-                          {busy ? (
-                            <Loader2 className="h-3 w-3 animate-spin text-[var(--accent-primary)]" />
-                          ) : (
-                            <span
-                              className="h-1.5 w-1.5 rounded-full"
-                              style={{ backgroundColor: activeSpectrum.color }}
-                            />
-                          )}
-                          <span>{STAGE_LABELS[stage]}</span>
-                          {stats && (
-                            <span className="text-[10px] text-[#93A1B8]">
-                              {stats.solved}/{stats.total}
-                            </span>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Primary CTA & Concise Linked Reigns Boss-Case Row */}
-                <div className="space-y-3 border-t border-white/10 pt-3.5">
-                  <div className="flex items-center gap-2.5">
-                    <Button
-                      variant={isMastered ? 'secondary' : 'primary'}
-                      size="md"
-                      disabled={loadingKey === launchAllKey}
-                      onClick={() =>
-                        void handleLaunchModule(activeCourse, mod, undefined, 0)
-                      }
-                      className="h-10 flex-1 rounded-full text-xs sm:text-sm"
-                    >
-                      {loadingKey === launchAllKey ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
+                  >
+                    <svg viewBox="0 0 44 44" className="h-full w-full -rotate-90">
+                      <circle
+                        cx="22"
+                        cy="22"
+                        r={ringR}
+                        fill="#14171B"
+                        stroke="rgba(255,255,255,0.12)"
+                        strokeWidth="2.5"
+                      />
+                      <circle
+                        cx="22"
+                        cy="22"
+                        r={ringR}
+                        fill="none"
+                        stroke={ringStroke}
+                        strokeWidth="2.75"
+                        strokeLinecap="round"
+                        strokeDasharray={ringC}
+                        strokeDashoffset={ringOffset}
+                      />
+                    </svg>
+                    <span className="absolute inset-0 flex items-center justify-center font-mono text-xs font-bold tabular-nums">
+                      {isMastered ? (
+                        <Check className="h-4 w-4 text-[#2FD08F]" strokeWidth={1.75} />
                       ) : (
-                        <Play className="h-3.5 w-3.5 fill-current" strokeWidth={2} />
+                        <span className={isCurrentActive ? 'text-[#FFB347]' : 'text-[#F5F7FA]'}>
+                          {String(mod.moduleNumber).padStart(2, '0')}
+                        </span>
                       )}
-                      <span>
-                        {isMastered
-                          ? 'Повторить урок'
-                          : effectiveSolved > 0
-                            ? 'Продолжить'
-                            : 'Начать'}
-                      </span>
-                    </Button>
-
-                    {linkedScenario && !isPrimaryScenarioLink && scenarioUnlocked && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => onOpenReignsScenario(linkedScenario.id)}
-                        title={linkedScenario.title}
-                        className="h-10 shrink-0 rounded-full px-3.5 gap-1.5 text-xs"
-                      >
-                        <SlidersHorizontal
-                          className="h-3.5 w-3.5 text-[var(--accent-primary)]"
-                          strokeWidth={1.85}
-                        />
-                        <span>Кейс</span>
-                      </Button>
-                    )}
+                    </span>
                   </div>
 
-                  {linkedScenario && isPrimaryScenarioLink && (
-                    <div className="space-y-1.5 border-t border-white/8 pt-2.5">
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                        <div className="flex min-w-0 items-center gap-2">
-                          <SlidersHorizontal
-                            className="h-3.5 w-3.5 shrink-0 text-[var(--accent-primary)]"
-                            strokeWidth={2}
-                          />
-                          <span className="truncate font-medium text-[#F8FAFC]">
-                            Reigns: {linkedScenario.title}
+                  {/* Single Clean Brilliant Module Card (Zero Nested Cards) */}
+                  <div
+                    className={cn(
+                      'brilliant-card rounded-[16px] p-5 text-left space-y-4',
+                      isCurrentActive && 'border-[#FFB347]/45',
+                      isMastered && 'border-[#2FD08F]/35',
+                    )}
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-[0.1em] tabular-nums">
+                          <span
+                            className="font-bold"
+                            style={{
+                              color: isMastered
+                                ? '#2FD08F'
+                                : isCurrentActive
+                                  ? '#FFB347'
+                                  : activeSpectrum.color,
+                            }}
+                          >
+                            ШАГ {String(mod.moduleNumber).padStart(2, '0')}
                           </span>
-                          {scenarioWon && (
-                            <span className="font-mono text-[10px] font-semibold text-[var(--status-ok)]">
-                              СДАН
-                            </span>
+                          <span className="text-white/25">·</span>
+                          <span className="text-[#B8C1CC]">{mod.questionCount} задач</span>
+                          {isCurrentActive && (
+                            <>
+                              <span className="text-white/25">·</span>
+                              <span className="text-[#FFB347]">ТЕКУЩИЙ</span>
+                            </>
                           )}
+                        </div>
+                        <h4 className="font-display text-base sm:text-lg font-semibold leading-snug text-[#F5F7FA]">
+                          {mod.title}
+                        </h4>
+                      </div>
+
+                      {isMastered && (
+                        <Badge variant="ok" className="shrink-0">
+                          ГОТОВО
+                        </Badge>
+                      )}
+                    </div>
+
+                    {/* Progress Row */}
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between font-mono text-xs tabular-nums">
+                        <span className="text-[#B8C1CC]">
+                          Решено {effectiveSolved} / {mod.questionCount}
+                        </span>
+                        <span className="font-semibold text-[#F5F7FA]">{pct}%</span>
+                      </div>
+                      <Progress
+                        value={pct}
+                        showTicks={false}
+                        indicatorClassName={
+                          isMastered ? 'bg-[#2FD08F]' : activeSpectrum.indicator
+                        }
+                        className="h-1.5 rounded-full"
+                      />
+                    </div>
+
+                    {/* Stage Chips + Primary 3D Start Button */}
+                    <div className="flex flex-col gap-3 border-t border-white/[0.08] pt-3.5 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="flex flex-wrap gap-1.5">
+                        {mod.stages.map((stage) => {
+                          const stageBtnKey = `${activeCourse.id}:${mod.moduleNumber}:${stage}:0`;
+                          const busy = loadingKey === stageBtnKey;
+                          const stats = stageStatsByKey?.get(
+                            `${activeCourse.id}:${mod.moduleNumber}:${stage}`,
+                          );
+
+                          return (
+                            <button
+                              key={stage}
+                              type="button"
+                              disabled={busy}
+                              onClick={() =>
+                                void handleLaunchModule(activeCourse, mod, stage, 0)
+                              }
+                              className="inline-flex h-7 items-center gap-1.5 rounded-[8px] border border-white/[0.09] bg-[#0E1012] px-2.5 font-mono text-[11px] text-[#B8C1CC] hover:border-white/[0.22] hover:text-[#F5F7FA] cursor-pointer disabled:opacity-45 tabular-nums"
+                            >
+                              {busy ? (
+                                <Loader2
+                                  className="h-3 w-3 animate-spin text-[#FFB347]"
+                                  strokeWidth={1.75}
+                                />
+                              ) : (
+                                <span
+                                  className="h-1.5 w-1.5 rounded-full"
+                                  style={{ backgroundColor: activeSpectrum.color }}
+                                />
+                              )}
+                              <span>{STAGE_LABELS[stage]}</span>
+                              {stats && (
+                                <span className="text-[10px] text-[#8490A0]">
+                                  {stats.solved}/{stats.total}
+                                </span>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <div className="flex items-center gap-2 shrink-0">
+                        {linkedScenario && !isPrimaryScenarioLink && scenarioUnlocked && (
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => onOpenReignsScenario(linkedScenario.id)}
+                            title={linkedScenario.title}
+                            className="h-10 rounded-[10px] px-3 gap-1.5 text-xs"
+                          >
+                            <SlidersHorizontal
+                              className="h-3.5 w-3.5 text-[#7DD3FC]"
+                              strokeWidth={1.75}
+                            />
+                            <span>Кейс</span>
+                          </Button>
+                        )}
+
+                        <Button
+                          variant={isMastered ? 'secondary' : 'primary'}
+                          size="sm"
+                          disabled={loadingKey === launchAllKey}
+                          onClick={() =>
+                            void handleLaunchModule(activeCourse, mod, undefined, 0)
+                          }
+                          className="h-10 rounded-[12px] px-4 text-xs sm:text-sm"
+                        >
+                          {loadingKey === launchAllKey ? (
+                            <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.75} />
+                          ) : (
+                            <Play className="h-3.5 w-3.5 fill-current" strokeWidth={1.75} />
+                          )}
+                          <span>
+                            {isMastered
+                              ? 'Повторить'
+                              : effectiveSolved > 0
+                                ? 'Продолжить'
+                                : 'Начать'}
+                          </span>
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                </motion.article>
+
+                {/* Dedicated Reigns Checkpoint Node directly on the Learning Path */}
+                {linkedScenario && isPrimaryScenarioLink && (
+                  <div
+                    data-testid={`learning-path-checkpoint-${linkedScenario.id}`}
+                    className="relative"
+                  >
+                    <div
+                      aria-hidden="true"
+                      className="absolute -left-14 sm:-left-16 top-4 flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-[12px] border border-[#FFB347]/55 bg-[#1B1F26]"
+                    >
+                      <SlidersHorizontal
+                        className="h-4 w-4 text-[#FFB347]"
+                        strokeWidth={1.75}
+                      />
+                    </div>
+
+                    <div className="brilliant-card rounded-[16px] border-[#FFB347]/35 px-5 py-4 text-left space-y-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="min-w-0 space-y-0.5">
+                          <div className="flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#FFB347]">
+                            <span>ЧЕКПОИНТ REIGNS</span>
+                            {scenarioWon && (
+                              <span className="text-[#2FD08F]">· СДАН</span>
+                            )}
+                          </div>
+                          <div className="font-display text-sm sm:text-base font-semibold text-[#F5F7FA]">
+                            {linkedScenario.title}
+                          </div>
                         </div>
 
                         {scenarioUnlocked ? (
-                          <button
-                            type="button"
+                          <Button
+                            variant="secondary"
+                            size="sm"
                             onClick={() => onOpenReignsScenario(linkedScenario.id)}
-                            className="inline-flex shrink-0 items-center gap-1 font-mono text-xs font-semibold text-[var(--accent-primary)] hover:text-[var(--accent-bright)] cursor-pointer"
+                            className="h-9 rounded-[10px] px-3.5 text-xs"
                           >
                             <span>Играть</span>
-                            <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2} />
-                          </button>
+                            <ArrowUpRight className="h-3.5 w-3.5 text-[#FFB347]" strokeWidth={1.75} />
+                          </Button>
                         ) : (
                           <button
                             type="button"
                             onClick={() => handleEarlyUnlockScenario(linkedScenario.id)}
-                            className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--accent-primary)]/45 bg-[var(--accent-soft)] px-2.5 py-1 font-mono text-[11px] font-semibold text-[var(--accent-primary)] hover:bg-[var(--accent-primary)] hover:text-[#0B0D11] cursor-pointer tabular-nums"
+                            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[10px] border border-[#FFB347]/45 border-b-[3px] border-b-[#7A4D0D] bg-[#FFB347]/14 px-3 font-mono text-xs font-semibold text-[#FFB347] hover:bg-[#FFB347] hover:text-[#0E1012] cursor-pointer active:translate-y-[2px] tabular-nums"
                           >
-                            <Lock className="h-3 w-3" strokeWidth={2} />
-                            <Sun className="h-3 w-3" strokeWidth={2} />
+                            <Lock className="h-3 w-3" strokeWidth={1.75} />
+                            <Sun className="h-3 w-3" strokeWidth={1.75} />
                             <span>Открыть за {EARLY_UNLOCK_SCENARIO_COST} лк</span>
                           </button>
                         )}
@@ -698,18 +797,16 @@ export function CourseMapScreen({
                         <p
                           className={cn(
                             'text-xs',
-                            unlockNotice.ok
-                              ? 'text-[var(--status-ok)]'
-                              : 'text-[var(--status-crit)]',
+                            unlockNotice.ok ? 'text-[#2FD08F]' : 'text-[#E5534B]',
                           )}
                         >
                           {unlockNotice.text}
                         </p>
                       )}
                     </div>
-                  )}
-                </div>
-              </motion.article>
+                  </div>
+                )}
+              </div>
             );
           })}
         </div>

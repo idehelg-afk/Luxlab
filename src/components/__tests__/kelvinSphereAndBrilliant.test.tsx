@@ -1,0 +1,305 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { COURSES } from '@/data/contentLoader';
+import { createDefaultUserState } from '@/lib/storage';
+import { CourseMapScreen } from '@/components/courses/CourseMapScreen';
+import {
+  KELVIN_FRAGMENT_SHADER,
+  KELVIN_VERTEX_SHADER,
+  KelvinLightSphere,
+} from '@/components/courses/KelvinLightSphere';
+import { OpticalBenchHero } from '@/components/courses/OpticalBenchHero';
+
+function collectSourceFiles(dir: string): string[] {
+  const out: string[] = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      out.push(...collectSourceFiles(full));
+    } else if (/\.(ts|tsx|css)$/.test(entry.name)) {
+      out.push(full);
+    }
+  }
+  return out;
+}
+
+describe('LuxLab v4 — WebGL KelvinLightSphere, Brilliant Tactile UI & Anti-Slop Invariants', () => {
+  it('exports valid GLSL ES 1.00 vertex and fragment shaders with Fresnel, FBM, dithering and Kelvin uniforms', () => {
+    expect(KELVIN_VERTEX_SHADER).toContain('a_position');
+    expect(KELVIN_FRAGMENT_SHADER).toContain('GL_FRAGMENT_PRECISION_HIGH');
+    expect(KELVIN_FRAGMENT_SHADER).toContain('u_kelvin');
+    expect(KELVIN_FRAGMENT_SHADER).toContain('u_mouse');
+    expect(KELVIN_FRAGMENT_SHADER).toContain('u_time');
+    expect(KELVIN_FRAGMENT_SHADER).toContain('u_resolution');
+    expect(KELVIN_FRAGMENT_SHADER.toLowerCase()).toContain('fresnel');
+    expect(KELVIN_FRAGMENT_SHADER.toLowerCase()).toContain('fbm');
+    expect(KELVIN_FRAGMENT_SHADER.toLowerCase()).toContain('dither');
+
+    const forbiddenShaderRe = new RegExp(
+      `\\b(${[
+        'pur' + 'ple',
+        'vio' + 'let',
+        'ind' + 'igo',
+        'fuch' + 'sia',
+        'pi' + 'nk',
+        'ro' + 'se',
+      ].join('|')})\\b`,
+      'i',
+    );
+    expect(KELVIN_VERTEX_SHADER).not.toMatch(forbiddenShaderRe);
+    expect(KELVIN_FRAGMENT_SHADER).not.toMatch(forbiddenShaderRe);
+  });
+
+  it('renders KelvinLightSphere with graceful CSS fallback in jsdom without console errors', () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { container } = render(<KelvinLightSphere kelvin={2700} intensity={1.1} />);
+
+    const root = container.firstElementChild as HTMLElement | null;
+    expect(root).toHaveAttribute('data-kelvin', '2700');
+    expect(screen.getByTestId('kelvin-sphere-fallback')).toBeInTheDocument();
+    expect(errorSpy).not.toHaveBeenCalled();
+
+    errorSpy.mockRestore();
+  });
+
+  it('subscribes to IntersectionObserver and renders exactly 1 static WebGL frame under prefers-reduced-motion', () => {
+    const observeSpy = vi.fn();
+    const disconnectSpy = vi.fn();
+    const ioCallbacks: IntersectionObserverCallback[] = [];
+    const OrigIO = globalThis.IntersectionObserver;
+
+    class MockIO implements IntersectionObserver {
+      readonly root = null;
+      readonly rootMargin = '0px';
+      readonly thresholds = [0];
+      constructor(cb: IntersectionObserverCallback) {
+        ioCallbacks.push(cb);
+      }
+      observe = observeSpy;
+      unobserve = vi.fn();
+      disconnect = disconnectSpy;
+      takeRecords = () => [];
+    }
+    globalThis.IntersectionObserver = MockIO as unknown as typeof IntersectionObserver;
+
+    const drawArraysSpy = vi.fn();
+    const mockGl = {
+      VERTEX_SHADER: 35633,
+      FRAGMENT_SHADER: 35632,
+      COMPILE_STATUS: 35713,
+      LINK_STATUS: 35714,
+      ARRAY_BUFFER: 34962,
+      STATIC_DRAW: 35044,
+      FLOAT: 5126,
+      TRIANGLES: 4,
+      isContextLost: vi.fn(() => false),
+      createShader: vi.fn(() => ({})),
+      shaderSource: vi.fn(),
+      compileShader: vi.fn(),
+      getShaderParameter: vi.fn(() => true),
+      deleteShader: vi.fn(),
+      createProgram: vi.fn(() => ({})),
+      attachShader: vi.fn(),
+      linkProgram: vi.fn(),
+      getProgramParameter: vi.fn(() => true),
+      deleteProgram: vi.fn(),
+      createBuffer: vi.fn(() => ({})),
+      bindBuffer: vi.fn(),
+      bufferData: vi.fn(),
+      deleteBuffer: vi.fn(),
+      getAttribLocation: vi.fn(() => 0),
+      enableVertexAttribArray: vi.fn(),
+      vertexAttribPointer: vi.fn(),
+      getUniformLocation: vi.fn(() => ({})),
+      useProgram: vi.fn(),
+      viewport: vi.fn(),
+      uniform2f: vi.fn(),
+      uniform1f: vi.fn(),
+      drawArrays: drawArraysSpy,
+    };
+    const getContextSpy = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockReturnValue(mockGl as unknown as RenderingContext);
+
+    const origMatchMedia = window.matchMedia;
+    let reducedMotion = true;
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: query.includes('prefers-reduced-motion') ? reducedMotion : false,
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+
+    const rafSpy = vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(42);
+    const cafSpy = vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {});
+
+    try {
+      // 1. Reduced motion: 1 static WebGL drawArrays call, 0 rAF loops
+      const { unmount } = render(<KelvinLightSphere kelvin={4000} />);
+      expect(screen.getByTestId('kelvin-sphere-canvas')).toBeInTheDocument();
+      expect(observeSpy).toHaveBeenCalledTimes(1);
+      expect(drawArraysSpy).toHaveBeenCalledTimes(1);
+      expect(rafSpy).not.toHaveBeenCalled();
+      unmount();
+      expect(disconnectSpy).toHaveBeenCalledTimes(1);
+
+      // 2. Standard motion: rAF starts, pauses when IntersectionObserver reports off-screen
+      reducedMotion = false;
+      drawArraysSpy.mockClear();
+      rafSpy.mockClear();
+      cafSpy.mockClear();
+
+      const { unmount: unmountAnim } = render(<KelvinLightSphere kelvin={4000} />);
+      expect(rafSpy).toHaveBeenCalledTimes(1);
+
+      const latestCb = ioCallbacks[ioCallbacks.length - 1];
+      latestCb?.(
+        [{ isIntersecting: false } as IntersectionObserverEntry],
+        {} as IntersectionObserver,
+      );
+      expect(cafSpy).toHaveBeenCalledWith(42);
+
+      unmountAnim();
+    } finally {
+      rafSpy.mockRestore();
+      cafSpy.mockRestore();
+      getContextSpy.mockRestore();
+      window.matchMedia = origMatchMedia;
+      globalThis.IntersectionObserver = OrigIO;
+    }
+  });
+
+  it('supports interactive Reigns mini-demo in OpticalBenchHero updating KelvinLightSphere temperature', () => {
+    const baseCourse = COURSES[0];
+    const firstModule = baseCourse.modules[0];
+
+    const { container } = render(
+      <OpticalBenchHero
+        recommendedCourse={baseCourse}
+        recommendedModule={firstModule}
+        moduleSolved={3}
+        totalSolvedAllCourses={18}
+        totalQuestionsAllCourses={1091}
+        mistakeCount={0}
+        busyPrimary={false}
+        busySecondary={false}
+        onContinueShift={() => {}}
+        onStartMistakes={() => {}}
+        onOpenFormulaTrainer={() => {}}
+      />,
+    );
+
+    expect(screen.getByTestId('hero-reigns-demo')).toBeInTheDocument();
+
+    const sphereEl = () => container.querySelector('[data-kelvin]') as HTMLElement | null;
+    expect(sphereEl()).toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId('hero-demo-choice-left'));
+    expect(sphereEl()).toHaveAttribute('data-kelvin', '2700');
+
+    fireEvent.click(screen.getByTestId('hero-demo-choice-right'));
+    expect(sphereEl()).toHaveAttribute('data-kelvin', '6500');
+  });
+
+  it('renders Brilliant Learning Path with module nodes in CourseMapScreen', () => {
+    const userState = createDefaultUserState();
+
+    render(
+      <CourseMapScreen
+        userState={userState}
+        onStartLesson={() => {}}
+        onOpenReignsScenario={() => {}}
+        onClaimQuest={() => {}}
+        onUnlockScenarioWithLux={() => ({ ok: true })}
+      />,
+    );
+
+    const pathEl = screen.getByTestId('learning-path');
+    expect(pathEl).toBeInTheDocument();
+    expect(pathEl.querySelectorAll('[data-testid^="learning-path-node-"]').length).toBe(
+      COURSES[0].modules.length,
+    );
+  });
+
+  it('enforces strict anti-slop guardrails across all src/ files and index.html', () => {
+    const srcRoot = path.resolve(__dirname, '../..');
+    const repoRoot = path.resolve(srcRoot, '..');
+    const files = collectSourceFiles(srcRoot);
+    expect(files.length).toBeGreaterThan(10);
+
+    const forbiddenColorRe = new RegExp(
+      `\\b(${[
+        'pur' + 'ple',
+        'vio' + 'let',
+        'ind' + 'igo',
+        'fuch' + 'sia',
+        'pi' + 'nk',
+        'ro' + 'se',
+      ].join('|')})\\b`,
+      'i',
+    );
+    const emojiRe = /\p{Emoji_Presentation}/u;
+    const forbiddenCssRe = new RegExp(
+      [
+        'backdrop-' + 'blur',
+        'blur-' + '3xl',
+        'blur-' + '2xl',
+        'blur-' + 'xl',
+        'blur-' + 'lg',
+        'bg-clip-' + 'text',
+        'text-' + 'transparent',
+        'shadow-' + '2xl',
+        'shadow-' + 'xl',
+        'shadow-' + 'lg',
+        'shadow-' + 'md',
+        'shadow-\\[0_0_',
+        'animate-' + 'bounce',
+        'animate-' + 'pulse',
+        'hover:scale-' + '105',
+        'font-\\[var\\(--font-display\\)\\]',
+        'strokeWidth=\\{2\\.25\\}',
+      ].join('|'),
+    );
+
+    const violations: string[] = [];
+
+    for (const file of files) {
+      if (file.endsWith('kelvinSphereAndBrilliant.test.tsx')) continue;
+      const content = fs.readFileSync(file, 'utf8');
+      const rel = path.relative(srcRoot, file);
+
+      const colorMatch = content.match(forbiddenColorRe);
+      if (colorMatch) {
+        violations.push(`${rel}: forbidden color "${colorMatch[0]}"`);
+      }
+
+      const emojiMatch = content.match(emojiRe);
+      if (emojiMatch) {
+        violations.push(`${rel}: forbidden emoji "${emojiMatch[0]}"`);
+      }
+
+      const cssMatch = content.match(forbiddenCssRe);
+      if (cssMatch) {
+        violations.push(`${rel}: forbidden utility "${cssMatch[0]}"`);
+      }
+    }
+
+    const forbiddenFontRe = new RegExp(`\\b(${['In' + 'ter', 'Rob' + 'oto', 'Ar' + 'ial'].join('|')})\\b`);
+    for (const fontFile of [path.join(repoRoot, 'index.html'), path.join(srcRoot, 'index.css')]) {
+      const content = fs.readFileSync(fontFile, 'utf8');
+      const rel = path.relative(repoRoot, fontFile);
+      const fontMatch = content.match(forbiddenFontRe);
+      if (fontMatch) {
+        violations.push(`${rel}: forbidden default font "${fontMatch[0]}"`);
+      }
+    }
+
+    expect(violations).toEqual([]);
+  });
+});

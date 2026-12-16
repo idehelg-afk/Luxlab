@@ -50,26 +50,26 @@ export function GlossaryDrawer({ open, onOpenChange }: GlossaryDrawerProps) {
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent className="max-h-[85dvh]">
-        <DrawerHeader className="border-b border-white/10 pb-3.5">
+        <DrawerHeader className="border-b border-white/[0.08] pb-3.5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <BookMarked className="h-4 w-4 text-[var(--accent-cyan)]" strokeWidth={2} />
-              <DrawerTitle className="text-[#F8FAFC]">Справочник-глоссарий</DrawerTitle>
+              <BookMarked className="h-4 w-4 text-[#7DD3FC]" strokeWidth={1.75} />
+              <DrawerTitle className="text-[#F5F7FA]">Справочник-глоссарий</DrawerTitle>
             </div>
             <DrawerClose asChild>
-              <Button variant="ghost" size="icon" aria-label="Закрыть глоссарий" className="h-9 w-9 rounded-full">
-                <X className="h-4 w-4" strokeWidth={2} />
+              <Button variant="ghost" size="icon" aria-label="Закрыть глоссарий" className="h-9 w-9 rounded-[10px]">
+                <X className="h-4 w-4" strokeWidth={1.75} />
               </Button>
             </DrawerClose>
           </div>
-          <DrawerDescription className="text-xs text-[#C8D1DF]">
+          <DrawerDescription className="text-xs text-[#B8C1CC]">
             Базовые величины, единицы и законы светотехники ({GLOSSARY_TERMS.length} терминов)
           </DrawerDescription>
 
           <div className="relative mt-2.5">
             <Search
-              className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#C8D1DF]"
-              strokeWidth={1.85}
+              className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#B8C1CC]"
+              strokeWidth={1.75}
             />
             <input
               type="text"
@@ -77,7 +77,7 @@ export function GlossaryDrawer({ open, onOpenChange }: GlossaryDrawerProps) {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Поиск: лм, КСС, троланд, CRI, UGR..."
               aria-label="Поиск по глоссарию"
-              className="min-h-11 w-full rounded-[10px] border border-white/15 bg-[#0B0D11] pr-3 pl-10 text-sm text-[#F8FAFC] placeholder:text-[#93A1B8] focus:border-[var(--accent-cyan)] focus:outline-none"
+              className="min-h-11 w-full rounded-[10px] border border-white/[0.14] bg-[#0E1012] pr-3 pl-10 text-sm text-[#F5F7FA] placeholder:text-[#8490A0] focus:border-[#7DD3FC] focus:outline-none"
             />
           </div>
 
@@ -90,10 +90,10 @@ export function GlossaryDrawer({ open, onOpenChange }: GlossaryDrawerProps) {
                   type="button"
                   onClick={() => setCategory(cat)}
                   className={cn(
-                    'shrink-0 rounded-full border px-3 py-1 font-mono text-[11px] cursor-pointer',
+                    'shrink-0 rounded-[8px] border px-3 py-1 font-mono text-[11px] cursor-pointer',
                     active
-                      ? 'border-transparent bg-[var(--accent-primary)] font-semibold text-[#0B0D11]'
-                      : 'border-white/12 bg-[#0B0D11] text-[#C8D1DF] hover:text-[#F8FAFC]',
+                      ? 'border-transparent border-b-2 border-b-[#A86A14] bg-[#FFB347] font-semibold text-[#0E1012]'
+                      : 'border-white/[0.10] bg-[#0E1012] text-[#B8C1CC] hover:text-[#F5F7FA]',
                   )}
                 >
                   {cat}
@@ -103,31 +103,29 @@ export function GlossaryDrawer({ open, onOpenChange }: GlossaryDrawerProps) {
           </div>
         </DrawerHeader>
 
-        <div className="flex-1 space-y-3 overflow-y-auto px-4 py-3.5">
+        {/* Hairline-divided glossary list (zero nested cards inside DrawerContent) */}
+        <div className="flex-1 divide-y divide-white/[0.08] overflow-y-auto px-4 py-2 text-left">
           {filtered.length === 0 ? (
-            <p className="py-8 text-center text-sm text-[#C8D1DF]">
+            <p className="py-6 text-sm text-[#B8C1CC]">
               По запросу «{query}» терминов не найдено.
             </p>
           ) : (
             filtered.map((item) => (
-              <article
-                key={item.id}
-                className="editorial-card rounded-[14px] p-3.5"
-              >
+              <article key={item.id} className="py-3.5">
                 <div className="flex flex-wrap items-start justify-between gap-2">
-                  <h3 className="text-sm font-semibold text-[#F8FAFC]">{item.term}</h3>
+                  <h3 className="text-sm font-semibold text-[#F5F7FA]">{item.term}</h3>
                   <Badge variant="neutral">{item.category}</Badge>
                 </div>
 
                 {(item.symbol || item.unit) && (
                   <div className="mt-2 flex flex-wrap gap-1.5 font-mono text-xs tabular-nums">
                     {item.symbol && (
-                      <span className="rounded-[7px] border border-[var(--accent-primary)]/35 bg-[var(--accent-soft)] px-2 py-0.5 font-semibold text-[var(--accent-primary)]">
+                      <span className="rounded-[6px] border border-[#FFB347]/35 bg-[#FFB347]/12 px-2 py-0.5 font-semibold text-[#FFB347]">
                         {item.symbol}
                       </span>
                     )}
                     {item.unit && (
-                      <span className="rounded-[7px] border border-white/12 bg-[#0B0D11] px-2 py-0.5 text-[var(--accent-cyan)]">
+                      <span className="rounded-[6px] border border-white/[0.10] bg-[#0E1012] px-2 py-0.5 text-[#7DD3FC]">
                         {item.unit}
                       </span>
                     )}
@@ -135,12 +133,12 @@ export function GlossaryDrawer({ open, onOpenChange }: GlossaryDrawerProps) {
                 )}
 
                 {item.formula && (
-                  <div className="formula-pill mt-2.5 rounded-[8px] px-3 py-2 text-xs text-[#F8FAFC]">
+                  <div className="mt-2 font-mono text-xs text-[#F5F7FA] tabular-nums">
                     {item.formula}
                   </div>
                 )}
 
-                <p className="mt-2.5 text-xs leading-relaxed text-[#C8D1DF]">
+                <p className="mt-2 text-xs leading-relaxed text-[#B8C1CC]">
                   {item.definition}
                 </p>
               </article>
