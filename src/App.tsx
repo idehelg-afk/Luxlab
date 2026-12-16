@@ -16,10 +16,11 @@ import { type ActiveLessonRequest, CourseMapScreen } from '@/components/courses/
 import { GlossaryDrawer } from '@/components/courses/GlossaryDrawer';
 import { LessonRunner } from '@/components/courses/LessonRunner';
 import { BottomNav } from '@/components/layout/BottomNav';
-import { DesktopSidebar } from '@/components/layout/DesktopSidebar';
+import { DesktopHeader } from '@/components/layout/DesktopSidebar';
 import { TopInstrumentBar } from '@/components/layout/TopInstrumentBar';
 import { ProfileScreen } from '@/components/profile/ProfileScreen';
 import { ReignsScreen } from '@/components/reigns/ReignsScreen';
+import { cn } from '@/lib/utils';
 import type {
   ActiveTab,
   DailyQuestId,
@@ -144,72 +145,77 @@ export function App() {
     setPendingScenarioId(null);
   }, []);
 
+  const isReignsTab = !activeLesson && activeTab === 'reigns';
+
   return (
-    <div className="drafting-grid min-h-dvh text-[var(--text-primary)]">
-      <div className="mx-auto flex min-h-dvh max-w-[1400px] flex-col lg:flex-row">
-        <DesktopSidebar
-          userState={userState}
-          activeTab={activeTab}
-          onSelectTab={handleSelectTab}
-          onOpenGlossary={() => setGlossaryOpen(true)}
-        />
+    <div className="editorial-canvas flex min-h-dvh flex-col text-[var(--text-primary)]">
+      <DesktopHeader
+        userState={userState}
+        activeTab={activeTab}
+        onSelectTab={handleSelectTab}
+        onOpenGlossary={() => setGlossaryOpen(true)}
+      />
 
-        <div className="flex min-w-0 flex-1 flex-col">
-          <TopInstrumentBar
-            xp={userState.xp}
-            streak={userState.streak}
-            lux={userState.lux}
-            onOpenGlossary={() => setGlossaryOpen(true)}
+      <TopInstrumentBar
+        xp={userState.xp}
+        streak={userState.streak}
+        lux={userState.lux}
+        onOpenGlossary={() => setGlossaryOpen(true)}
+      />
+
+      <main
+        className={cn(
+          'flex-1 w-full pb-24 lg:pb-12',
+          isReignsTab
+            ? 'mx-auto max-w-[1440px] px-3 pt-3 sm:px-6 lg:px-8 lg:pt-5'
+            : 'mx-auto max-w-[1320px] px-4 pt-5 sm:px-6 lg:px-8 lg:pt-8',
+        )}
+      >
+        {activeLesson ? (
+          <LessonRunner
+            title={activeLesson.title}
+            subtitle={activeLesson.subtitle}
+            questions={activeLesson.questions}
+            onComboAnswer={handleComboAnswer}
+            onLessonComplete={handleLessonComplete}
+            onExit={() => setActiveLesson(null)}
           />
-
-          <main className="flex-1 px-3.5 pt-4 pb-24 sm:px-6 lg:px-7 lg:py-6">
-            {activeLesson ? (
-              <LessonRunner
-                title={activeLesson.title}
-                subtitle={activeLesson.subtitle}
-                questions={activeLesson.questions}
-                onComboAnswer={handleComboAnswer}
-                onLessonComplete={handleLessonComplete}
-                onExit={() => setActiveLesson(null)}
+        ) : (
+          <>
+            {activeTab === 'courses' && (
+              <CourseMapScreen
+                userState={userState}
+                onStartLesson={setActiveLesson}
+                onOpenReignsScenario={handleOpenReignsScenario}
+                onClaimQuest={handleClaimQuest}
+                onUnlockScenarioWithLux={handleUnlockScenarioWithLux}
+                onOpenProfile={() => setActiveTab('profile')}
               />
-            ) : (
-              <>
-                {activeTab === 'courses' && (
-                  <CourseMapScreen
-                    userState={userState}
-                    onStartLesson={setActiveLesson}
-                    onOpenReignsScenario={handleOpenReignsScenario}
-                    onClaimQuest={handleClaimQuest}
-                    onUnlockScenarioWithLux={handleUnlockScenarioWithLux}
-                    onOpenProfile={() => setActiveTab('profile')}
-                  />
-                )}
-
-                {activeTab === 'reigns' && (
-                  <ReignsScreen
-                    userState={userState}
-                    initialScenarioId={pendingScenarioId}
-                    onClearInitialScenario={handleClearInitialScenario}
-                    onScenarioWon={handleScenarioWon}
-                    onEnableDemoMode={() => handleToggleDemoMode(true)}
-                    onUnlockScenarioWithLux={handleUnlockScenarioWithLux}
-                  />
-                )}
-
-                {activeTab === 'profile' && (
-                  <ProfileScreen
-                    userState={userState}
-                    onChangeDisplayName={handleChangeDisplayName}
-                    onToggleDemoMode={handleToggleDemoMode}
-                    onBuyFreeze={handleBuyFreeze}
-                    onResetProgress={handleResetProgress}
-                  />
-                )}
-              </>
             )}
-          </main>
-        </div>
-      </div>
+
+            {activeTab === 'reigns' && (
+              <ReignsScreen
+                userState={userState}
+                initialScenarioId={pendingScenarioId}
+                onClearInitialScenario={handleClearInitialScenario}
+                onScenarioWon={handleScenarioWon}
+                onEnableDemoMode={() => handleToggleDemoMode(true)}
+                onUnlockScenarioWithLux={handleUnlockScenarioWithLux}
+              />
+            )}
+
+            {activeTab === 'profile' && (
+              <ProfileScreen
+                userState={userState}
+                onChangeDisplayName={handleChangeDisplayName}
+                onToggleDemoMode={handleToggleDemoMode}
+                onBuyFreeze={handleBuyFreeze}
+                onResetProgress={handleResetProgress}
+              />
+            )}
+          </>
+        )}
+      </main>
 
       {!activeLesson && (
         <BottomNav

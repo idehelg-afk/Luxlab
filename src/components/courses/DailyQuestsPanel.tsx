@@ -16,7 +16,7 @@ export interface DailyQuestsPanelProps {
 export function DailyQuestsPanel({
   userState,
   onClaimQuest,
-  layout = 'rail',
+  layout = 'inline',
 }: DailyQuestsPanelProps) {
   const todayKey = formatDateKey();
   const quests = getDailyQuests(userState, todayKey);
@@ -25,23 +25,23 @@ export function DailyQuestsPanel({
   return (
     <section
       aria-label="Ежедневные инженерные контракты"
-      className="tactile-card rounded-[14px] p-4 space-y-3"
+      className="editorial-card rounded-[16px] p-4 sm:p-5 space-y-3.5"
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <ClipboardCheck className="h-4 w-4 text-[var(--accent-primary)]" strokeWidth={1.8} />
-          <h2 className="font-[var(--font-display)] text-sm font-semibold text-[var(--text-primary)]">
-            Контракты смены
+          <ClipboardCheck className="h-4 w-4 text-[var(--accent-primary)]" strokeWidth={2} />
+          <h2 className="font-[var(--font-display)] text-sm font-semibold text-[#F8FAFC]">
+            Задания дня
           </h2>
         </div>
-        <span className="font-mono text-[11px] text-[var(--text-muted)] tabular-nums">
+        <span className="font-mono text-xs font-medium text-[#C8D1DF] tabular-nums">
           {completedCount} / {quests.length}
         </span>
       </div>
 
       <div
         className={cn(
-          'gap-2.5',
+          'gap-3',
           layout === 'inline' ? 'grid grid-cols-1 md:grid-cols-3' : 'space-y-2.5',
         )}
       >
@@ -53,37 +53,33 @@ export function DailyQuestsPanel({
             <div
               key={quest.id}
               className={cn(
-                'instrument-panel flex flex-col justify-between rounded-[10px] p-3 space-y-2.5',
-                canClaim && 'border-[var(--accent-primary)]/60 bg-[var(--accent-soft)]/40',
+                'flex flex-col justify-between rounded-[12px] border border-white/10 bg-[#0E131C] p-3.5 space-y-3',
+                canClaim && 'border-[var(--accent-primary)]/60 bg-[var(--accent-soft)]/35',
               )}
             >
               <div className="space-y-1">
                 <div className="flex items-start justify-between gap-2">
-                  <span className="text-xs font-semibold text-[var(--text-primary)]">
-                    {quest.title}
-                  </span>
-                  <span className="shrink-0 font-mono text-[11px] font-semibold text-[var(--accent-primary)] tabular-nums">
+                  <span className="text-sm font-semibold text-[#F8FAFC]">{quest.title}</span>
+                  <span className="shrink-0 font-mono text-xs font-semibold text-[var(--accent-primary)] tabular-nums">
                     +{quest.rewardLux} лк
                   </span>
                 </div>
-                <p className="text-[11px] leading-snug text-[var(--text-secondary)]">
-                  {quest.description}
-                </p>
+                <p className="text-xs leading-relaxed text-[#C8D1DF]">{quest.description}</p>
               </div>
 
-              <div className="space-y-2">
-                <div className="space-y-1">
-                  <div className="flex items-center justify-between font-mono text-[10px] text-[var(--text-muted)] tabular-nums">
+              <div className="space-y-2.5">
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between font-mono text-[11px] text-[#C8D1DF] tabular-nums">
                     <span>+{quest.rewardXp} XP</span>
-                    <span>
+                    <span className="font-semibold text-[#F8FAFC]">
                       {quest.current} / {quest.target}
                     </span>
                   </div>
-                  <Progress value={pct} />
+                  <Progress value={pct} showTicks={false} className="h-1.5 rounded-full" />
                 </div>
 
                 {quest.claimed ? (
-                  <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.06em] text-[var(--status-ok)]">
+                  <div className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--status-ok)]">
                     <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={2} />
                     <span>Награда получена</span>
                   </div>
@@ -92,7 +88,7 @@ export function DailyQuestsPanel({
                     variant="primary"
                     size="sm"
                     onClick={() => onClaimQuest(quest.id)}
-                    className="w-full h-8 text-xs"
+                    className="h-9 w-full rounded-full text-xs"
                   >
                     <Sun className="h-3.5 w-3.5" strokeWidth={2} />
                     <span>Забрать +{quest.rewardLux} лк</span>

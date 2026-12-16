@@ -160,7 +160,6 @@ export function LessonRunner({
     }
   }, [session]);
 
-  // Safe desktop keyboard shortcuts: [1..4] for choice/true_false, [Enter] to check/advance
   useEffect(() => {
     if (session.isComplete || !currentItem) return;
 
@@ -254,76 +253,79 @@ export function LessonRunner({
         : 100;
 
     return (
-      <section className="mx-auto max-w-2xl space-y-4 py-4">
-        <div className="tactile-card rounded-[16px] p-6">
-          <div className="flex items-center justify-between gap-2">
+      <section className="mx-auto max-w-2xl py-6">
+        <div className="editorial-card rounded-[22px] p-6 sm:p-8 space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-[var(--status-ok)]">
-              <CheckCircle2 className="h-5 w-5" strokeWidth={2} />
-              <span className="font-mono text-xs uppercase tracking-[0.08em]">
+              <CheckCircle2 className="h-5 w-5" strokeWidth={2.2} />
+              <span className="font-mono text-xs font-semibold uppercase tracking-[0.12em]">
                 Урок завершён
               </span>
             </div>
-            {accuracy === 100 && (
-              <Badge variant="ok">100% БЕЗ ОШИБОК</Badge>
-            )}
+            {accuracy === 100 && <Badge variant="ok">100% БЕЗ ОШИБОК</Badge>}
           </div>
 
-          <h2 className="mt-2.5 font-[var(--font-display)] text-2xl font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
-            {title}
-          </h2>
-          {subtitle && (
-            <p className="mt-1 text-sm text-[var(--text-secondary)]">{subtitle}</p>
-          )}
+          <div className="space-y-1.5">
+            <h2 className="font-[var(--font-display)] text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#F8FAFC]">
+              {title}
+            </h2>
+            {subtitle && <p className="text-sm text-[#C8D1DF]">{subtitle}</p>}
+          </div>
 
-          <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-            <div className="instrument-panel rounded-[10px] p-3 text-center">
-              <div className="font-mono text-[10px] uppercase tracking-[0.06em] text-[var(--text-muted)]">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="rounded-[14px] border border-white/10 bg-[#0E131C] p-3.5 text-center">
+              <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#C8D1DF]">
                 Точность
               </div>
-              <div className="mt-1 font-mono text-lg font-bold text-[var(--text-primary)] tabular-nums">
+              <div className="mt-1 font-mono text-xl font-bold text-[#F8FAFC] tabular-nums">
                 {accuracy}%
               </div>
             </div>
-            <div className="instrument-panel rounded-[10px] p-3 text-center">
-              <div className="font-mono text-[10px] uppercase tracking-[0.06em] text-[var(--text-muted)]">
+            <div className="rounded-[14px] border border-white/10 bg-[#0E131C] p-3.5 text-center">
+              <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#C8D1DF]">
                 Лучшая серия
               </div>
-              <div className="mt-1 font-mono text-lg font-bold text-[var(--accent-primary)] tabular-nums">
+              <div className="mt-1 font-mono text-xl font-bold text-[var(--accent-cyan)] tabular-nums">
                 {bestComboInLesson}
               </div>
             </div>
-            <div className="instrument-panel rounded-[10px] p-3 text-center">
-              <div className="font-mono text-[10px] uppercase tracking-[0.06em] text-[var(--text-muted)]">
+            <div className="rounded-[14px] border border-[var(--accent-primary)]/35 bg-[var(--accent-soft)] p-3.5 text-center">
+              <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--accent-primary)]">
                 Награда XP
               </div>
-              <div className="mt-1 font-mono text-lg font-bold text-[var(--accent-primary)] tabular-nums">
+              <div className="mt-1 font-mono text-xl font-bold text-[var(--accent-primary)] tabular-nums">
                 +{earnedRewards.xp}
               </div>
             </div>
-            <div className="instrument-panel rounded-[10px] p-3 text-center">
-              <div className="font-mono text-[10px] uppercase tracking-[0.06em] text-[var(--text-muted)]">
+            <div className="rounded-[14px] border border-white/10 bg-[#0E131C] p-3.5 text-center">
+              <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#C8D1DF]">
                 Люксы
               </div>
-              <div className="mt-1 font-mono text-lg font-bold text-[var(--text-primary)] tabular-nums">
+              <div className="mt-1 font-mono text-xl font-bold text-[#F8FAFC] tabular-nums">
                 +{earnedRewards.lux}
               </div>
             </div>
           </div>
 
           {session.missedIds.length > 0 && (
-            <div className="mt-3.5 flex items-center gap-2 rounded-[8px] border border-[var(--border-hairline)] bg-[var(--surface-panel)] px-3 py-2.5 text-xs text-[var(--text-secondary)]">
-              <Sparkles className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" strokeWidth={1.75} />
+            <div className="flex items-center gap-2.5 rounded-[12px] border border-white/10 bg-[#0E131C] px-4 py-3 text-xs text-[#C8D1DF]">
+              <Sparkles className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" strokeWidth={2} />
               <span>
                 Ошибочных шагов отработано повторно:{' '}
-                <strong className="font-mono tabular-nums text-[var(--text-primary)]">
+                <strong className="font-mono tabular-nums text-[#F8FAFC]">
                   {session.missedIds.length}
                 </strong>
               </span>
             </div>
           )}
 
-          <Button variant="primary" size="lg" onClick={onExit} className="mt-6 w-full">
-            Вернуться в лабораторию курсов
+          <Button
+            variant="primary"
+            size="lg"
+            onClick={onExit}
+            className="h-12 w-full rounded-full text-sm font-semibold"
+          >
+            Вернуться к курсам
           </Button>
         </div>
       </section>
@@ -339,52 +341,56 @@ export function LessonRunner({
     currentItem.question.type === 'multiple_choice';
 
   return (
-    <section className="mx-auto max-w-3xl space-y-4 pb-8">
-      {/* Lesson Top Telemetry Bar */}
-      <div className="instrument-panel rounded-[12px] p-3 sm:p-3.5 space-y-2.5">
+    <section className="mx-auto max-w-3xl space-y-5 pb-8">
+      {/* Clean Focused Top Progress Bar */}
+      <div className="editorial-card rounded-[18px] p-4 sm:p-5 space-y-3">
         <div className="flex items-center gap-3">
           <Button
             variant="outline"
             size="icon"
             onClick={onExit}
             aria-label="Выйти из урока"
-            className="h-9 w-9 shrink-0"
+            className="h-9 w-9 shrink-0 rounded-full"
           >
-            <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
+            <ArrowLeft className="h-4 w-4" strokeWidth={2} />
           </Button>
 
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-2">
-              <span className="truncate text-xs font-semibold text-[var(--text-primary)] sm:text-sm">
+              <span className="truncate font-[var(--font-display)] text-sm font-semibold text-[#F8FAFC] sm:text-base">
                 {title}
               </span>
-              <span className="shrink-0 font-mono text-xs font-semibold text-[var(--text-primary)] tabular-nums">
+              <span className="shrink-0 font-mono text-xs font-bold text-[#F8FAFC] tabular-nums">
                 {session.currentIndex + 1} / {session.queue.length}
               </span>
             </div>
             {subtitle && (
-              <div className="truncate font-mono text-[10px] text-[var(--text-muted)]">
-                {subtitle}
-              </div>
+              <div className="truncate font-mono text-[11px] text-[#C8D1DF]">{subtitle}</div>
             )}
           </div>
         </div>
 
-        <Progress value={progressPct} aria-label="Прогресс урока" />
+        <Progress
+          value={progressPct}
+          showTicks={false}
+          aria-label="Прогресс урока"
+          indicatorClassName="bg-[var(--accent-cyan)]"
+          className="h-2 rounded-full"
+        />
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 font-mono text-[11px] tabular-nums">
+        <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs tabular-nums">
           <div className="flex items-center gap-2">
             <span
               data-testid="lesson-combo-counter"
-              className="inline-flex items-center gap-1 rounded-[6px] border border-[var(--border-hairline)] bg-[var(--surface-chassis)] px-2 py-0.5 text-[var(--text-secondary)]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#0B0D11] px-3 py-1 text-[#F8FAFC]"
             >
               <Flame
                 className={
                   combo > 0
-                    ? 'h-3.5 w-3.5 text-[var(--accent-primary)]'
-                    : 'h-3.5 w-3.5 text-[var(--text-muted)]'
+                    ? 'h-3.5 w-3.5 text-[var(--accent-coral)]'
+                    : 'h-3.5 w-3.5 text-[#93A1B8]'
                 }
-                strokeWidth={1.75}
+                strokeWidth={2}
               />
               <span>Серия: {combo}</span>
             </span>
@@ -396,24 +402,24 @@ export function LessonRunner({
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ type: 'spring', stiffness: 450, damping: 24 }}
                 data-testid="lesson-combo-multiplier"
-                className="inline-flex items-center rounded-[6px] bg-[var(--accent-primary)] px-2 py-0.5 font-bold text-[var(--accent-ink)]"
+                className="inline-flex items-center rounded-full bg-[var(--accent-primary)] px-3 py-1 font-bold text-[#0B0D11] shadow-[0_0_18px_rgba(245,166,35,0.45)]"
               >
                 КОМБО x{activeMultiplier.toFixed(1)}
               </motion.span>
             )}
           </div>
 
-          <div className="text-[var(--text-muted)]">
-            Смена: <span className="text-[var(--accent-primary)]">+{earnedRewards.xp} XP</span> ·{' '}
-            <span className="text-[var(--text-primary)]">+{earnedRewards.lux} лк</span>
+          <div className="text-[#C8D1DF]">
+            Смена: <span className="font-semibold text-[var(--accent-primary)]">+{earnedRewards.xp} XP</span> ·{' '}
+            <span className="font-semibold text-[#F8FAFC]">+{earnedRewards.lux} лк</span>
           </div>
         </div>
       </div>
 
-      {/* Main Question Stage */}
-      <article className="tactile-card rounded-[14px] p-4 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-3">
-          <div className="flex flex-wrap items-center gap-1.5">
+      {/* Main High-Contrast Question Card */}
+      <article className="editorial-card rounded-[20px] p-5 sm:p-7">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3.5">
+          <div className="flex flex-wrap items-center gap-2">
             <Badge variant="neutral">{currentItem.question.id}</Badge>
             <Badge variant="accent">{STAGE_LABELS[currentItem.question.stage]}</Badge>
             <Badge variant="neutral">УР.{currentItem.question.difficulty}</Badge>
@@ -421,8 +427,8 @@ export function LessonRunner({
 
           <div className="flex items-center gap-2">
             {showChoiceHotkeyHint && (
-              <span className="hidden md:inline-flex items-center gap-1 font-mono text-[10px] text-[var(--text-muted)]">
-                <kbd className="rounded border border-[var(--border-hairline)] bg-[var(--surface-panel)] px-1.5 py-0.5">
+              <span className="hidden md:inline-flex items-center gap-1.5 font-mono text-[11px] text-[#C8D1DF]">
+                <kbd className="rounded border border-white/15 bg-[#0B0D11] px-1.5 py-0.5 text-[#F8FAFC]">
                   1–4
                 </kbd>
                 <span>выбор</span>
@@ -437,21 +443,21 @@ export function LessonRunner({
           </div>
         </div>
 
-        <div className="mt-4 space-y-3">
-          <p className="text-base font-medium leading-[1.5] text-[var(--text-primary)] sm:text-[17px]">
+        <div className="mt-5 space-y-3.5">
+          <p className="text-lg font-semibold leading-[1.45] text-[#F8FAFC] sm:text-xl">
             {promptParts[0]}
           </p>
           {promptParts.slice(1).map((line, idx) => (
             <div
               key={idx}
-              className="formula-pill rounded-[8px] px-3.5 py-2.5 text-[15px] leading-snug text-[var(--text-primary)]"
+              className="formula-pill rounded-[12px] px-4 py-3 text-[15px] leading-snug text-[#F8FAFC]"
             >
               {line}
             </div>
           ))}
         </div>
 
-        <div className="mt-5">
+        <div className="mt-6">
           <QuestionRenderer
             key={currentItem.key}
             prepared={currentItem.prepared}
@@ -463,8 +469,8 @@ export function LessonRunner({
       </article>
 
       <div className="flex items-center justify-between gap-3">
-        <span className="hidden md:inline-flex items-center gap-1.5 font-mono text-[11px] text-[var(--text-muted)]">
-          <kbd className="rounded border border-[var(--border-hairline)] bg-[var(--surface-panel)] px-1.5 py-0.5 text-[var(--text-secondary)]">
+        <span className="hidden md:inline-flex items-center gap-1.5 font-mono text-xs text-[#C8D1DF]">
+          <kbd className="rounded border border-white/15 bg-[#121721] px-2 py-0.5 text-[#F8FAFC]">
             Enter
           </kbd>
           <span>проверить / далее</span>
@@ -475,7 +481,7 @@ export function LessonRunner({
           size="lg"
           disabled={!canSubmit}
           onClick={handleSubmit}
-          className="w-full md:w-auto md:min-w-[240px] md:ml-auto"
+          className="h-12 w-full rounded-full text-sm font-semibold md:ml-auto md:w-auto md:min-w-[240px]"
         >
           Проверить ответ
         </Button>

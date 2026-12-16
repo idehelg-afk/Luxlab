@@ -9,13 +9,12 @@ export function CourseSchematicSvg({
   active?: boolean;
   className?: string;
 }) {
-  const strokeMain = active ? '#F5A623' : '#9AA6B8';
+  const strokeMain = active ? '#22D3EE' : '#C8D1DF';
   const strokeSub = '#3B4A62';
   const accent = '#F5A623';
 
   switch (courseId) {
     case 'base':
-      // Wave interference & photon quantum h*nu
       return (
         <svg viewBox="0 0 80 48" fill="none" aria-hidden="true" className={className}>
           <line x1="4" y1="24" x2="76" y2="24" stroke={strokeSub} strokeWidth="1" strokeDasharray="2 2" />
@@ -36,7 +35,6 @@ export function CourseSchematicSvg({
       );
 
     case 'formulas':
-      // Calibration reticle & inverse-square 1/r^2 curve
       return (
         <svg viewBox="0 0 80 48" fill="none" aria-hidden="true" className={className}>
           <path d="M12 8 V40 H70" stroke={strokeSub} strokeWidth="1.2" />
@@ -55,7 +53,6 @@ export function CourseSchematicSvg({
       );
 
     case 'part2':
-      // Optical refraction through biconvex eye lens to focal point
       return (
         <svg viewBox="0 0 80 48" fill="none" aria-hidden="true" className={className}>
           <line x1="6" y1="24" x2="74" y2="24" stroke={strokeSub} strokeWidth="1" strokeDasharray="2 2" />
@@ -63,7 +60,7 @@ export function CourseSchematicSvg({
             d="M36 9 C 42 18, 42 30, 36 39 C 30 30, 30 18, 36 9 Z"
             stroke={strokeMain}
             strokeWidth="1.5"
-            fill="rgba(245, 166, 35, 0.08)"
+            fill="rgba(34, 211, 238, 0.12)"
           />
           <path d="M8 14 H34 L64 24" stroke={strokeMain} strokeWidth="1.35" strokeLinecap="round" />
           <path d="M8 34 H34 L64 24" stroke={strokeMain} strokeWidth="1.35" strokeLinecap="round" />
@@ -73,7 +70,6 @@ export function CourseSchematicSvg({
       );
 
     case 'part3':
-      // CIE 1931 chromaticity horseshoe locus & white point reticle
       return (
         <svg viewBox="0 0 80 48" fill="none" aria-hidden="true" className={className}>
           <path d="M16 40 V8 M16 40 H68" stroke={strokeSub} strokeWidth="1.1" />
@@ -81,7 +77,7 @@ export function CourseSchematicSvg({
             d="M22 36 C 20 20, 29 9, 39 10 C 49 11, 58 24, 62 35 Z"
             stroke={strokeMain}
             strokeWidth="1.65"
-            fill="rgba(245, 166, 35, 0.07)"
+            fill="rgba(47, 208, 143, 0.12)"
           />
           <path
             d="M28 30 Q 40 22, 53 27"
@@ -94,7 +90,6 @@ export function CourseSchematicSvg({
       );
 
     case 'part4':
-      // Signal-to-noise oscillogram & threshold discrimination level
       return (
         <svg viewBox="0 0 80 48" fill="none" aria-hidden="true" className={className}>
           <rect x="6" y="7" width="68" height="34" rx="4" stroke={strokeSub} strokeWidth="1" />
@@ -122,23 +117,24 @@ export function ArtifactSchematicSvg({
   unlocked: boolean;
   className?: string;
 }) {
-  const main = unlocked ? '#F3F5F8' : '#647287';
-  const accent = unlocked ? '#F5A623' : '#3B4A62';
-  const sub = '#252F3F';
-  const ok = unlocked ? '#2FD08F' : '#3B4A62';
+  const main = unlocked ? '#F8FAFC' : '#7C8BA1';
+  const accent = unlocked ? '#F5A623' : '#43536B';
+  const cyan = unlocked ? '#22D3EE' : '#3B4A62';
+  const sub = '#253144';
+  const ok = unlocked ? '#2FD08F' : '#43536B';
 
   switch (artifactId) {
     case 'art-luxmeter':
       return (
         <svg viewBox="0 0 160 76" fill="none" aria-hidden="true" className={className}>
           <rect x="18" y="12" width="76" height="52" rx="6" stroke={main} strokeWidth="1.5" />
-          <path d="M30 40 A 26 26 0 0 1 82 40" stroke={accent} strokeWidth="1.5" />
-          <line x1="56" y1="40" x2="70" y2="23" stroke={accent} strokeWidth="1.8" strokeLinecap="round" />
-          <circle cx="56" cy="40" r="2.5" fill={main} />
+          <path d="M30 40 A 26 26 0 0 1 82 40" stroke={cyan} strokeWidth="1.6" />
+          <line x1="56" y1="40" x2="70" y2="23" stroke={accent} strokeWidth="1.9" strokeLinecap="round" />
+          <circle cx="56" cy="40" r="2.6" fill={main} />
           <rect x="30" y="48" width="52" height="8" rx="2" stroke={sub} strokeWidth="1.2" />
-          <path d="M94 38 C 108 38, 106 54, 118 54" stroke={accent} strokeWidth="1.4" />
+          <path d="M94 38 C 108 38, 106 54, 118 54" stroke={accent} strokeWidth="1.5" />
           <circle cx="130" cy="42" r="14" stroke={main} strokeWidth="1.5" />
-          <circle cx="130" cy="42" r="7" fill={unlocked ? 'rgba(245,166,35,0.22)' : 'none'} stroke={accent} strokeWidth="1.3" />
+          <circle cx="130" cy="42" r="7" fill={unlocked ? 'rgba(34,211,238,0.22)' : 'none'} stroke={cyan} strokeWidth="1.4" />
         </svg>
       );
 
@@ -146,11 +142,11 @@ export function ArtifactSchematicSvg({
       return (
         <svg viewBox="0 0 160 76" fill="none" aria-hidden="true" className={className}>
           <circle cx="80" cy="38" r="28" stroke={main} strokeWidth="1.6" />
-          <circle cx="80" cy="38" r="24" stroke={sub} strokeWidth="1" strokeDasharray="3 2" />
-          <circle cx="72" cy="38" r="3.5" fill={accent} />
+          <circle cx="80" cy="38" r="24" stroke={cyan} strokeWidth="1" strokeDasharray="3 2" />
+          <circle cx="72" cy="38" r="3.6" fill={accent} />
           <line x1="90" y1="30" x2="90" y2="46" stroke={main} strokeWidth="2" strokeLinecap="round" />
-          <rect x="108" y="33" width="14" height="10" rx="2" stroke={ok} strokeWidth="1.5" />
-          <path d="M72 38 L62 18 L92 17 M72 38 L60 56 L96 54" stroke={accent} strokeWidth="1.1" strokeDasharray="2 2" />
+          <rect x="108" y="33" width="14" height="10" rx="2" stroke={ok} strokeWidth="1.6" />
+          <path d="M72 38 L62 18 L92 17 M72 38 L60 56 L96 54" stroke={accent} strokeWidth="1.2" strokeDasharray="2 2" />
         </svg>
       );
 
@@ -163,11 +159,11 @@ export function ArtifactSchematicSvg({
           <line x1="32" y1="20" x2="128" y2="20" stroke={sub} strokeWidth="1" />
           <path
             d="M80 20 C 56 26, 52 58, 80 64 C 108 58, 104 26, 80 20 Z"
-            stroke={accent}
-            strokeWidth="1.8"
-            fill={unlocked ? 'rgba(245, 166, 35, 0.14)' : 'none'}
+            stroke={cyan}
+            strokeWidth="1.85"
+            fill={unlocked ? 'rgba(34, 211, 238, 0.16)' : 'none'}
           />
-          <circle cx="80" cy="20" r="3" fill={main} />
+          <circle cx="80" cy="20" r="3.2" fill={accent} />
         </svg>
       );
 
@@ -179,10 +175,10 @@ export function ArtifactSchematicSvg({
             d="M52 58 C 48 30, 65 14, 80 16 C 96 18, 110 38, 116 56 Z"
             stroke={main}
             strokeWidth="1.6"
-            fill={unlocked ? 'rgba(245, 166, 35, 0.1)' : 'none'}
+            fill={unlocked ? 'rgba(245, 166, 35, 0.12)' : 'none'}
           />
-          <polygon points="60,52 78,24 106,50" stroke={accent} strokeWidth="1.3" strokeDasharray="2 2" fill="none" />
-          <circle cx="81" cy="41" r="3" fill={ok} />
+          <polygon points="60,52 78,24 106,50" stroke={accent} strokeWidth="1.4" strokeDasharray="2 2" fill="none" />
+          <circle cx="81" cy="41" r="3.2" fill={ok} />
         </svg>
       );
 
@@ -193,9 +189,9 @@ export function ArtifactSchematicSvg({
           <line x1="26" y1="42" x2="26" y2="54" stroke={main} strokeWidth="2" />
           <line x1="12" y1="38" x2="76" y2="38" stroke={main} strokeWidth="1.5" />
           <line x1="72" y1="20" x2="84" y2="56" stroke={accent} strokeWidth="2.4" />
-          <line x1="78" y1="38" x2="134" y2="20" stroke={accent} strokeWidth="1.4" />
+          <line x1="78" y1="38" x2="134" y2="20" stroke="#FF5A4E" strokeWidth="1.5" />
           <line x1="78" y1="38" x2="134" y2="38" stroke={ok} strokeWidth="1.5" />
-          <line x1="78" y1="38" x2="134" y2="56" stroke={main} strokeWidth="1.3" strokeDasharray="3 2" />
+          <line x1="78" y1="38" x2="134" y2="56" stroke={cyan} strokeWidth="1.5" />
           <line x1="136" y1="14" x2="136" y2="62" stroke={sub} strokeWidth="1.5" />
         </svg>
       );
@@ -204,12 +200,12 @@ export function ArtifactSchematicSvg({
       return (
         <svg viewBox="0 0 160 76" fill="none" aria-hidden="true" className={className}>
           <rect x="16" y="33" width="18" height="10" rx="2" stroke={main} strokeWidth="1.5" />
-          <line x1="34" y1="38" x2="124" y2="38" stroke={accent} strokeWidth="1.5" />
-          <line x1="80" y1="14" x2="80" y2="62" stroke={ok} strokeWidth="1.4" strokeDasharray="3 2" />
+          <line x1="34" y1="38" x2="124" y2="38" stroke={cyan} strokeWidth="1.6" />
+          <line x1="80" y1="14" x2="80" y2="62" stroke={accent} strokeWidth="1.5" strokeDasharray="3 2" />
           <line x1="71" y1="47" x2="89" y2="29" stroke={main} strokeWidth="1.8" />
           <line x1="68" y1="13" x2="92" y2="13" stroke={main} strokeWidth="2.2" />
           <line x1="125" y1="26" x2="125" y2="50" stroke={main} strokeWidth="2.2" />
-          <circle cx="80" cy="64" r="4" stroke={ok} strokeWidth="1.5" />
+          <circle cx="80" cy="64" r="4" stroke={ok} strokeWidth="1.6" />
         </svg>
       );
   }

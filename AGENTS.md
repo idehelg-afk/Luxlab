@@ -17,9 +17,9 @@ Adaptive Desktop + Mobile PWA («Инженерная студия светот�
   - `storage.ts` — обратно-совместимая персистентность `localStorage` (`luxlab_state_v1`), начисление XP/Люксов с учётом комбо, страйк + «Заморозка» (`120` Люксов), клейм контрактов, досрочное открытие объектов *Reigns* (`90` Люксов), 12-недельная тепловая карта и 4 лиги.
 - `src/components/`:
   - `ui/` — `drawer.tsx` (`vaul`, адаптирован до `md:max-w-2xl` на ПК), `progress.tsx` & `tabs.tsx` (`@radix-ui`), `button.tsx`, `badge.tsx`.
-  - `layout/` — `DesktopSidebar.tsx` (навигационная стойка ПК `lg:flex` со званием, глоссарием и кольцом дневной нормы), `TopInstrumentBar.tsx` (`lg:hidden`) и `BottomNav.tsx` (`lg:hidden`).
-  - `courses/` — `OpticalBenchHero.tsx` (интерактивный SVG-стенд $E_0 = I/r^2$ + быстрый старт смены), `CourseSvgSchematics.tsx` (чертежи 5 курсов и 6 приборов), `DailyQuestsPanel.tsx`, `CourseMapScreen.tsx` (3-колоночная студия на `xl:`, картриджи курсов, Bento-модули и босс-кейсы), `GlossaryDrawer.tsx`, `LessonRunner.tsx` (комбо + клавиши `1–4` / `Enter`), `QuestionRenderers.tsx`, `FeedbackDrawer.tsx`.
-  - `reigns/` — `ReignsScreen.tsx` (2-колоночный кокпит на `lg:+`), `ScaleMeters.tsx`, `SwipeCardDeck.tsx` (3D-стопка карт, световой блик при наклоне, клавиши `ArrowLeft`/`ArrowRight` с защитой от двойного свайпа).
+  - `layout/` — `DesktopSidebar.tsx` (верхний эдиториал-бар ПК `DesktopHeader` `h-16` / `max-w-[1320px]` с `LUXLAB`, 3 вкладками и пилюлями «Страйк / Люксы / Глоссарий»; экспортирует также алиас `DesktopSidebar`), `TopInstrumentBar.tsx` (`lg:hidden`) и `BottomNav.tsx` (`lg:hidden`).
+  - `courses/` — `OpticalBenchHero.tsx` (2-колонный Light-Art Editorial hero со световой SVG-инсталляцией $E_0 = I/r^2$ и быстрым стартом урока), `CourseSvgSchematics.tsx` (чертежи 5 курсов и 6 приборов), `DailyQuestsPanel.tsx` (3-колонная горизонтальная лента заданий дня), `CourseMapScreen.tsx` (чистый одноколоночный эдиториал-поток без 304px rail: раскрываемая полоса «Задания дня», 5 спектральных вкладок курсов и воздушная 2-колонная сетка модулей), `GlossaryDrawer.tsx`, `LessonRunner.tsx` (комбо + клавиши `1–4` / `Enter`), `QuestionRenderers.tsx`, `FeedbackDrawer.tsx`.
+  - `reigns/` — `ReignsArtwork.tsx` (`ReignsSceneBackdrop` для 3 сценариев, `ReignsCharacterPortrait` с уникальными геометрическими портретами для всех 27 ролей, декоративная рубашка `ReignsCardBack`), `ReignsScreen.tsx` (3 иллюстрированных постера выбора и полноширинная сцена с центральной пергаментной колонкой `#E8CE97` / `#382815`), `ScaleMeters.tsx` (4 сосуда-шкалы с точками предпросмотра), `SwipeCardDeck.tsx` (портретная стопка карт поверх рубашки, всплывающая тёмная речевая полоса при наклоне/наведении, клавиши `ArrowLeft`/`ArrowRight` с защитой от двойного свайпа).
   - `profile/` — `ProfileScreen.tsx` (Bento-досье инженера с редактируемым именем), `ArtifactsVault.tsx` (витрина 6 приборов), `ActivityHeatmap.tsx`, `LeagueLeaderboard.tsx`.
 
 ## 2. Контракты данных
@@ -28,11 +28,11 @@ Adaptive Desktop + Mobile PWA («Инженерная студия светот�
 - **`ReignsScenario`:** `unlockedByDefault || demoMode || unlockedScenarioIds.includes(id) || completedModules.includes("<courseId>:<moduleNumber>")`.
 - **`localStorage`:** версионированный ключ `luxlab_state_v1` (`version: 1`) с безопасной миграцией старых сохранений v1.
 
-## 3. Дизайн-инварианты (`system.md` v2)
+## 3. Дизайн-инварианты (`system.md` v3)
 
-- Адаптивная инженерная студия `max-w-[1400px] mx-auto`: шасси `#0A0C0F` с чертёжной сеткой `.drafting-grid`, панели `#11161E`, тактильные карточки `#161C26` / `#1D2533` с верхним бликом `inset 0 1px 0 rgba(255,255,255,0.07)` и гранями `#252F3F` / `#3B4A62`.
-- Единый сигнальный акцент — тёплый вольфрамовый янтарь `#F5A623` (`#FFB84D` hover, текст поверх него строго `#0A0C0F`), допуск `#2FD08F`, авария `#F25F5C` (без переключателя `data-kelvin`).
-- Строгий запрет: 0 эмодзи и 0 фиолетовых/неоновых градиентов (`purple`, `violet`, `fuchsia`, `indigo`) во всём коде и текстах UI. Только векторная геометрия (`lucide-react` + технические SVG-чертежи) и `tabular-nums` на всех цифрах.
+- **Light-Art Editorial (`max-w-[1320px] mx-auto`):** чистый глубокий графит `#0B0D11` (`.editorial-canvas` с деликатным верхним ореолом циана `#22D3EE` и вольфрама `#F5A623`, без шумной `.drafting-grid`), панели `#121721`, карточки `#161D29` / `#1E2738` с hairline-гранями `rgba(255,255,255,0.10)`. Высококонтрастная типографика: белый `#F8FAFC` на заголовках и основном тексте, светло-серебристый `#C8D1DF` на описаниях.
+- **Спектральная палитра света:** вольфрам `#F5A623` (`#FFB84D` hover, текст поверх строго `#0B0D11`), дневной циан `#22D3EE`, коралл `#FF5A4E`, изумруд `#2FD08F`, тёплое золото `#FBBF24` (без переключателя `data-kelvin`). В режиме *Reigns* — полноэкранный пейзаж сценария + центральная пергаментная колонка `#E8CE97`/`#F2DFB4` с кофейными планками `#382815` и чернилом `#1C1917`.
+- **Строгий запрет:** 0 эмодзи и 0 фиолетовых цветов (`purple`, `violet`, `fuchsia`, `indigo`) во всём коде и текстах UI. Только векторная геометрия (`lucide-react` + авторские SVG-инсталляции/портреты) и `tabular-nums` на всех цифрах.
 
 ## 4. Команды проверки
 

@@ -1,7 +1,13 @@
 import { type PointerEvent, useState } from 'react';
-import { AlertTriangle, Calculator, Loader2, Play, Sliders } from 'lucide-react';
+import {
+  AlertTriangle,
+  ArrowRight,
+  Calculator,
+  Loader2,
+  Play,
+  SlidersHorizontal,
+} from 'lucide-react';
 import { motion } from 'motion/react';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
@@ -43,6 +49,7 @@ export interface OpticalBenchHeroProps {
   onContinueShift: () => void;
   onStartMistakes: () => void;
   onOpenFormulaTrainer: () => void;
+  onOpenReigns?: () => void;
 }
 
 export function OpticalBenchHero({
@@ -57,6 +64,7 @@ export function OpticalBenchHero({
   onContinueShift,
   onStartMistakes,
   onOpenFormulaTrainer,
+  onOpenReigns,
 }: OpticalBenchHeroProps) {
   const [beamAngle, setBeamAngle] = useState<24 | 60 | 100>(60);
   const [distanceM, setDistanceM] = useState<number>(2.0);
@@ -71,281 +79,341 @@ export function OpticalBenchHero({
   const handlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     if (rect.width <= 0) return;
-    const normX = (e.clientX - rect.left) / rect.width - 0.5; // -0.5 .. +0.5
-    setTiltDeg(Math.max(-8, Math.min(8, Number((normX * 16).toFixed(2)))));
+    const normX = (e.clientX - rect.left) / rect.width - 0.5;
+    setTiltDeg(Math.max(-9, Math.min(9, Number((normX * 18).toFixed(2)))));
   };
 
-  // SVG geometry for beam cone inside viewBox 0 0 360 196
-  const sourceX = 180;
-  const sourceY = 24;
-  // Map distance 1.5..4.0m to workplane Y 112..166
-  const planeY = 112 + ((distanceM - 1.5) / 2.5) * 54;
+  // Light-art installation geometry (viewBox 0 0 420 236)
+  const sourceX = 210;
+  const sourceY = 28;
+  const planeY = 132 + ((distanceM - 1.5) / 2.5) * 68;
   const beamHeight = planeY - sourceY;
   const halfAngleRad = ((beamAngle / 2) * Math.PI) / 180;
   const tiltRad = (tiltDeg * Math.PI) / 180;
   const axisBottomX = sourceX + Math.tan(tiltRad) * beamHeight;
-  // Clamp visual spread so wide 100 deg stays cleanly framed on the bench
-  const visualSpread = Math.min(148, Math.tan(halfAngleRad) * beamHeight * 0.92);
+  const visualSpread = Math.min(178, Math.tan(halfAngleRad) * beamHeight * 0.94);
   const leftX = Math.max(18, axisBottomX - visualSpread);
-  const rightX = Math.min(342, axisBottomX + visualSpread);
+  const rightX = Math.min(402, axisBottomX + visualSpread);
+  const innerLeftX = sourceX + (leftX - sourceX) * 0.52;
+  const innerRightX = sourceX + (rightX - sourceX) * 0.52;
+
+  // Dynamic luminance intensity factor for vivid visual feedback
+  const glowFactor = Math.min(1, Math.max(0.28, Math.log10(metrics.illuminanceLx + 10) / 3.4));
+  const beamColor = beamAngle === 24 ? '#22D3EE' : beamAngle === 60 ? '#F5A623' : '#FFB84D';
+  const beamCoreColor = beamAngle === 24 ? '#E0FAFF' : '#FFF7E6';
 
   return (
     <motion.section
-      initial={{ opacity: 0, y: 10 }}
+      initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+      transition={{ type: 'spring', stiffness: 360, damping: 32 }}
       aria-label="Оптический стенд и текущая смена"
-      className="tactile-card relative overflow-hidden rounded-[16px] p-4 sm:p-5 lg:p-6"
+      className="relative overflow-hidden rounded-[22px] border border-white/10 bg-[#111620]/75 p-5 sm:p-7 lg:p-9"
     >
-      {/* Corner drafting registration marks */}
-      <span
+      {/* Ambient gallery light halo */}
+      <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-2.5 left-3 font-mono text-[10px] text-[var(--border-reticle)] select-none"
-      >
-        +
-      </span>
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute top-2.5 right-3 font-mono text-[10px] text-[var(--border-reticle)] select-none"
-      >
-        +
-      </span>
+        className="pointer-events-none absolute -top-28 -right-24 h-72 w-72 rounded-full opacity-25 blur-3xl"
+        style={{
+          background:
+            beamAngle === 24
+              ? 'radial-gradient(circle, #22D3EE 0%, transparent 70%)'
+              : 'radial-gradient(circle, #F5A623 0%, transparent 70%)',
+        }}
+      />
 
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-12 md:items-center">
-        {/* Left Column: Shift Status & Instant Launch */}
-        <div className="space-y-4 md:col-span-6">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="accent">АКТИВНАЯ СМЕНА</Badge>
-            <span className="font-mono text-[11px] text-[var(--text-muted)] tabular-nums">
-              ОСВОЕНО {totalSolvedAllCourses} / {totalQuestionsAllCourses} ЗАДАЧ
+      <div className="relative z-10 grid grid-cols-1 gap-7 lg:grid-cols-12 lg:items-center lg:gap-10">
+        {/* Left Zone: Awakening Bangkok Editorial Typography */}
+        <div className="space-y-5 lg:col-span-6">
+          <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] uppercase tracking-[0.14em] tabular-nums">
+            <span className="inline-flex items-center gap-2 text-[var(--accent-primary)] font-semibold">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-primary)] shadow-[0_0_8px_#F5A623]" />
+              {String(recommendedModule.moduleNumber).padStart(2, '0')} / {recommendedCourse.shortTitle}
+            </span>
+            <span className="text-white/25">·</span>
+            <span className="text-[var(--text-secondary)]">
+              ОСВОЕНО {totalSolvedAllCourses} / {totalQuestionsAllCourses}
             </span>
           </div>
 
-          <div className="space-y-1.5">
-            <div className="font-mono text-xs uppercase tracking-[0.06em] text-[var(--accent-primary)]">
-              {recommendedCourse.shortTitle} · Модуль{' '}
-              {String(recommendedModule.moduleNumber).padStart(2, '0')}
-            </div>
-            <h1 className="font-[var(--font-display)] text-xl font-semibold leading-tight tracking-[-0.02em] text-[var(--text-primary)] sm:text-2xl">
+          <div className="space-y-3">
+            <h1 className="font-[var(--font-display)] text-3xl font-bold leading-[1.08] tracking-[-0.03em] text-[#F8FAFC] sm:text-4xl lg:text-[44px]">
               {recommendedModule.title}
             </h1>
-            <p className="text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
-              Микроурок из 5–8 заданий с мгновенным разбором формул, комбо-множителем и привязкой к
-              слайдам курса.
+            <p className="max-w-xl text-sm leading-relaxed text-[#C8D1DF] sm:text-[15px]">
+              Микроурок на 5–8 задач с мгновенным разбором формул, комбо-множителем и привязкой к
+              слайдам светотехники.
             </p>
           </div>
 
-          <div className="instrument-panel rounded-[10px] p-3 space-y-2">
-            <div className="flex items-center justify-between font-mono text-[11px] tabular-nums">
-              <span className="uppercase tracking-[0.06em] text-[var(--text-muted)]">
-                Прогресс модуля
-              </span>
-              <span className="font-semibold text-[var(--text-primary)]">
-                решено {moduleSolved} из {recommendedModule.questionCount} ({modPct}%)
+          <div className="space-y-2 pt-1">
+            <div className="flex items-center justify-between font-mono text-xs tabular-nums">
+              <span className="uppercase tracking-[0.08em] text-[#C8D1DF]">Прогресс модуля</span>
+              <span className="font-semibold text-[#F8FAFC]">
+                {moduleSolved} из {recommendedModule.questionCount} ({modPct}%)
               </span>
             </div>
-            <Progress value={modPct} aria-label="Прогресс рекомендуемого модуля" />
+            <Progress value={modPct} showTicks={false} aria-label="Прогресс рекомендуемого модуля" className="h-2.5 rounded-full" />
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 pt-0.5">
+          <div className="flex flex-wrap items-center gap-3 pt-1">
             <Button
               variant="primary"
               size="lg"
               disabled={busyPrimary}
               onClick={onContinueShift}
-              className="flex-1 min-w-[190px]"
+              className="h-12 rounded-full px-6 text-sm font-semibold shadow-[0_8px_28px_-6px_rgba(245,166,35,0.55)]"
             >
               {busyPrimary ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
-                <Play className="h-4 w-4" strokeWidth={2.2} />
+                <Play className="h-4 w-4 fill-current" strokeWidth={2} />
               )}
-              <span>Продолжить смену</span>
+              <span>{moduleSolved > 0 ? 'Продолжить урок' : 'Начать урок'}</span>
+              <ArrowRight className="h-4 w-4" strokeWidth={2.2} />
             </Button>
 
             {mistakeCount > 0 ? (
               <Button
-                variant="secondary"
+                variant="outline"
                 size="lg"
                 disabled={busySecondary}
                 onClick={onStartMistakes}
-                className="gap-1.5"
+                className="h-12 rounded-full border-[var(--accent-coral)]/45 bg-[var(--accent-coral-soft)] px-5 text-sm text-[#F8FAFC] hover:border-[var(--accent-coral)]"
               >
                 {busySecondary ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
-                  <AlertTriangle className="h-4 w-4 text-[var(--status-warn)]" strokeWidth={1.85} />
+                  <AlertTriangle className="h-4 w-4 text-[var(--accent-coral)]" strokeWidth={2} />
                 )}
-                <span>Ошибки ({mistakeCount})</span>
+                <span>Разбор ошибок ({mistakeCount})</span>
+              </Button>
+            ) : onOpenReigns ? (
+              <Button
+                variant="outline"
+                size="lg"
+                onClick={onOpenReigns}
+                className="h-12 rounded-full border-white/15 bg-white/[0.03] px-5 text-sm text-[#F8FAFC] hover:border-[var(--accent-cyan)]/60 hover:bg-[var(--accent-cyan-soft)]"
+              >
+                <SlidersHorizontal className="h-4 w-4 text-[var(--accent-cyan)]" strokeWidth={1.85} />
+                <span>Симулятор Reigns</span>
               </Button>
             ) : (
               <Button
                 variant="outline"
                 size="lg"
                 onClick={onOpenFormulaTrainer}
-                className="gap-1.5"
+                className="h-12 rounded-full border-white/15 bg-white/[0.03] px-5 text-sm text-[#F8FAFC] hover:border-[var(--accent-cyan)]/60"
               >
-                <Calculator className="h-4 w-4 text-[var(--accent-primary)]" strokeWidth={1.85} />
+                <Calculator className="h-4 w-4 text-[var(--accent-cyan)]" strokeWidth={1.85} />
                 <span>Тренажёр формул</span>
               </Button>
             )}
           </div>
         </div>
 
-        {/* Right Column: Interactive Photometric Optical Bench */}
-        <div className="instrument-panel rounded-[14px] p-3.5 space-y-3 md:col-span-6">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--text-secondary)]">
-              <Sliders className="h-3.5 w-3.5 text-[var(--accent-primary)]" strokeWidth={1.75} />
-              <span>Фотометрический стенд · Φ = 1200 лм</span>
+        {/* Right Zone: Light-Art Photometric Installation (The Void / Optical Bench) */}
+        <div className="light-art-frame rounded-[18px] p-3.5 sm:p-4 space-y-3 lg:col-span-6">
+          <div className="flex items-center justify-between gap-2 px-1">
+            <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-[#C8D1DF]">
+              <span
+                className="h-2 w-2 rounded-full"
+                style={{
+                  backgroundColor: beamColor,
+                  boxShadow: `0 0 10px ${beamColor}`,
+                }}
+              />
+              <span>Фотометрическая инсталляция · Φ = 1200 лм</span>
             </div>
-            <span className="font-mono text-[10px] text-[var(--text-muted)] tabular-nums">
+            <span className="font-mono text-[11px] font-medium text-[var(--accent-cyan)] tabular-nums">
               E₀ = I / r²
             </span>
           </div>
 
+          {/* Interactive Light-Art SVG Stage */}
           <div
             onPointerMove={handlePointerMove}
             onPointerLeave={() => setTiltDeg(0)}
-            className="relative overflow-hidden rounded-[10px] border border-[var(--border-hairline)] bg-[var(--surface-chassis)]"
+            className="relative overflow-hidden rounded-[14px] border border-white/10 bg-[#06090F]"
           >
             <svg
-              viewBox="0 0 360 196"
-              className="block h-[168px] w-full sm:h-[182px]"
+              viewBox="0 0 420 236"
+              className="block h-[196px] w-full sm:h-[220px]"
               role="img"
               aria-label={`Оптический стенд: угол КСС ${beamAngle} градусов, дистанция ${distanceM.toFixed(1)} м, освещённость ${metrics.illuminanceLx} люкс`}
             >
               <defs>
+                <radialGradient id="void-ambient" cx="50%" cy="28%" r="68%">
+                  <stop offset="0%" stopColor="#22D3EE" stopOpacity="0.22" />
+                  <stop offset="55%" stopColor="#0E2A3A" stopOpacity="0.16" />
+                  <stop offset="100%" stopColor="#06090F" stopOpacity="0" />
+                </radialGradient>
+
                 <linearGradient id="luxlab-beam-cone" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#FFF6E5" stopOpacity="0.46" />
-                  <stop offset="45%" stopColor="#F5A623" stopOpacity="0.22" />
-                  <stop offset="100%" stopColor="#F5A623" stopOpacity="0.03" />
+                  <stop offset="0%" stopColor={beamCoreColor} stopOpacity={0.78 * glowFactor} />
+                  <stop offset="35%" stopColor={beamColor} stopOpacity={0.34 * glowFactor} />
+                  <stop offset="100%" stopColor={beamColor} stopOpacity="0.04" />
                 </linearGradient>
+
+                <linearGradient id="luxlab-beam-core" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#FFFFFF" stopOpacity={0.85 * glowFactor} />
+                  <stop offset="45%" stopColor={beamColor} stopOpacity={0.38 * glowFactor} />
+                  <stop offset="100%" stopColor={beamColor} stopOpacity="0" />
+                </linearGradient>
+
                 <radialGradient id="luxlab-spot-glow" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stopColor="#FFB84D" stopOpacity="0.55" />
-                  <stop offset="70%" stopColor="#F5A623" stopOpacity="0.16" />
-                  <stop offset="100%" stopColor="#F5A623" stopOpacity="0" />
+                  <stop offset="0%" stopColor="#FFFFFF" stopOpacity={0.9 * glowFactor} />
+                  <stop offset="38%" stopColor={beamColor} stopOpacity={0.55 * glowFactor} />
+                  <stop offset="100%" stopColor={beamColor} stopOpacity="0" />
+                </radialGradient>
+
+                <radialGradient id="luxlab-floor-bloom" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor={beamColor} stopOpacity={0.28 * glowFactor} />
+                  <stop offset="100%" stopColor={beamColor} stopOpacity="0" />
                 </radialGradient>
               </defs>
 
-              {/* Subtle calibration grid */}
-              <line x1="20" y1="68" x2="340" y2="68" stroke="#1B2330" strokeWidth="1" />
-              <line x1="20" y1="118" x2="340" y2="118" stroke="#1B2330" strokeWidth="1" />
-              <line x1="180" y1="12" x2="180" y2="184" stroke="#1B2330" strokeWidth="1" />
+              {/* Deep atmospheric light-art backdrop */}
+              <rect width="420" height="236" fill="url(#void-ambient)" />
 
-              {/* Angular polar reference arcs around source */}
-              <path
-                d="M 146 24 A 34 34 0 0 0 214 24"
-                fill="none"
-                stroke="#252F3F"
-                strokeWidth="1"
-                strokeDasharray="2 2"
-              />
-              <path
-                d="M 122 24 A 58 58 0 0 0 238 24"
-                fill="none"
-                stroke="#252F3F"
-                strokeWidth="1"
-                strokeDasharray="2 3"
+              {/* Concentric luminous perspective portals ("The Void" tunnel) */}
+              {[
+                { x: 46, y: 18, w: 328, h: 196, op: 0.14 },
+                { x: 86, y: 34, w: 248, h: 158, op: 0.22 },
+                { x: 124, y: 50, w: 172, h: 118, op: 0.30 },
+                { x: 158, y: 66, w: 104, h: 82, op: 0.36 },
+              ].map((portal, idx) => (
+                <rect
+                  key={idx}
+                  x={portal.x}
+                  y={portal.y}
+                  width={portal.w}
+                  height={portal.h}
+                  rx="10"
+                  fill="none"
+                  stroke="#22D3EE"
+                  strokeOpacity={portal.op}
+                  strokeWidth={idx === 3 ? '1.3' : '0.9'}
+                />
+              ))}
+
+              {/* Subtle perspective horizon lines */}
+              <line x1="0" y1="226" x2="158" y2="148" stroke="#22D3EE" strokeOpacity="0.16" strokeWidth="0.8" />
+              <line x1="420" y1="226" x2="262" y2="148" stroke="#22D3EE" strokeOpacity="0.16" strokeWidth="0.8" />
+
+              {/* Wide bloom on target surface */}
+              <ellipse
+                cx={(leftX + rightX) / 2}
+                cy={planeY + 4}
+                rx={Math.max(36, (rightX - leftX) * 0.72)}
+                ry="18"
+                fill="url(#luxlab-floor-bloom)"
               />
 
-              {/* Light cone */}
+              {/* Volumetric outer beam cone */}
               <polygon
                 points={`${sourceX},${sourceY} ${leftX},${planeY} ${rightX},${planeY}`}
                 fill="url(#luxlab-beam-cone)"
               />
+
+              {/* Intense inner core ray */}
+              <polygon
+                points={`${sourceX},${sourceY} ${innerLeftX},${planeY} ${innerRightX},${planeY}`}
+                fill="url(#luxlab-beam-core)"
+              />
+
+              {/* Sharp spectral boundary beams */}
               <line
                 x1={sourceX}
                 y1={sourceY}
                 x2={leftX}
                 y2={planeY}
-                stroke="#F5A623"
-                strokeOpacity="0.55"
-                strokeWidth="1.15"
+                stroke={beamColor}
+                strokeOpacity="0.85"
+                strokeWidth="1.35"
               />
               <line
                 x1={sourceX}
                 y1={sourceY}
                 x2={rightX}
                 y2={planeY}
-                stroke="#F5A623"
-                strokeOpacity="0.55"
-                strokeWidth="1.15"
+                stroke={beamColor}
+                strokeOpacity="0.85"
+                strokeWidth="1.35"
               />
 
-              {/* Optical axis */}
+              {/* Optical axis ray */}
               <line
                 x1={sourceX}
                 y1={sourceY}
                 x2={axisBottomX}
                 y2={planeY}
-                stroke="#F3F5F8"
-                strokeOpacity="0.65"
-                strokeWidth="1.1"
-                strokeDasharray="3 3"
+                stroke="#F8FAFC"
+                strokeOpacity="0.55"
+                strokeWidth="1"
+                strokeDasharray="3 4"
               />
 
-              {/* Workplane line & calibration ticks */}
+              {/* Illuminated measurement plane */}
               <line
-                x1="20"
+                x1="24"
                 y1={planeY}
-                x2="340"
+                x2="396"
                 y2={planeY}
-                stroke="#3B4A62"
-                strokeWidth="1.4"
+                stroke="#FFFFFF"
+                strokeOpacity="0.28"
+                strokeWidth="1.2"
               />
-              {[40, 85, 130, 180, 230, 275, 320].map((tx) => (
-                <line
-                  key={tx}
-                  x1={tx}
-                  y1={planeY - 3}
-                  x2={tx}
-                  y2={planeY + 3}
-                  stroke="#3B4A62"
-                  strokeWidth="1"
-                />
-              ))}
 
-              {/* Illuminated spot ellipse on workplane */}
+              {/* Illuminated spot ellipse */}
               <ellipse
                 cx={(leftX + rightX) / 2}
                 cy={planeY}
-                rx={Math.max(10, (rightX - leftX) / 2)}
-                ry="5"
+                rx={Math.max(14, (rightX - leftX) / 2)}
+                ry="6.5"
                 fill="url(#luxlab-spot-glow)"
               />
-              <circle cx={axisBottomX} cy={planeY} r="3" fill="#2FD08F" />
+              <circle cx={axisBottomX} cy={planeY} r="3.5" fill="#2FD08F" />
 
-              {/* Luminaire housing */}
-              <line x1="180" y1="0" x2="180" y2="12" stroke="#647287" strokeWidth="2" />
+              {/* Sculptural luminaire emitter */}
+              <line x1="210" y1="0" x2="210" y2="14" stroke="#93A1B8" strokeWidth="2" />
               <rect
-                x="158"
-                y="12"
-                width="44"
-                height="12"
-                rx="3"
-                fill="#161C26"
-                stroke="#9AA6B8"
-                strokeWidth="1.4"
+                x="184"
+                y="14"
+                width="52"
+                height="13"
+                rx="4"
+                fill="#161D29"
+                stroke="#C8D1DF"
+                strokeWidth="1.3"
               />
-              <line x1="165" y1="24" x2="195" y2="24" stroke="#FFB84D" strokeWidth="2.4" />
+              <line
+                x1="191"
+                y1="27"
+                x2="229"
+                y2="27"
+                stroke={beamCoreColor}
+                strokeWidth="3"
+                strokeLinecap="round"
+              />
 
-              {/* Dimension labels inside schematic */}
+              {/* Minimal live annotations */}
               <text
-                x="24"
-                y={planeY - 7}
-                fill="#9AA6B8"
-                fontSize="10"
+                x="26"
+                y={planeY - 8}
+                fill="#C8D1DF"
+                fontSize="11"
                 fontFamily="JetBrains Mono, monospace"
               >
                 r = {distanceM.toFixed(1)} м
               </text>
               <text
-                x="336"
-                y={planeY - 7}
+                x="394"
+                y={planeY - 8}
                 textAnchor="end"
-                fill="#F5A623"
-                fontSize="10"
+                fill={beamColor}
+                fontSize="11"
+                fontWeight="600"
                 fontFamily="JetBrains Mono, monospace"
               >
                 α = {beamAngle}°
@@ -353,55 +421,55 @@ export function OpticalBenchHero({
             </svg>
           </div>
 
-          {/* Real-time photometric gauges */}
+          {/* Live Photometric Ribbon */}
           <div className="grid grid-cols-3 gap-2 font-mono tabular-nums">
-            <div className="rounded-[8px] border border-[var(--border-hairline)] bg-[var(--surface-chassis)] px-2.5 py-2">
-              <div className="text-[9px] uppercase tracking-[0.06em] text-[var(--text-muted)]">
+            <div className="min-w-0 overflow-hidden rounded-[10px] border border-white/10 bg-[#0B0D11]/85 px-2 py-2 sm:px-3">
+              <div className="truncate text-[9px] uppercase tracking-normal text-[#93A1B8] sm:text-[10px] sm:tracking-[0.06em]">
                 Сила света I
               </div>
               <div
                 data-testid="bench-intensity"
-                className="mt-0.5 text-xs font-bold text-[var(--text-primary)] sm:text-sm"
+                className="mt-0.5 truncate text-xs font-bold text-[#F8FAFC] sm:text-sm"
               >
                 {metrics.intensityCd} кд
               </div>
             </div>
 
-            <div className="rounded-[8px] border border-[var(--accent-primary)]/40 bg-[var(--accent-soft)] px-2.5 py-2">
-              <div className="text-[9px] uppercase tracking-[0.06em] text-[var(--accent-primary)]">
+            <div className="min-w-0 overflow-hidden rounded-[10px] border border-[var(--accent-primary)]/45 bg-[var(--accent-soft)] px-2 py-2 sm:px-3">
+              <div className="truncate text-[9px] uppercase tracking-normal text-[var(--accent-primary)] sm:text-[10px] sm:tracking-[0.06em]">
                 Освещённость E₀
               </div>
               <div
                 data-testid="bench-illuminance"
-                className="mt-0.5 text-xs font-bold text-[var(--accent-primary)] sm:text-sm"
+                className="mt-0.5 truncate text-xs font-bold text-[var(--accent-primary)] sm:text-sm"
               >
                 {metrics.illuminanceLx} лк
               </div>
             </div>
 
-            <div className="rounded-[8px] border border-[var(--border-hairline)] bg-[var(--surface-chassis)] px-2.5 py-2">
-              <div className="text-[9px] uppercase tracking-[0.06em] text-[var(--text-muted)]">
+            <div className="min-w-0 overflow-hidden rounded-[10px] border border-white/10 bg-[#0B0D11]/85 px-2 py-2 sm:px-3">
+              <div className="truncate text-[9px] uppercase tracking-normal text-[#93A1B8] sm:text-[10px] sm:tracking-[0.06em]">
                 Пятно D
               </div>
               <div
                 data-testid="bench-diameter"
-                className="mt-0.5 text-xs font-bold text-[var(--text-primary)] sm:text-sm"
+                className="mt-0.5 truncate text-xs font-bold text-[var(--accent-cyan)] sm:text-sm"
               >
                 {metrics.spotDiameterM.toFixed(2)} м
               </div>
             </div>
           </div>
 
-          {/* Tactile Bench Controls: Beam Angle & Distance r */}
+          {/* Sleek Bottom Control Strip */}
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             <div className="space-y-1">
-              <div className="font-mono text-[10px] uppercase tracking-[0.06em] text-[var(--text-muted)]">
-                Угол КСС светильника
+              <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#C8D1DF]">
+                Угол КСС
               </div>
               <div
                 role="group"
                 aria-label="Угол КСС"
-                className="grid grid-cols-3 gap-1 rounded-[8px] border border-[var(--border-hairline)] bg-[var(--surface-chassis)] p-1"
+                className="grid grid-cols-3 gap-1 rounded-[10px] border border-white/10 bg-[#0B0D11] p-1"
               >
                 {BEAM_ANGLES.map(({ deg, label }) => {
                   const active = beamAngle === deg;
@@ -413,10 +481,10 @@ export function OpticalBenchHero({
                       aria-pressed={active}
                       onClick={() => setBeamAngle(deg)}
                       className={cn(
-                        'rounded-[6px] py-1.5 font-mono text-xs font-semibold tabular-nums cursor-pointer',
+                        'rounded-[7px] py-1.5 font-mono text-xs font-semibold tabular-nums cursor-pointer',
                         active
-                          ? 'bg-[var(--accent-primary)] text-[var(--accent-ink)]'
-                          : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+                          ? 'bg-[var(--accent-primary)] text-[#0B0D11]'
+                          : 'text-[#C8D1DF] hover:text-[#F8FAFC]',
                       )}
                     >
                       {label}
@@ -427,14 +495,14 @@ export function OpticalBenchHero({
             </div>
 
             <div className="space-y-1">
-              <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.06em] text-[var(--text-muted)] tabular-nums">
-                <span>Дистанция подвеса r</span>
-                <span className="text-[var(--text-primary)]">{distanceM.toFixed(1)} м</span>
+              <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.08em] text-[#C8D1DF] tabular-nums">
+                <span>Дистанция r</span>
+                <span className="text-[#F8FAFC]">{distanceM.toFixed(1)} м</span>
               </div>
               <div
                 role="group"
                 aria-label="Дистанция подвеса"
-                className="grid grid-cols-6 gap-1 rounded-[8px] border border-[var(--border-hairline)] bg-[var(--surface-chassis)] p-1"
+                className="grid grid-cols-6 gap-1 rounded-[10px] border border-white/10 bg-[#0B0D11] p-1"
               >
                 {DISTANCES_M.map((d) => {
                   const active = distanceM === d;
@@ -446,10 +514,10 @@ export function OpticalBenchHero({
                       aria-pressed={active}
                       onClick={() => setDistanceM(d)}
                       className={cn(
-                        'rounded-[5px] py-1.5 font-mono text-[11px] font-semibold tabular-nums cursor-pointer',
+                        'rounded-[6px] py-1.5 font-mono text-[11px] font-semibold tabular-nums cursor-pointer',
                         active
-                          ? 'bg-[var(--accent-primary)] text-[var(--accent-ink)]'
-                          : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+                          ? 'bg-[var(--accent-cyan)] text-[#0B0D11]'
+                          : 'text-[#C8D1DF] hover:text-[#F8FAFC]',
                       )}
                     >
                       {d.toFixed(1)}

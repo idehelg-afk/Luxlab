@@ -138,23 +138,23 @@ function SingleChoiceControl({
             disabled={disabled}
             onClick={() => onChange(opt)}
             className={cn(
-              'flex min-h-[48px] w-full items-center gap-3 rounded-[10px] border px-3.5 py-3 text-left cursor-pointer disabled:cursor-default',
+              'flex min-h-[52px] w-full items-center gap-3.5 rounded-[14px] border px-4 py-3 text-left cursor-pointer disabled:cursor-default',
               selected
-                ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
-                : 'border-[var(--border-hairline)] bg-[var(--surface-card)] text-[var(--text-primary)] hover:border-[var(--border-reticle)] hover:bg-[var(--surface-card-elevated)]',
+                ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[#F8FAFC]'
+                : 'border-white/12 bg-[#111620] text-[#F8FAFC] hover:border-white/30 hover:bg-[#192130]',
             )}
           >
             <span
               className={cn(
-                'flex h-5 w-5 shrink-0 items-center justify-center rounded-full border font-mono text-[10px] tabular-nums',
+                'flex h-6 w-6 shrink-0 items-center justify-center rounded-full border font-mono text-xs font-semibold tabular-nums',
                 selected
-                  ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-ink)]'
-                  : 'border-[var(--border-reticle)] bg-[var(--surface-panel)] text-[var(--text-muted)]',
+                  ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[#0B0D11]'
+                  : 'border-white/20 bg-[#0B0D11] text-[#C8D1DF]',
               )}
             >
-              {selected ? <Check className="h-3 w-3" strokeWidth={2.5} /> : idx + 1}
+              {selected ? <Check className="h-3.5 w-3.5" strokeWidth={2.5} /> : idx + 1}
             </span>
-            <span className={cn('text-sm leading-snug', isFormulaTile && 'font-mono')}>
+            <span className={cn('text-sm sm:text-[15px] leading-snug', isFormulaTile && 'font-mono')}>
               {opt}
             </span>
           </button>
@@ -188,13 +188,13 @@ function TrueFalseControl({
             disabled={disabled}
             onClick={() => onChange(opt)}
             className={cn(
-              'flex min-h-[60px] flex-col items-center justify-center rounded-[12px] border px-4 py-3 font-semibold cursor-pointer disabled:cursor-default',
+              'flex min-h-[64px] flex-col items-center justify-center rounded-[14px] border px-4 py-3 font-semibold cursor-pointer disabled:cursor-default',
               selected
-                ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-ink)]'
-                : 'border-[var(--border-hairline)] bg-[var(--surface-card)] text-[var(--text-primary)] hover:border-[var(--border-reticle)]',
+                ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[#0B0D11]'
+                : 'border-white/12 bg-[#111620] text-[#F8FAFC] hover:border-white/30 hover:bg-[#192130]',
             )}
           >
-            <span className="text-sm">{opt}</span>
+            <span className="text-base">{opt}</span>
           </button>
         );
       })}
@@ -223,7 +223,7 @@ function MultipleChoiceControl({
 
   return (
     <div className="space-y-2.5">
-      <div className="font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--text-muted)]">
+      <div className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#C8D1DF]">
         Выберите все верные варианты
       </div>
       {options.map((opt, idx) => {
@@ -237,23 +237,23 @@ function MultipleChoiceControl({
             disabled={disabled}
             onClick={() => toggle(opt)}
             className={cn(
-              'flex min-h-[48px] w-full items-center gap-3 rounded-[10px] border px-3.5 py-3 text-left cursor-pointer disabled:cursor-default',
+              'flex min-h-[52px] w-full items-center gap-3.5 rounded-[14px] border px-4 py-3 text-left cursor-pointer disabled:cursor-default',
               checked
-                ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
-                : 'border-[var(--border-hairline)] bg-[var(--surface-card)] text-[var(--text-primary)] hover:border-[var(--border-reticle)]',
+                ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[#F8FAFC]'
+                : 'border-white/12 bg-[#111620] text-[#F8FAFC] hover:border-white/30 hover:bg-[#192130]',
             )}
           >
             <span
               className={cn(
-                'flex h-5 w-5 shrink-0 items-center justify-center rounded-[5px] border',
+                'flex h-5 w-5 shrink-0 items-center justify-center rounded-[6px] border',
                 checked
-                  ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-ink)]'
-                  : 'border-[var(--border-reticle)] bg-[var(--surface-panel)]',
+                  ? 'border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[#0B0D11]'
+                  : 'border-white/25 bg-[#0B0D11]',
               )}
             >
               {checked && <Check className="h-3.5 w-3.5" strokeWidth={2.5} />}
             </span>
-            <span className="text-sm leading-snug">{opt}</span>
+            <span className="text-sm sm:text-[15px] leading-snug">{opt}</span>
           </button>
         );
       })}
@@ -277,7 +277,7 @@ function TextInputControl({
   quickSymbols: string[];
 }) {
   return (
-    <div className="space-y-2.5">
+    <div className="space-y-3">
       <label className="block">
         <span className="sr-only">Поле ввода ответа</span>
         <input
@@ -288,12 +288,12 @@ function TextInputControl({
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
           aria-label="Ответ"
-          className="min-h-12 w-full rounded-[10px] border border-[var(--border-reticle)] bg-[var(--surface-panel)] px-3.5 py-3 font-mono text-sm text-[var(--text-primary)] tabular-nums placeholder:font-sans placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)] focus:outline-none disabled:opacity-60"
+          className="min-h-12 w-full rounded-[12px] border border-white/20 bg-[#0B0D11] px-4 py-3 font-mono text-base text-[#F8FAFC] tabular-nums placeholder:font-sans placeholder:text-[#93A1B8] focus:border-[var(--accent-cyan)] focus:outline-none disabled:opacity-60"
         />
       </label>
 
-      <div className="flex flex-wrap items-center gap-1.5">
-        <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-[var(--text-muted)]">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#C8D1DF]">
           Вставка:
         </span>
         {quickSymbols.map((sym) => (
@@ -302,14 +302,14 @@ function TextInputControl({
             type="button"
             disabled={disabled}
             onClick={() => onChange(`${value}${sym}`)}
-            className="min-h-8 rounded-[6px] border border-[var(--border-hairline)] bg-[var(--surface-card)] px-2.5 py-1 font-mono text-xs text-[var(--text-primary)] hover:border-[var(--accent-primary)] cursor-pointer disabled:opacity-45"
+            className="min-h-8 rounded-[8px] border border-white/15 bg-[#121721] px-3 py-1 font-mono text-xs font-medium text-[#F8FAFC] hover:border-[var(--accent-cyan)] cursor-pointer disabled:opacity-45"
           >
             {sym}
           </button>
         ))}
       </div>
 
-      <p className="text-xs leading-relaxed text-[var(--text-muted)]">{hint}</p>
+      <p className="text-xs leading-relaxed text-[#C8D1DF]">{hint}</p>
     </div>
   );
 }
@@ -365,21 +365,20 @@ function MatchingControl({
     next[targetLeft] = right;
     onChange(next);
 
-    // Auto-advance selection to next unpaired left item
     const nextUnpaired = leftItems.find((item) => !next[item]);
     setSelectedLeft(nextUnpaired ?? null);
   };
 
   return (
     <div className="space-y-3" data-testid="matching-control">
-      <div className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--text-muted)]">
-        <Link2 className="h-3.5 w-3.5 text-[var(--accent-primary)]" strokeWidth={1.75} />
+      <div className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.06em] text-[#C8D1DF]">
+        <Link2 className="h-3.5 w-3.5 text-[var(--accent-cyan)]" strokeWidth={2} />
         <span>Выберите элемент слева, затем пару справа</span>
       </div>
 
-      <div className="grid grid-cols-2 gap-2.5">
+      <div className="grid grid-cols-2 gap-3">
         <div className="space-y-2">
-          <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
+          <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#C8D1DF]">
             Величина / термин
           </div>
           {leftItems.map((left, idx) => {
@@ -393,21 +392,21 @@ function MatchingControl({
                 data-testid={`match-left-${idx}`}
                 onClick={() => handleSelectLeft(left)}
                 className={cn(
-                  'flex min-h-[48px] w-full items-start justify-between gap-2 rounded-[10px] border p-2.5 text-left text-xs leading-snug cursor-pointer disabled:cursor-default',
+                  'flex min-h-[50px] w-full items-start justify-between gap-2 rounded-[12px] border p-3 text-left text-xs sm:text-sm leading-snug cursor-pointer disabled:cursor-default',
                   active
-                    ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--text-primary)]'
+                    ? 'border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[#F8FAFC]'
                     : chipNum
-                      ? 'border-[var(--border-reticle)] bg-[var(--surface-card-elevated)] text-[var(--text-primary)]'
-                      : 'border-[var(--border-hairline)] bg-[var(--surface-card)] text-[var(--text-primary)]',
+                      ? 'border-white/25 bg-[#1B2433] text-[#F8FAFC]'
+                      : 'border-white/12 bg-[#111620] text-[#F8FAFC]',
                 )}
               >
                 <span className="break-words">{left}</span>
                 <span
                   className={cn(
-                    'flex h-5 w-5 shrink-0 items-center justify-center rounded-[5px] font-mono text-[10px] font-bold tabular-nums',
+                    'flex h-5 w-5 shrink-0 items-center justify-center rounded-[6px] font-mono text-[10px] font-bold tabular-nums',
                     chipNum
-                      ? 'bg-[var(--accent-primary)] text-[var(--accent-ink)]'
-                      : 'border border-[var(--border-hairline)] bg-[var(--surface-panel)] text-[var(--text-muted)]',
+                      ? 'bg-[var(--accent-primary)] text-[#0B0D11]'
+                      : 'border border-white/15 bg-[#0B0D11] text-[#C8D1DF]',
                   )}
                 >
                   {chipNum ?? idx + 1}
@@ -418,7 +417,7 @@ function MatchingControl({
         </div>
 
         <div className="space-y-2">
-          <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
+          <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#C8D1DF]">
             Соответствие
           </div>
           {rightItems.map((right, idx) => {
@@ -431,15 +430,15 @@ function MatchingControl({
                 data-testid={`match-right-${idx}`}
                 onClick={() => handleSelectRight(right)}
                 className={cn(
-                  'flex min-h-[48px] w-full items-start justify-between gap-2 rounded-[10px] border p-2.5 text-left text-xs leading-snug cursor-pointer disabled:cursor-default',
+                  'flex min-h-[50px] w-full items-start justify-between gap-2 rounded-[12px] border p-3 text-left text-xs sm:text-sm leading-snug cursor-pointer disabled:cursor-default',
                   chipNum
-                    ? 'border-[var(--accent-primary)]/70 bg-[var(--accent-soft)] text-[var(--text-primary)]'
-                    : 'border-[var(--border-hairline)] bg-[var(--surface-card)] text-[var(--text-primary)] hover:border-[var(--border-reticle)]',
+                    ? 'border-[var(--accent-primary)]/75 bg-[var(--accent-soft)] text-[#F8FAFC]'
+                    : 'border-white/12 bg-[#111620] text-[#F8FAFC] hover:border-white/30',
                 )}
               >
                 <span className="break-words">{right}</span>
                 {chipNum && (
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-[5px] bg-[var(--accent-primary)] font-mono text-[10px] font-bold text-[var(--accent-ink)] tabular-nums">
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-[6px] bg-[var(--accent-primary)] font-mono text-[10px] font-bold text-[#0B0D11] tabular-nums">
                     {chipNum}
                   </span>
                 )}
@@ -472,40 +471,40 @@ function OrderingControl({
   };
 
   return (
-    <div className="space-y-2" data-testid="ordering-control">
-      <div className="font-mono text-[11px] uppercase tracking-[0.06em] text-[var(--text-muted)]">
+    <div className="space-y-2.5" data-testid="ordering-control">
+      <div className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#C8D1DF]">
         Выстройте правильную последовательность сверху вниз
       </div>
       {items.map((item, idx) => (
         <div
           key={item}
-          className="instrument-card flex min-h-[52px] items-center justify-between gap-2.5 rounded-[10px] px-3 py-2"
+          className="flex min-h-[54px] items-center justify-between gap-3 rounded-[12px] border border-white/12 bg-[#111620] px-3.5 py-2.5"
         >
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] border border-[var(--border-hairline)] bg-[var(--surface-panel)] font-mono text-xs font-semibold text-[var(--accent-primary)] tabular-nums">
+          <div className="flex items-center gap-3">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] border border-white/15 bg-[#0B0D11] font-mono text-xs font-bold text-[var(--accent-cyan)] tabular-nums">
               {String(idx + 1).padStart(2, '0')}
             </span>
-            <span className="text-sm leading-snug text-[var(--text-primary)]">{item}</span>
+            <span className="text-sm sm:text-[15px] leading-snug text-[#F8FAFC]">{item}</span>
           </div>
 
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
               disabled={disabled || idx === 0}
               aria-label={`Поднять «${item}» выше`}
               onClick={() => move(idx, -1)}
-              className="flex h-9 w-9 items-center justify-center rounded-[7px] border border-[var(--border-hairline)] bg-[var(--surface-panel)] text-[var(--text-primary)] hover:border-[var(--accent-primary)] cursor-pointer disabled:opacity-30"
+              className="flex h-9 w-9 items-center justify-center rounded-[8px] border border-white/15 bg-[#0B0D11] text-[#F8FAFC] hover:border-[var(--accent-primary)] cursor-pointer disabled:opacity-30"
             >
-              <ArrowUp className="h-4 w-4" strokeWidth={1.75} />
+              <ArrowUp className="h-4 w-4" strokeWidth={2} />
             </button>
             <button
               type="button"
               disabled={disabled || idx === items.length - 1}
               aria-label={`Опустить «${item}» ниже`}
               onClick={() => move(idx, 1)}
-              className="flex h-9 w-9 items-center justify-center rounded-[7px] border border-[var(--border-hairline)] bg-[var(--surface-panel)] text-[var(--text-primary)] hover:border-[var(--accent-primary)] cursor-pointer disabled:opacity-30"
+              className="flex h-9 w-9 items-center justify-center rounded-[8px] border border-white/15 bg-[#0B0D11] text-[#F8FAFC] hover:border-[var(--accent-primary)] cursor-pointer disabled:opacity-30"
             >
-              <ArrowDown className="h-4 w-4" strokeWidth={1.75} />
+              <ArrowDown className="h-4 w-4" strokeWidth={2} />
             </button>
           </div>
         </div>

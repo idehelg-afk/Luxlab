@@ -15,92 +15,84 @@ export interface ScaleMetersProps {
   previewImpacts: Record<ReignsMetricKey, PreviewImpactLevel>;
 }
 
-function getGaugeColorClass(val: number): string {
-  if (val <= 14 || val >= 86) return 'bg-[var(--status-crit)]';
-  if (val <= 24 || val >= 76) return 'bg-[var(--status-warn)]';
-  return 'bg-[var(--status-ok)]';
+function getVesselFillColor(val: number): string {
+  if (val <= 14 || val >= 86) return '#FF5A4E';
+  if (val <= 24 || val >= 76) return '#F5A623';
+  return '#F2DFB4';
 }
 
-function getGaugeTextClass(val: number): string {
-  if (val <= 14 || val >= 86) return 'text-[var(--status-crit)]';
-  if (val <= 24 || val >= 76) return 'text-[var(--status-warn)]';
-  return 'text-[var(--text-primary)]';
+function getValueTextClass(val: number): string {
+  if (val <= 14 || val >= 86) return 'text-[#FF7A70]';
+  if (val <= 24 || val >= 76) return 'text-[#FFB84D]';
+  return 'text-[#F8FAFC]';
 }
 
 export function ScaleMeters({ metrics, previewImpacts }: ScaleMetersProps) {
   return (
     <div
       aria-label="Приборные шкалы сценария"
-      className="tactile-card rounded-[14px] p-3 sm:p-4 space-y-2.5"
+      className="w-full px-3 py-2.5 sm:px-5 sm:py-3"
     >
-      <div className="hidden lg:flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
-        <span>Телеметрия объекта (допуск 1..99)</span>
-        <span>НОРМА 50</span>
-      </div>
-
       <div className="grid grid-cols-4 gap-2 sm:gap-3">
         {METRIC_KEYS.map((key) => {
           const value = metrics[key];
           const impact = previewImpacts[key];
           const Icon = METRIC_ICONS[key];
           const meta = METRIC_META[key];
+          const fillHex = getVesselFillColor(value);
 
           return (
-            <div key={key} className="flex flex-col items-center gap-1.5">
+            <div key={key} className="flex flex-col items-center gap-1">
+              {/* Preview impact pip above each icon (Reigns signature mechanic) */}
               <div className="flex h-3.5 items-center justify-center">
                 {impact !== 'none' && (
                   <span
                     data-testid={`preview-pip-${key}`}
                     aria-label={`Влияние на ${meta.label}: ${impact === 'large' ? 'сильное' : 'умеренное'}`}
                     className={cn(
-                      'rounded-full bg-[var(--accent-primary)] animate-pulse',
-                      impact === 'large' ? 'h-2.5 w-2.5' : 'h-1.5 w-1.5',
+                      'rounded-full bg-[#F5A623] shadow-[0_0_10px_rgba(245,166,35,0.9)] animate-pulse',
+                      impact === 'large' ? 'h-3 w-3' : 'h-2 w-2',
                     )}
                   />
                 )}
               </div>
 
-              <div className="relative flex h-14 lg:h-24 w-full flex-col justify-end overflow-hidden rounded-[8px] border border-[var(--border-hairline)] bg-[var(--surface-chassis)] p-1">
-                <div
-                  className={cn(
-                    'w-full rounded-[4px] transition-all duration-200',
-                    getGaugeColorClass(value),
-                  )}
-                  style={{ height: `${Math.max(4, Math.min(100, value))}%` }}
-                />
-                {/* Calibration ticks at 15%, 50%, 85% */}
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 top-[15%] h-px bg-[var(--status-crit)]/40"
-                />
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 top-1/2 h-px bg-[var(--border-reticle)]/80"
-                />
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-[15%] h-px bg-[var(--status-crit)]/40"
-                />
-                <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                  <Icon
-                    className="h-4 w-4 lg:h-5 lg:w-5 text-[var(--text-primary)] drop-shadow-[0_1px_2px_rgba(0,0,0,0.92)]"
-                    strokeWidth={1.75}
-                  />
-                </div>
-              </div>
+              {/* Iconic vertical vessel with dual-layer high-contrast icon */}
+              {(() => {
+                const fillPct = Math.max(4, Math.min(100, value));
+                return (
+                  <div className="relative flex h-11 w-11 sm:h-12 sm:w-12 items-end justify-center overflow-hidden rounded-[12px] border border-[#E8CE97]/30 bg-[#23180B] shadow-inner">
+                    <div
+                      className="w-full transition-all duration-200 ease-out"
+                      style={{
+                        height: `${fillPct}%`,
+                        backgroundColor: fillHex,
+                        opacity: 0.94,
+                      }}
+                    />
+                    {/* Light icon layer visible over unfilled dark background */}
+                    <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                      <Icon className="h-5 w-5 text-[#F2DFB4]" strokeWidth={2.2} />
+                    </div>
+                    {/* Dark icon layer clipped strictly to the bright filled portion */}
+                    <div
+                      className="pointer-events-none absolute inset-0 flex items-center justify-center transition-all duration-200 ease-out"
+                      style={{ clipPath: `inset(${100 - fillPct}% 0 0 0)` }}
+                    >
+                      <Icon className="h-5 w-5 text-[#1C1917]" strokeWidth={2.3} />
+                    </div>
+                  </div>
+                );
+              })()}
 
-              <div className="text-center leading-tight">
-                <div className="font-mono text-[10px] uppercase tracking-[0.04em] text-[var(--text-muted)]">
+              {/* Label + crisp numeric readout */}
+              <div className="flex items-center gap-1 font-mono text-[10px] leading-none tabular-nums">
+                <span className="uppercase tracking-[0.04em] text-[#E8CE97]/85">
                   {meta.shortLabel}
-                </div>
-                <div
-                  className={cn(
-                    'font-mono text-xs lg:text-sm font-bold tabular-nums',
-                    getGaugeTextClass(value),
-                  )}
-                >
+                </span>
+                <span className={cn('font-bold', getValueTextClass(value))}>
                   {value}
-                </div>
+                </span>
               </div>
             </div>
           );

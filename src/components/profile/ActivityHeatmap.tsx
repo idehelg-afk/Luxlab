@@ -7,11 +7,11 @@ export interface ActivityHeatmapProps {
 }
 
 const LEVEL_STYLES: Record<HeatmapDay['level'], string> = {
-  0: 'rgba(var(--accent-rgb), 0)',
-  1: 'rgba(var(--accent-rgb), 0.22)',
-  2: 'rgba(var(--accent-rgb), 0.45)',
-  3: 'rgba(var(--accent-rgb), 0.72)',
-  4: 'rgba(var(--accent-rgb), 1)',
+  0: 'rgba(34, 211, 238, 0)',
+  1: 'rgba(34, 211, 238, 0.25)',
+  2: 'rgba(34, 211, 238, 0.50)',
+  3: 'rgba(245, 166, 35, 0.78)',
+  4: 'rgba(245, 166, 35, 1)',
 };
 
 const WEEKDAYS = ['Пн', '', 'Ср', '', 'Пт', '', 'Вс'];
@@ -34,24 +34,24 @@ export function ActivityHeatmap({ activityByDate }: ActivityHeatmapProps) {
   );
 
   return (
-    <section className="instrument-card rounded-[12px] p-4 space-y-3">
+    <section className="editorial-card rounded-[20px] p-5 space-y-4">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <CalendarDays className="h-4 w-4 text-[var(--accent-primary)]" strokeWidth={1.75} />
-          <h2 className="font-[var(--font-display)] text-sm font-semibold text-[var(--text-primary)]">
+          <CalendarDays className="h-4 w-4 text-[var(--accent-cyan)]" strokeWidth={2} />
+          <h2 className="font-[var(--font-display)] text-base font-bold text-[#F8FAFC]">
             Активность за 12 недель
           </h2>
         </div>
-        <span className="font-mono text-[11px] text-[var(--text-muted)] tabular-nums">
+        <span className="font-mono text-xs text-[#C8D1DF] tabular-nums">
           {totalActions} действий
         </span>
       </div>
 
       <div className="overflow-x-auto pb-1">
-        <div className="inline-flex items-start gap-2">
-          <div className="grid grid-rows-7 gap-1 pt-0.5 font-mono text-[9px] leading-[12px] text-[var(--text-muted)]">
+        <div className="inline-flex items-start gap-2.5">
+          <div className="grid grid-rows-7 gap-1.5 pt-0.5 font-mono text-[10px] leading-[14px] text-[#C8D1DF]">
             {WEEKDAYS.map((dayLabel, idx) => (
-              <span key={idx} className="h-3">
+              <span key={idx} className="h-3.5">
                 {dayLabel}
               </span>
             ))}
@@ -60,10 +60,10 @@ export function ActivityHeatmap({ activityByDate }: ActivityHeatmapProps) {
           <div
             role="grid"
             aria-label="Тепловая карта активности за 12 недель"
-            className="grid grid-flow-col gap-1"
+            className="grid grid-flow-col gap-1.5"
           >
             {weeks.map((week, wIdx) => (
-              <div key={wIdx} role="row" className="grid grid-rows-7 gap-1">
+              <div key={wIdx} role="row" className="grid grid-rows-7 gap-1.5">
                 {week.map((day) => (
                   <button
                     key={day.date}
@@ -73,10 +73,10 @@ export function ActivityHeatmap({ activityByDate }: ActivityHeatmapProps) {
                     aria-label={`${day.date}: ${day.count} действий`}
                     onClick={() => setSelected(day)}
                     onMouseEnter={() => setSelected(day)}
-                    className="h-3 w-3 rounded-[2px] border border-[var(--border-hairline)] bg-[var(--surface-panel)] cursor-pointer"
+                    className="h-3.5 w-3.5 rounded-[3px] border border-white/10 bg-[#0E131C] cursor-pointer"
                     style={{
                       backgroundColor:
-                        day.level === 0 ? 'var(--surface-panel)' : LEVEL_STYLES[day.level],
+                        day.level === 0 ? '#0E131C' : LEVEL_STYLES[day.level],
                     }}
                   />
                 ))}
@@ -86,21 +86,21 @@ export function ActivityHeatmap({ activityByDate }: ActivityHeatmapProps) {
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-2.5 text-[11px]">
-        <div className="font-mono text-[var(--text-secondary)] tabular-nums">
+      <div className="flex items-center justify-between gap-2 border-t border-white/10 pt-3 text-xs">
+        <div className="font-mono text-[#C8D1DF] tabular-nums">
           {selected
             ? `${selected.date} · ${selected.count} действий`
             : 'Нажмите на ячейку для деталей'}
         </div>
 
-        <div className="flex items-center gap-1 font-mono text-[10px] text-[var(--text-muted)]">
+        <div className="flex items-center gap-1.5 font-mono text-[10px] text-[#C8D1DF]">
           <span>0</span>
           {([0, 1, 2, 3, 4] as const).map((lvl) => (
             <span
               key={lvl}
-              className="inline-block h-2.5 w-2.5 rounded-[2px] border border-[var(--border-hairline)]"
+              className="inline-block h-3 w-3 rounded-[3px] border border-white/10"
               style={{
-                backgroundColor: lvl === 0 ? 'var(--surface-panel)' : LEVEL_STYLES[lvl],
+                backgroundColor: lvl === 0 ? '#0E131C' : LEVEL_STYLES[lvl],
               }}
             />
           ))}
