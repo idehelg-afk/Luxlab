@@ -1,11 +1,23 @@
+import {
+  createEmptyDailyProgress,
+  EARLY_UNLOCK_SCENARIO_COST,
+  getComboMultiplier,
+  getDailyProgressForToday,
+  getDailyQuests,
+  getModuleSolvedCount,
+  VALID_DAILY_QUEST_IDS,
+} from '@/lib/motivation';
 import type {
   CourseId,
-  KelvinMode,
+  DailyProgress,
+  DailyQuestId,
   LeagueId,
   LeagueInfo,
   ReignsScenario,
   UserState,
 } from '@/types/luxlab';
+
+export { EARLY_UNLOCK_SCENARIO_COST };
 
 export const STORAGE_KEY = 'luxlab_state_v1';
 export const STREAK_FREEZE_COST = 120;
@@ -82,7 +94,7 @@ function diffDaysBetweenKeys(fromKey: string, toKey: string): number {
   return Math.round((toUtc - fromUtc) / 86_400_000);
 }
 
-export function createDefaultUserState(): UserState {
+export function createDefaultUserState(todayKey: string = formatDateKey()): UserState {
   return {
     version: 1,
     xp: 0,
@@ -94,8 +106,12 @@ export function createDefaultUserState(): UserState {
     answeredQuestionIds: [],
     completedModules: [],
     completedScenarioIds: [],
+    unlockedScenarioIds: [],
     mistakeIds: [],
-    kelvinMode: '2700',
+    maxCombo: 0,
+    perfectLessons: 0,
+    completedLessonsCount: 0,
+    dailyProgress: createEmptyDailyProgress(todayKey),
     demoMode: false,
     displayName: 'Инженер-светотехник',
   };
@@ -125,6 +141,29 @@ function sanitizeActivityMap(value: unknown): Record<string, number> {
   return clean;
 }
 
+function sanitizeDailyProgress(value: unknown, fallbackDate: string): DailyProgress {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return createEmptyDailyProgress(fallbackDate);
+  }
+  const obj = value as Record<string, unknown>;
+  const date =
+    typeof obj.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(obj.date)
+      ? obj.date
+      : fallbackDate;
+  const rawClaimed = sanitizeStringArray(obj.claimedQuestIds);
+  const claimedQuestIds = rawClaimed.filter((id): id is DailyQuestId =>
+    (VALID_DAILY_QUEST_IDS as readonly string[]).includes(id),
+  );
+
+  return {
+    date,
+    solvedCount: sanitizeNonNegativeInt(obj.solvedCount, 0),
+    maxComboToday: sanitizeNonNegativeInt(obj.maxComboToday, 0),
+    completedRuns: sanitizeNonNegativeInt(obj.completedRuns, 0),
+    claimedQuestIds,
+  };
+}
+
 export function loadUserState(): UserState {
   if (typeof window === 'undefined' || !window.localStorage) {
     return createDefaultUserState();
@@ -137,11 +176,8 @@ export function loadUserState(): UserState {
       return createDefaultUserState();
     }
     const data = parsed as Record<string, unknown>;
-    const defaults = createDefaultUserState();
-    const kelvinMode: KelvinMode =
-      data.kelvinMode === '2700' || data.kelvinMode === '4000' || data.kelvinMode === '6500'
-        ? data.kelvinMode
-        : defaults.kelvinMode;
+    const todayKey = formatDateKey();
+    const defaults = createDefaultUserState(todayKey);
 
     return {
       version: 1,
@@ -157,12 +193,19 @@ export function loadUserState(): UserState {
       answeredQuestionIds: sanitizeStringArray(data.answeredQuestionIds),
       completedModules: sanitizeStringArray(data.completedModules),
       completedScenarioIds: sanitizeStringArray(data.completedScenarioIds),
+      unlockedScenarioIds: sanitizeStringArray(data.unlockedScenarioIds),
       mistakeIds: sanitizeStringArray(data.mistakeIds),
-      kelvinMode,
+      maxCombo: sanitizeNonNegativeInt(data.maxCombo, defaults.maxCombo),
+      perfectLessons: sanitizeNonNegativeInt(data.perfectLessons, defaults.perfectLessons),
+      completedLessonsCount: sanitizeNonNegativeInt(
+        data.completedLessonsCount,
+        defaults.completedLessonsCount,
+      ),
+      dailyProgress: sanitizeDailyProgress(data.dailyProgress, todayKey),
       demoMode: typeof data.demoMode === 'boolean' ? data.demoMode : defaults.demoMode,
       displayName:
         typeof data.displayName === 'string' && data.displayName.trim().length > 0
-          ? data.displayName
+          ? data.displayName.trim().slice(0, 32)
           : defaults.displayName,
     };
   } catch {
@@ -232,6 +275,7 @@ export function recordQuestionOutcome(
   params: {
     questionId: string;
     isCorrect: boolean;
+    comboAfterAnswer?: number;
     xpDelta?: number;
     luxDelta?: number;
     todayKey?: string;
@@ -239,8 +283,10 @@ export function recordQuestionOutcome(
 ): UserState {
   const todayKey = params.todayKey ?? formatDateKey();
   const streakUpdate = updateStreakForDate(state, todayKey);
-  const xpGain = params.xpDelta ?? (params.isCorrect ? 15 : 2);
-  const luxGain = params.luxDelta ?? (params.isCorrect ? 8 : 0);
+  const combo = params.isCorrect ? Math.max(1, Math.floor(params.comboAfterAnswer ?? 1)) : 0;
+  const multiplier = params.isCorrect ? getComboMultiplier(combo) : 1;
+  const xpGain = params.xpDelta ?? (params.isCorrect ? Math.round(15 * multiplier) : 2);
+  const luxGain = params.luxDelta ?? (params.isCorrect ? Math.round(8 * multiplier) : 0);
 
   const nextAnswered =
     params.isCorrect && !state.answeredQuestionIds.includes(params.questionId)
@@ -254,6 +300,13 @@ export function recordQuestionOutcome(
     nextMistakes = [...state.mistakeIds, params.questionId];
   }
 
+  const baseDaily = getDailyProgressForToday(state, todayKey);
+  const nextDaily: DailyProgress = {
+    ...baseDaily,
+    solvedCount: baseDaily.solvedCount + (params.isCorrect ? 1 : 0),
+    maxComboToday: Math.max(baseDaily.maxComboToday, combo),
+  };
+
   return {
     ...state,
     ...streakUpdate,
@@ -265,6 +318,8 @@ export function recordQuestionOutcome(
     },
     answeredQuestionIds: nextAnswered,
     mistakeIds: nextMistakes,
+    maxCombo: Math.max(state.maxCombo, combo),
+    dailyProgress: nextDaily,
   };
 }
 
@@ -283,6 +338,53 @@ export function recordModuleCompleted(
   };
 }
 
+export function recordLessonCompleted(
+  state: UserState,
+  params: {
+    courseId?: CourseId;
+    moduleNumber?: number;
+    moduleQuestionCount?: number;
+    isStageDrill?: boolean;
+    isPerfect: boolean;
+    todayKey?: string;
+  },
+): UserState {
+  const todayKey = params.todayKey ?? formatDateKey();
+  const baseDaily = getDailyProgressForToday(state, todayKey);
+
+  let nextCompletedModules = state.completedModules;
+  if (params.courseId !== undefined && params.moduleNumber !== undefined) {
+    const modKey = `${params.courseId}:${params.moduleNumber}`;
+    if (!nextCompletedModules.includes(modKey)) {
+      const solvedInModule = getModuleSolvedCount(
+        state.answeredQuestionIds,
+        params.courseId,
+        params.moduleNumber,
+      );
+      const isFullySolved =
+        params.moduleQuestionCount !== undefined &&
+        params.moduleQuestionCount > 0 &&
+        solvedInModule >= params.moduleQuestionCount;
+      const isFullLessonRun = !params.isStageDrill;
+
+      if (isFullySolved || isFullLessonRun) {
+        nextCompletedModules = [...nextCompletedModules, modKey];
+      }
+    }
+  }
+
+  return {
+    ...state,
+    completedModules: nextCompletedModules,
+    completedLessonsCount: state.completedLessonsCount + 1,
+    perfectLessons: state.perfectLessons + (params.isPerfect ? 1 : 0),
+    dailyProgress: {
+      ...baseDaily,
+      completedRuns: baseDaily.completedRuns + 1,
+    },
+  };
+}
+
 export function recordScenarioWon(
   state: UserState,
   scenario: Pick<ReignsScenario, 'id' | 'rewardXp' | 'rewardLux'>,
@@ -292,6 +394,7 @@ export function recordScenarioWon(
   const firstWin = !state.completedScenarioIds.includes(scenario.id);
   const xpGain = firstWin ? scenario.rewardXp : Math.round(scenario.rewardXp * 0.4);
   const luxGain = firstWin ? scenario.rewardLux : Math.round(scenario.rewardLux * 0.4);
+  const baseDaily = getDailyProgressForToday(state, todayKey);
 
   return {
     ...state,
@@ -305,6 +408,67 @@ export function recordScenarioWon(
     completedScenarioIds: firstWin
       ? [...state.completedScenarioIds, scenario.id]
       : state.completedScenarioIds,
+    dailyProgress: {
+      ...baseDaily,
+      completedRuns: baseDaily.completedRuns + 1,
+    },
+  };
+}
+
+export function claimDailyQuest(
+  state: UserState,
+  questId: DailyQuestId,
+  todayKey: string = formatDateKey(),
+): { ok: boolean; state: UserState; error?: string } {
+  const quests = getDailyQuests(state, todayKey);
+  const quest = quests.find((q) => q.id === questId);
+  if (!quest) {
+    return { ok: false, state, error: 'Контракт не найден.' };
+  }
+  if (!quest.completed) {
+    return { ok: false, state, error: 'Условие контракта ещё не выполнено.' };
+  }
+  if (quest.claimed) {
+    return { ok: false, state, error: 'Награда за контракт уже получена.' };
+  }
+
+  const baseDaily = getDailyProgressForToday(state, todayKey);
+  return {
+    ok: true,
+    state: {
+      ...state,
+      xp: state.xp + quest.rewardXp,
+      lux: state.lux + quest.rewardLux,
+      dailyProgress: {
+        ...baseDaily,
+        claimedQuestIds: [...baseDaily.claimedQuestIds, questId],
+      },
+    },
+  };
+}
+
+export function unlockScenarioWithLux(
+  state: UserState,
+  scenarioId: string,
+  cost: number = EARLY_UNLOCK_SCENARIO_COST,
+): { ok: boolean; state: UserState; error?: string } {
+  if (state.unlockedScenarioIds.includes(scenarioId)) {
+    return { ok: true, state };
+  }
+  if (state.lux < cost) {
+    return {
+      ok: false,
+      state,
+      error: `Недостаточно Люксов (нужно ${cost}).`,
+    };
+  }
+  return {
+    ok: true,
+    state: {
+      ...state,
+      lux: state.lux - cost,
+      unlockedScenarioIds: [...state.unlockedScenarioIds, scenarioId],
+    },
   };
 }
 
@@ -328,12 +492,14 @@ export function buyStreakFreeze(
   };
 }
 
-export function setKelvinMode(state: UserState, mode: KelvinMode): UserState {
-  return { ...state, kelvinMode: mode };
-}
-
 export function setDemoMode(state: UserState, enabled: boolean): UserState {
   return { ...state, demoMode: enabled };
+}
+
+export function setDisplayName(state: UserState, name: string): UserState {
+  const clean = name.trim().slice(0, 32);
+  if (clean.length === 0) return state;
+  return { ...state, displayName: clean };
 }
 
 export function getLeagueForXp(xp: number): LeagueInfo {

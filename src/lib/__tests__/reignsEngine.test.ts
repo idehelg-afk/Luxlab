@@ -90,7 +90,7 @@ describe('reignsEngine', () => {
     expect(highState.failReason?.bound).toBe('high');
   });
 
-  it('computes preview impact pips and checks scenario unlock rules', () => {
+  it('computes preview impact pips and checks scenario unlock rules including Lux early unlock', () => {
     const preview = getPreviewImpacts(sampleScenario.cards[0], 'left');
     expect(preview).toEqual({
       norms: 'small',
@@ -99,12 +99,36 @@ describe('reignsEngine', () => {
       comfort: 'large',
     });
 
-    expect(isScenarioUnlocked(sampleScenario, { demoMode: false, completedModules: [] })).toBe(
-      false,
-    );
-    expect(isScenarioUnlocked(sampleScenario, { demoMode: true, completedModules: [] })).toBe(true);
     expect(
-      isScenarioUnlocked(sampleScenario, { demoMode: false, completedModules: ['part2:1'] }),
+      isScenarioUnlocked(sampleScenario, {
+        demoMode: false,
+        completedModules: [],
+        unlockedScenarioIds: [],
+      }),
+    ).toBe(false);
+
+    expect(
+      isScenarioUnlocked(sampleScenario, {
+        demoMode: true,
+        completedModules: [],
+        unlockedScenarioIds: [],
+      }),
+    ).toBe(true);
+
+    expect(
+      isScenarioUnlocked(sampleScenario, {
+        demoMode: false,
+        completedModules: ['part2:1'],
+        unlockedScenarioIds: [],
+      }),
+    ).toBe(true);
+
+    expect(
+      isScenarioUnlocked(sampleScenario, {
+        demoMode: false,
+        completedModules: [],
+        unlockedScenarioIds: ['sc-test'],
+      }),
     ).toBe(true);
   });
 });

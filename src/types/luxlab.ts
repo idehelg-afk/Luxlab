@@ -78,8 +78,6 @@ export interface ReignsScenario {
   cards: ReignsCard[];
 }
 
-export type KelvinMode = '2700' | '4000' | '6500';
-
 export type LeagueId = 'tungsten' | 'fluorescent' | 'led' | 'laser';
 
 export interface LeagueInfo {
@@ -88,6 +86,57 @@ export interface LeagueInfo {
   minXp: number;
   maxXp: number | null;
   kelvinHint: string;
+}
+
+export type DailyQuestId = 'q-solve-5' | 'q-combo-3' | 'q-finish-run';
+
+export interface DailyProgress {
+  date: string; // YYYY-MM-DD
+  solvedCount: number;
+  maxComboToday: number;
+  completedRuns: number;
+  claimedQuestIds: DailyQuestId[];
+}
+
+export interface DailyQuest {
+  id: DailyQuestId;
+  title: string;
+  description: string;
+  current: number;
+  target: number;
+  rewardXp: number;
+  rewardLux: number;
+  completed: boolean;
+  claimed: boolean;
+}
+
+export type InstrumentArtifactId =
+  | 'art-luxmeter'
+  | 'art-ulbricht'
+  | 'art-goniophotometer'
+  | 'art-cie1931'
+  | 'art-monochromator'
+  | 'art-interferometer';
+
+export interface InstrumentArtifact {
+  id: InstrumentArtifactId;
+  title: string;
+  code: string;
+  unitTag: string;
+  conditionLabel: string;
+  technicalNote: string;
+  unlocked: boolean;
+  progressCurrent: number;
+  progressTarget: number;
+}
+
+export interface EngineerRank {
+  level: 1 | 2 | 3 | 4 | 5;
+  title: string;
+  minXp: number;
+  nextRankTitle: string | null;
+  nextMinXp: number | null;
+  progressPct: number;
 }
 
 export interface UserState {
@@ -101,8 +150,12 @@ export interface UserState {
   answeredQuestionIds: string[];
   completedModules: string[]; // e.g. "base:1"
   completedScenarioIds: string[];
+  unlockedScenarioIds: string[]; // scenarios unlocked early for Lux
   mistakeIds: string[];
-  kelvinMode: KelvinMode;
+  maxCombo: number;
+  perfectLessons: number;
+  completedLessonsCount: number;
+  dailyProgress: DailyProgress;
   demoMode: boolean;
   displayName: string;
 }

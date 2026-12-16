@@ -217,9 +217,13 @@ export function getPreviewImpacts(
 
 export function isScenarioUnlocked(
   scenario: ReignsScenario,
-  userState: Pick<UserState, 'demoMode' | 'completedModules'>,
+  userState: Pick<UserState, 'demoMode' | 'completedModules' | 'unlockedScenarioIds'>,
 ): boolean {
-  if (scenario.unlockedByDefault || userState.demoMode) {
+  if (
+    scenario.unlockedByDefault ||
+    userState.demoMode ||
+    userState.unlockedScenarioIds.includes(scenario.id)
+  ) {
     return true;
   }
   const requiredKey = `${scenario.unlockCourseId}:${scenario.unlockModuleNumber}`;

@@ -5,10 +5,10 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0E1013",
-  "theme_color": "#0E1013",
+  "background_color": "#0A0C0F",
+  "theme_color": "#0A0C0F",
   "lang": "ru",
-  "orientation": "portrait",
+  "orientation": "any",
   "icons": [
     {
       "src": "./icons/icon-192.png",

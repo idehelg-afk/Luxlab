@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, FlaskConical } from 'lucide-react';
 import { AnimatePresence, motion, type PanInfo, useMotionValue, useTransform } from 'motion/react';
 import { Badge } from '@/components/ui/badge';
@@ -8,6 +8,7 @@ import type { ReignsCard } from '@/types/luxlab';
 export interface SwipeCardDeckProps {
   card: ReignsCard;
   nextCard?: ReignsCard;
+  thirdCard?: ReignsCard;
   cardNumber: number;
   totalCards: number;
   onChoose: (direction: 'left' | 'right') => void;
@@ -20,26 +21,73 @@ const VELOCITY_THRESHOLD = 450;
 export function SwipeCardDeck({
   card,
   nextCard,
+  thirdCard,
   cardNumber,
   totalCards,
   onChoose,
   onPreviewDirection,
 }: SwipeCardDeckProps) {
   const [exitDirection, setExitDirection] = useState<'left' | 'right' | null>(null);
+  const committedCardIdRef = useRef<string | null>(null);
 
-  const commitChoice = (dir: 'left' | 'right') => {
-    setExitDirection(dir);
-    onPreviewDirection(null);
-    onChoose(dir);
-  };
+  const commitChoice = useCallback(
+    (dir: 'left' | 'right') => {
+      if (committedCardIdRef.current === card.id) {
+        return;
+      }
+      committedCardIdRef.current = card.id;
+      setExitDirection(dir);
+      onPreviewDirection(null);
+      onChoose(dir);
+    },
+    [card.id, onChoose, onPreviewDirection],
+  );
+
+  // Desktop ArrowLeft / ArrowRight controls with double-commit and input/dialog guards
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+
+      const activeEl = document.activeElement as HTMLElement | null;
+      if (activeEl) {
+        const tag = activeEl.tagName;
+        if (
+          tag === 'INPUT' ||
+          tag === 'TEXTAREA' ||
+          tag === 'SELECT' ||
+          activeEl.getAttribute('contenteditable') === 'true' ||
+          activeEl.isContentEditable
+        ) {
+          return;
+        }
+      }
+
+      if (document.querySelector('[role="dialog"]')) {
+        return;
+      }
+
+      e.preventDefault();
+      commitChoice(e.key === 'ArrowLeft' ? 'left' : 'right');
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [commitChoice]);
 
   return (
-    <div className="space-y-3">
-      <div className="relative h-[330px] w-full select-none">
+    <div className="space-y-3.5">
+      <div className="relative h-[350px] sm:h-[370px] w-full select-none">
+        {thirdCard && (
+          <div
+            aria-hidden="true"
+            className="tactile-card pointer-events-none absolute inset-x-6 top-5 bottom-0 rounded-[16px] opacity-30 scale-[0.93]"
+          />
+        )}
         {nextCard && (
           <div
             aria-hidden="true"
-            className="instrument-card pointer-events-none absolute inset-x-3 top-3 bottom-0 rounded-[14px] opacity-45 scale-[0.96]"
+            className="tactile-card pointer-events-none absolute inset-x-3 top-2.5 bottom-0 rounded-[16px] opacity-55 scale-[0.965]"
           />
         )}
 
@@ -56,7 +104,7 @@ export function SwipeCardDeck({
         </AnimatePresence>
       </div>
 
-      <div className="grid grid-cols-2 gap-2.5">
+      <div className="grid grid-cols-2 gap-3">
         <Button
           variant="secondary"
           size="md"
@@ -65,10 +113,17 @@ export function SwipeCardDeck({
           onMouseLeave={() => onPreviewDirection(null)}
           onFocus={() => onPreviewDirection('left')}
           onBlur={() => onPreviewDirection(null)}
-          className="h-auto min-h-[48px] justify-start px-3 py-2 text-left whitespace-normal"
+          className="h-auto min-h-[52px] justify-start gap-2.5 px-3.5 py-2.5 text-left whitespace-normal"
         >
           <ArrowLeft className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" strokeWidth={2} />
-          <span className="text-xs leading-tight">{card.left.label}</span>
+          <div className="min-w-0 flex-1">
+            <span className="block text-xs font-semibold leading-tight text-[var(--text-primary)]">
+              {card.left.label}
+            </span>
+            <span className="mt-0.5 hidden md:inline-block font-mono text-[10px] text-[var(--text-muted)]">
+              [←] Влево
+            </span>
+          </div>
         </Button>
 
         <Button
@@ -79,9 +134,16 @@ export function SwipeCardDeck({
           onMouseLeave={() => onPreviewDirection(null)}
           onFocus={() => onPreviewDirection('right')}
           onBlur={() => onPreviewDirection(null)}
-          className="h-auto min-h-[48px] justify-end px-3 py-2 text-right whitespace-normal"
+          className="h-auto min-h-[52px] justify-end gap-2.5 px-3.5 py-2.5 text-right whitespace-normal"
         >
-          <span className="text-xs leading-tight">{card.right.label}</span>
+          <div className="min-w-0 flex-1">
+            <span className="block text-xs font-semibold leading-tight text-[var(--text-primary)]">
+              {card.right.label}
+            </span>
+            <span className="mt-0.5 hidden md:inline-block font-mono text-[10px] text-[var(--text-muted)]">
+              Вправо [→]
+            </span>
+          </div>
           <ArrowRight className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" strokeWidth={2} />
         </Button>
       </div>
@@ -90,10 +152,10 @@ export function SwipeCardDeck({
 }
 
 const CARD_VARIANTS = {
-  initial: { scale: 0.96, opacity: 0, y: 8 },
+  initial: { scale: 0.96, opacity: 0, y: 10 },
   animate: { scale: 1, opacity: 1, y: 0 },
   exit: (dir: 'left' | 'right' | null) => ({
-    x: dir === 'left' ? -320 : 320,
+    x: dir === 'left' ? -340 : 340,
     rotate: dir === 'left' ? -14 : 14,
     opacity: 0,
     transition: { duration: 0.2 },
@@ -116,9 +178,15 @@ function DraggableReignsCard({
   onPreviewDirection: (dir: 'left' | 'right' | null) => void;
 }) {
   const x = useMotionValue(0);
-  const rotate = useTransform(x, [-180, 0, 180], [-12, 0, 12]);
+  const rotate = useTransform(x, [-200, 0, 200], [-12, 0, 12]);
   const leftStampOpacity = useTransform(x, [-110, -25], [1, 0]);
   const rightStampOpacity = useTransform(x, [25, 110], [0, 1]);
+  const sheenX = useTransform(x, [-180, 0, 180], ['15%', '50%', '85%']);
+  const sheenBackground = useTransform(
+    sheenX,
+    (pos) =>
+      `radial-gradient(circle at ${pos} 0%, rgba(245, 166, 35, 0.14), rgba(255, 255, 255, 0.02) 45%, transparent 72%)`,
+  );
 
   const handleDrag = () => {
     const currentX = x.get();
@@ -156,14 +224,47 @@ function DraggableReignsCard({
       initial="initial"
       animate="animate"
       exit="exit"
-      transition={{ type: 'spring', stiffness: 380, damping: 28 }}
-      className="instrument-card absolute inset-0 flex cursor-grab flex-col justify-between overflow-hidden rounded-[14px] p-4 active:cursor-grabbing touch-pan-y"
+      transition={{ type: 'spring', stiffness: 390, damping: 29 }}
+      className="tactile-card absolute inset-0 flex cursor-grab flex-col justify-between overflow-hidden rounded-[16px] p-5 sm:p-6 active:cursor-grabbing touch-pan-y"
     >
+      {/* Dynamic specular light sheen on card tilt */}
+      <motion.div
+        aria-hidden="true"
+        style={{ background: sheenBackground }}
+        className="pointer-events-none absolute inset-0"
+      />
+
+      {/* Corner registration crosshairs */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute top-2 left-2.5 font-mono text-[10px] text-[var(--border-reticle)]"
+      >
+        +
+      </span>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute top-2 right-2.5 font-mono text-[10px] text-[var(--border-reticle)]"
+      >
+        +
+      </span>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-2 left-2.5 font-mono text-[10px] text-[var(--border-reticle)]"
+      >
+        +
+      </span>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-2 right-2.5 font-mono text-[10px] text-[var(--border-reticle)]"
+      >
+        +
+      </span>
+
       {/* Directional choice stamps */}
       <motion.div
         style={{ opacity: leftStampOpacity }}
         aria-hidden="true"
-        className="pointer-events-none absolute top-3 left-3 z-20 max-w-[75%] rounded-[8px] border border-[var(--accent-primary)] bg-[var(--surface-chassis)]/95 px-2.5 py-1.5 font-mono text-xs font-semibold text-[var(--accent-primary)]"
+        className="pointer-events-none absolute top-4 left-4 z-20 max-w-[75%] rounded-[8px] border border-[var(--accent-primary)] bg-[var(--surface-chassis)]/95 px-2.5 py-1.5 font-mono text-xs font-semibold text-[var(--accent-primary)]"
       >
         &lt;- {card.left.label}
       </motion.div>
@@ -171,32 +272,32 @@ function DraggableReignsCard({
       <motion.div
         style={{ opacity: rightStampOpacity }}
         aria-hidden="true"
-        className="pointer-events-none absolute top-3 right-3 z-20 max-w-[75%] rounded-[8px] border border-[var(--accent-primary)] bg-[var(--surface-chassis)]/95 px-2.5 py-1.5 text-right font-mono text-xs font-semibold text-[var(--accent-primary)]"
+        className="pointer-events-none absolute top-4 right-4 z-20 max-w-[75%] rounded-[8px] border border-[var(--accent-primary)] bg-[var(--surface-chassis)]/95 px-2.5 py-1.5 text-right font-mono text-xs font-semibold text-[var(--accent-primary)]"
       >
         {card.right.label} -&gt;
       </motion.div>
 
-      <div className="space-y-3">
-        <div className="flex items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-2.5">
+      <div className="relative z-10 space-y-3.5">
+        <div className="flex items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-3">
           <div className="min-w-0">
-            <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--accent-primary)]">
+            <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--accent-primary)]">
               {card.role}
             </div>
             <div className="mt-0.5 font-mono text-[11px] text-[var(--text-muted)] tabular-nums">
-              КАРТОЧКА {cardNumber} / {totalCards}
+              РЕШЕНИЕ {cardNumber} / {totalCards}
             </div>
           </div>
           <Badge variant="neutral">{card.tag}</Badge>
         </div>
 
-        <p className="text-[15px] font-medium leading-[1.48] text-[var(--text-primary)]">
+        <p className="text-base font-medium leading-[1.52] text-[var(--text-primary)] sm:text-[17px]">
           {card.prompt}
         </p>
       </div>
 
-      <div className="formula-pill flex items-start gap-2 rounded-[8px] px-3 py-2 text-xs text-[var(--text-secondary)]">
+      <div className="relative z-10 formula-pill flex items-start gap-2.5 rounded-[10px] px-3.5 py-2.5 text-xs text-[var(--text-secondary)]">
         <FlaskConical
-          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent-primary)]"
+          className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-primary)]"
           strokeWidth={1.75}
         />
         <span>{card.formulaHint}</span>

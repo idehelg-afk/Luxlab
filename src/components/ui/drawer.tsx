@@ -34,7 +34,7 @@ export const DrawerContent = React.forwardRef<
     <DrawerPrimitive.Content
       ref={ref}
       className={cn(
-        'fixed inset-x-0 bottom-0 z-50 mx-auto mt-24 flex max-h-[88dvh] w-full max-w-md flex-col rounded-t-[16px] border-t border-x border-[var(--border-reticle)] bg-[var(--surface-panel)] text-[var(--text-primary)] pb-safe focus:outline-none',
+        'fixed inset-x-0 bottom-0 z-50 mx-auto mt-24 flex max-h-[88dvh] w-full max-w-md md:max-w-2xl flex-col rounded-t-[16px] border-t border-x border-[var(--border-reticle)] bg-[var(--surface-panel)] text-[var(--text-primary)] pb-safe focus:outline-none shadow-2xl',
         className,
       )}
       {...props}
