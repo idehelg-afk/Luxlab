@@ -155,14 +155,16 @@ export function OpticalBenchHero({
       animate={{ opacity: 1, y: 0 }}
       transition={{ type: 'spring', stiffness: 360, damping: 32 }}
       aria-label="Оптический стенд и текущая смена"
-      className="relative overflow-hidden bg-[#0E1012] py-4 sm:py-6 lg:py-10"
+      className="space-y-6 bg-[#0E1012]"
     >
-      {/* Pure WebGL Kelvin Sphere Backdrop */}
-      <KelvinLightSphere kelvin={kelvin} intensity={sphereIntensity} />
+      {/* Upper Cinema Stage: Typography Left + Wide-Open Unobstructed WebGL Sphere Right (Top on Mobile) */}
+      <div className="relative overflow-hidden bg-[#0E1012] pt-[216px] pb-4 sm:pt-[244px] lg:flex lg:min-h-[456px] lg:items-center lg:py-10">
+        {/* Pure WebGL Kelvin Sphere Backdrop */}
+        <KelvinLightSphere kelvin={kelvin} intensity={sphereIntensity} />
 
-      <div className="relative z-10 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center lg:gap-10">
-        {/* Left Column: Crisp Editorial Typography & Tactile Brilliant Controls */}
-        <div className="space-y-6 text-left lg:col-span-6">
+        <div className="relative z-10 grid w-full grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center lg:gap-10">
+          {/* Left Column: Crisp Editorial Typography & Tactile Brilliant Controls */}
+          <div className="space-y-6 text-left lg:col-span-6">
           <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] uppercase tracking-[0.14em] tabular-nums">
             <span className="inline-flex items-center gap-2 font-semibold text-[#FFB347]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#FFB347]" />
@@ -295,10 +297,23 @@ export function OpticalBenchHero({
           </div>
         </div>
 
-        {/* Right Column: Single Matte Surface Panel (Zero Nested Cards — Hairline Dividers Only) */}
-        <div className="brilliant-card rounded-[20px] p-5 sm:p-6 space-y-5 lg:col-span-6">
-          {/* Top Section: Interactive Reigns Kelvin Sandbox */}
-          <div data-testid="hero-reigns-demo" className="space-y-3.5 text-left">
+          {/* Right Column: Open Unobstructed Stage for WebGL KelvinLightSphere */}
+          <div className="hidden lg:flex lg:col-span-6 lg:min-h-[376px] lg:flex-col lg:items-end lg:justify-end">
+            <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8490A0] tabular-nums">
+              ФОТОМЕТРИЧЕСКАЯ СФЕРА · <span className="text-[#F5F7FA]">{kelvin}K</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Interactive Lab Strip Below Sphere: Single Matte Surface Panel (Zero Nested Cards) */}
+      <div className="brilliant-card rounded-[20px] p-5 sm:p-6">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-0">
+          {/* Left Half: Interactive Reigns Kelvin Sandbox */}
+          <div
+            data-testid="hero-reigns-demo"
+            className="flex flex-col justify-between space-y-4 text-left lg:col-span-6 lg:pr-6"
+          >
             <div className="flex items-center justify-between gap-2">
               <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#FFB347]">
                 ЖИВАЯ ДИЛЕММА · КЕЛЬВИНЫ
@@ -359,8 +374,8 @@ export function OpticalBenchHero({
             </div>
           </div>
 
-          {/* Bottom Section: Compact Photometric Bench E₀ = I / r² (Hairline Separated) */}
-          <div className="border-t border-white/[0.08] pt-4 space-y-3.5 text-left">
+          {/* Right Half: Compact Photometric Bench E₀ = I / r² (Hairline Separated) */}
+          <div className="border-t border-white/[0.08] pt-5 space-y-3.5 text-left lg:col-span-6 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
             <div className="flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.12em]">
               <span className="text-[#B8C1CC]">ФОТОМЕТРИЧЕСКИЙ СТЕНД · Φ = 1200 лм</span>
               <span className="font-semibold text-[#7DD3FC] tabular-nums">E₀ = I / r²</span>

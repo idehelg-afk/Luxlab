@@ -145,37 +145,37 @@ void main() {
   vec2 p = (uv01 - 0.5) * 2.0;
   p.x *= aspect;
 
-  // Adaptive sphere placement: slightly right on desktop, softly centered top on mobile
+  // Adaptive sphere placement: open right stage on desktop, open top showcase on mobile
   float minExtent = min(aspect, 1.0);
   vec2 center = aspect > 1.1
-    ? vec2(0.28 * aspect, 0.02)
-    : vec2(0.0, 0.22);
-  float radius = aspect > 1.1 ? 0.56 : minExtent * 0.56;
+    ? vec2(0.46 * aspect, 0.0)
+    : vec2(0.0, 0.46);
+  float radius = aspect > 1.1 ? 0.68 : minExtent * 0.52;
 
   // Gentle damped parallax offset from pointer/drift
-  vec2 mouseOffset = u_mouse * (0.14 * minExtent);
+  vec2 mouseOffset = u_mouse * (0.12 * minExtent);
   vec2 rel = p - (center + mouseOffset * 0.32);
   float dist = length(rel);
 
   // Soft edge-fading mask guaranteeing zero seam at canvas borders
-  float borderFadeX = smoothstep(0.0, 0.14, uv01.x) * smoothstep(0.0, 0.14, 1.0 - uv01.x);
-  float borderFadeY = smoothstep(0.0, 0.14, uv01.y) * smoothstep(0.0, 0.14, 1.0 - uv01.y);
+  float borderFadeX = smoothstep(0.0, 0.08, uv01.x) * smoothstep(0.0, 0.08, 1.0 - uv01.x);
+  float borderFadeY = smoothstep(0.0, 0.08, uv01.y) * smoothstep(0.0, 0.08, 1.0 - uv01.y);
   float borderMask = borderFadeX * borderFadeY;
 
-  float t = mod(u_time, 600.0) * 0.16;
+  float t = mod(u_time, 600.0) * 0.18;
 
   // External optical SDF halo smoothly fading to 0.0 well inside canvas
   float sdf = max(dist - radius, 0.0);
-  float outerHalo = exp(-sdf * 3.1) * smoothstep(radius * 2.35, radius * 0.65, dist);
-  float nearHalo = exp(-sdf * 8.5) * smoothstep(radius * 1.55, radius * 0.72, dist);
+  float outerHalo = exp(-sdf * 2.8) * smoothstep(radius * 2.25, radius * 0.68, dist);
+  float nearHalo = exp(-sdf * 7.2) * smoothstep(radius * 1.55, radius * 0.72, dist);
 
-  vec3 haloTint = mix(midColor, cool6500, 0.35 + 0.35 * k);
+  vec3 haloTint = mix(midColor, cool6500, 0.32 + 0.38 * k);
   vec3 col = bg;
-  col += haloTint * outerHalo * 0.26 * u_intensity * borderMask;
-  col += mix(coreColor, rimColor, 0.45) * nearHalo * 0.28 * u_intensity * borderMask;
+  col += haloTint * outerHalo * 0.34 * u_intensity * borderMask;
+  col += mix(coreColor, rimColor, 0.42) * nearHalo * 0.38 * u_intensity * borderMask;
 
   // Ray-sphere analytical intersection & frosted glass optical caustics
-  float sphereMask = smoothstep(radius + 0.014, radius - 0.012, dist);
+  float sphereMask = smoothstep(radius + 0.016, radius - 0.012, dist);
   if (sphereMask > 0.001) {
     vec2 normXY = rel / max(radius, 0.001);
     float r2 = dot(normXY, normXY);
@@ -184,18 +184,18 @@ void main() {
     vec3 V = vec3(0.0, 0.0, 1.0);
 
     // Movable internal photometric filament light vector
-    vec3 L = normalize(vec3(-0.35 + u_mouse.x * 0.55, 0.32 + u_mouse.y * 0.45, 0.85));
+    vec3 L = normalize(vec3(-0.32 + u_mouse.x * 0.55, 0.34 + u_mouse.y * 0.45, 0.85));
 
     // Slow hypnotic 3D FBM caustics flowing inside the sphere
-    vec3 samplePos = N * 1.65 + vec3(t * 0.45, -t * 0.32, t * 0.28);
+    vec3 samplePos = N * 1.75 + vec3(t * 0.48, -t * 0.34, t * 0.28);
     float flowA = fbm(samplePos);
-    float flowB = fbm(samplePos * 1.45 + vec3(flowA * 0.85, t * 0.22, -flowA * 0.65));
-    float caustic = smoothstep(-0.35, 0.68, flowB);
+    float flowB = fbm(samplePos * 1.48 + vec3(flowA * 0.88, t * 0.24, -flowA * 0.65));
+    float caustic = smoothstep(-0.32, 0.66, flowB);
 
     // Subsurface volumetric thickness & scattering (NaN-safe pow bases)
-    float thickness = pow(max(z, 0.0001), 0.85);
+    float thickness = pow(max(z, 0.0001), 0.82);
     float scatter = clamp(dot(N, L) * 0.5 + 0.5, 0.0, 1.0);
-    float coreGlow = pow(max(thickness, 0.0001), 1.55) * (0.62 + 0.38 * caustic);
+    float coreGlow = pow(max(thickness, 0.0001), 1.45) * (0.64 + 0.36 * caustic);
 
     // Fresnel rim light in 6500K spectrum (NaN-safe cubic)
     float f = clamp(1.0 - max(dot(N, V), 0.0), 0.0, 1.0);
@@ -203,16 +203,16 @@ void main() {
 
     // Specular soft frosted-glass sheen
     vec3 H = normalize(L + V);
-    float spec = pow(max(dot(N, H), 0.0001), 18.0) * 0.24;
+    float spec = pow(max(dot(N, H), 0.0001), 18.0) * 0.30;
 
-    vec3 sphereCol = mix(bg * 1.45, midColor, 0.36 + 0.42 * scatter);
-    sphereCol = mix(sphereCol, coreColor, coreGlow * 0.92);
-    sphereCol += mix(warm2700, neutral4000, 0.45 + 0.45 * k) * caustic * thickness * 0.26;
-    sphereCol += rimColor * fresnel * 0.88;
+    vec3 sphereCol = mix(bg * 1.35, midColor, 0.44 + 0.44 * scatter);
+    sphereCol = mix(sphereCol, coreColor, coreGlow * 0.95);
+    sphereCol += mix(warm2700, neutral4000, 0.45 + 0.45 * k) * caustic * thickness * 0.34;
+    sphereCol += rimColor * fresnel * 1.05;
     sphereCol += neutral4000 * spec;
 
     // Subtle dark optical depth toward bottom-left rim
-    float shade = 0.72 + 0.28 * scatter;
+    float shade = 0.78 + 0.22 * scatter;
     sphereCol *= shade * u_intensity;
 
     col = mix(col, sphereCol, sphereMask * borderMask);
@@ -623,12 +623,19 @@ export function KelvinLightSphere({
         />
       )}
 
-      {/* Protective text-zone vignette for guaranteed legibility over light sphere */}
+      {/* Protective text-zone vignette — leaves right desktop stage & top mobile stage 100% unobstructed */}
       <div
-        className="pointer-events-none absolute inset-0"
+        className="pointer-events-none absolute inset-0 hidden lg:block"
         style={{
           background:
-            'linear-gradient(96deg, rgba(14,16,18,0.88) 0%, rgba(14,16,18,0.52) 44%, rgba(14,16,18,0.08) 76%, rgba(14,16,18,0.42) 100%), linear-gradient(180deg, rgba(14,16,18,0.22) 0%, rgba(14,16,18,0.0) 35%, rgba(14,16,18,0.78) 100%)',
+            'linear-gradient(90deg, rgba(14,16,18,0.82) 0%, rgba(14,16,18,0.44) 38%, rgba(14,16,18,0.0) 56%)',
+        }}
+      />
+      <div
+        className="pointer-events-none absolute inset-0 lg:hidden"
+        style={{
+          background:
+            'linear-gradient(180deg, rgba(14,16,18,0.0) 0%, rgba(14,16,18,0.0) 36%, rgba(14,16,18,0.62) 54%, rgba(14,16,18,0.88) 100%)',
         }}
       />
     </div>
