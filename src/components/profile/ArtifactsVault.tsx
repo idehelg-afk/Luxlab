@@ -1,4 +1,4 @@
-﻿import { CheckCircle2, Cpu, Lock } from 'lucide-react';
+import { CheckCircle2, Cpu, Lock } from 'lucide-react';
 import { getInstrumentArtifacts } from '@/lib/motivation';
 import { ArtifactSchematicSvg } from '@/components/courses/CourseSvgSchematics';
 import { Badge } from '@/components/ui/badge';

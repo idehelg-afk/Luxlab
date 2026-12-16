@@ -1,4 +1,4 @@
-﻿import { CheckCircle2, ClipboardCheck, Sun } from 'lucide-react';
+import { CheckCircle2, ClipboardCheck, Sun } from 'lucide-react';
 import { getDailyQuests } from '@/lib/motivation';
 import { formatDateKey } from '@/lib/storage';
 import { Badge } from '@/components/ui/badge';

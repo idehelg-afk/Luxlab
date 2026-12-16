@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ArrowLeft, CheckCircle2, Flame, RotateCcw, Sparkles } from 'lucide-react';
 import { motion } from 'motion/react';
 import { checkAnswer } from '@/lib/answerChecker';

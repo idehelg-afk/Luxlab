@@ -1,4 +1,4 @@
-﻿import { Award, Flame } from 'lucide-react';
+import { Award, Flame } from 'lucide-react';
 import { getLeaderboardForLeague, getLeagueForXp, LEAGUES } from '@/lib/storage';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';

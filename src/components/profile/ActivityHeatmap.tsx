@@ -1,4 +1,4 @@
-﻿import { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { CalendarDays } from 'lucide-react';
 import { getHeatmapDays, type HeatmapDay } from '@/lib/storage';
 

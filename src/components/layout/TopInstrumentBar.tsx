@@ -1,4 +1,4 @@
-﻿import { BookMarked, Flame, Sun } from 'lucide-react';
+import { BookMarked, Flame, Sun } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export interface TopInstrumentBarProps {
