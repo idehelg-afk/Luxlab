@@ -1,4 +1,4 @@
-const CACHE_NAME = 'luxlab-runtime-v1';
+const CACHE_NAME = 'luxlab-runtime-v2';
 
 function scopePath(relativePath) {
   return new URL(relativePath, self.registration.scope).href;

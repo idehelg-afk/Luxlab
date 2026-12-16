@@ -1,7 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { COURSES } from '@/data/contentLoader';
 import { LessonRunner } from '@/components/courses/LessonRunner';
-import type { LuxQuestion } from '@/types/luxlab';
+import { OpticalBenchHero } from '@/components/courses/OpticalBenchHero';
+import { SwipeCardDeck } from '@/components/reigns/SwipeCardDeck';
+import type { LuxQuestion, ReignsCard } from '@/types/luxlab';
 
 const singleChoiceQ: LuxQuestion = {
   id: '01.01',
@@ -16,6 +19,22 @@ const singleChoiceQ: LuxQuestion = {
   correctAnswer: 'Луна',
   explanation: 'Луна отражает солнечное излучение, а не испускает собственное видимое.',
   sourceSlide: 'Сл. 1–2',
+};
+
+const singleChoiceQ2: LuxQuestion = {
+  ...singleChoiceQ,
+  id: '01.02',
+  prompt: 'В чём измеряется световой поток в системе СИ?',
+  options: ['Кандела', 'Люмен', 'Люкс'],
+  correctAnswer: 'Люмен',
+};
+
+const singleChoiceQ3: LuxQuestion = {
+  ...singleChoiceQ,
+  id: '01.03',
+  prompt: 'В чём измеряется освещённость в системе СИ?',
+  options: ['Люкс', 'Ватт', 'Стерадиан'],
+  correctAnswer: 'Люкс',
 };
 
 const matchingQ: LuxQuestion = {
@@ -62,7 +81,7 @@ const calculationQ: LuxQuestion = {
   sourceSlide: 'Сл. 51',
 };
 
-describe('LessonRunner & FeedbackDrawer UI smoke tests', () => {
+describe('LessonRunner, OpticalBenchHero & SwipeCardDeck UI smoke tests', () => {
   it('hides answer, explanation and sourceSlide before submit, then reveals them in FeedbackDrawer after submit', () => {
     const onAnswered = vi.fn();
     render(
@@ -75,7 +94,6 @@ describe('LessonRunner & FeedbackDrawer UI smoke tests', () => {
       />,
     );
 
-    // Strictly hidden before submitting
     expect(screen.queryByTestId('feedback-drawer')).not.toBeInTheDocument();
     expect(screen.queryByText(singleChoiceQ.explanation)).not.toBeInTheDocument();
     expect(screen.queryByText(singleChoiceQ.sourceSlide)).not.toBeInTheDocument();
@@ -107,9 +125,7 @@ describe('LessonRunner & FeedbackDrawer UI smoke tests', () => {
       />,
     );
 
-    // First left item ("Поток излучения") is pre-selected; pair it with "Вт"
     fireEvent.click(screen.getByRole('button', { name: /^Вт$/ }));
-    // Second left item ("Облучённость") is auto-selected; pair it with "Вт/м²"
     fireEvent.click(screen.getByRole('button', { name: /^Вт\/м²$/ }));
 
     const submitBtn = screen.getByRole('button', { name: 'Проверить ответ' });
@@ -122,8 +138,6 @@ describe('LessonRunner & FeedbackDrawer UI smoke tests', () => {
 
   it('supports interactive ordering with ArrowUp/ArrowDown controls', () => {
     const onAnswered = vi.fn();
-    // With rng=() => 0.99, shuffle keeps ['Проявление', 'Фиксирование', 'Сушка'],
-    // and prepareQuestionForDisplay rotates it to ['Фиксирование', 'Сушка', 'Проявление']
     render(
       <LessonRunner
         title="Порядок"
@@ -134,7 +148,6 @@ describe('LessonRunner & FeedbackDrawer UI smoke tests', () => {
       />,
     );
 
-    // Move "Проявление" up twice to index 0
     const upBtn = () => screen.getByRole('button', { name: 'Поднять «Проявление» выше' });
     fireEvent.click(upBtn());
     fireEvent.click(upBtn());
@@ -179,5 +192,111 @@ describe('LessonRunner & FeedbackDrawer UI smoke tests', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Проверить ответ' }));
     expect(onAnsweredDot).toHaveBeenCalledWith(calculationQ, true);
     expect(screen.getByText('ВЕРНО')).toBeInTheDocument();
+  });
+
+  it('activates x1.5 combo multiplier badge after 3 consecutive correct answers', () => {
+    const onComboAnswer = vi.fn();
+    render(
+      <LessonRunner
+        title="Комбо-серия"
+        questions={[singleChoiceQ, singleChoiceQ2, singleChoiceQ3]}
+        rng={() => 0.99}
+        onComboAnswer={onComboAnswer}
+        onExit={() => {}}
+      />,
+    );
+
+    expect(screen.getByTestId('lesson-combo-counter')).toHaveTextContent('Серия: 0');
+    expect(screen.queryByTestId('lesson-combo-multiplier')).not.toBeInTheDocument();
+
+    // Answer 1
+    fireEvent.click(screen.getByRole('radio', { name: /Луна/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Проверить ответ' }));
+    fireEvent.click(screen.getByRole('button', { name: /Далее/ }));
+
+    // Answer 2
+    fireEvent.click(screen.getByRole('radio', { name: /Люмен/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Проверить ответ' }));
+    fireEvent.click(screen.getByRole('button', { name: /Далее/ }));
+
+    // Answer 3 -> triggers x1.5 combo badge
+    fireEvent.click(screen.getByRole('radio', { name: /Люкс/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Проверить ответ' }));
+
+    expect(onComboAnswer).toHaveBeenLastCalledWith(singleChoiceQ3, true, 3);
+    expect(screen.getByTestId('lesson-combo-counter')).toHaveTextContent('Серия: 3');
+    expect(screen.getByTestId('lesson-combo-multiplier')).toHaveTextContent('КОМБО x1.5');
+  });
+
+  it('renders OpticalBenchHero and recalculates illuminance live when beam angle and distance change', () => {
+    const baseCourse = COURSES[0];
+    const firstModule = baseCourse.modules[0];
+
+    render(
+      <OpticalBenchHero
+        recommendedCourse={baseCourse}
+        recommendedModule={firstModule}
+        moduleSolved={3}
+        totalSolvedAllCourses={18}
+        totalQuestionsAllCourses={1091}
+        mistakeCount={0}
+        busyPrimary={false}
+        busySecondary={false}
+        onContinueShift={() => {}}
+        onStartMistakes={() => {}}
+        onOpenFormulaTrainer={() => {}}
+      />,
+    );
+
+    // Default: 60 deg, r = 2.0 m -> E0 = 356 lx
+    expect(screen.getByTestId('bench-illuminance')).toHaveTextContent('356 лк');
+
+    // Narrow beam 24 deg at r = 2.0 m -> higher illuminance (2185 lx)
+    fireEvent.click(screen.getByTestId('beam-angle-24'));
+    expect(screen.getByTestId('bench-illuminance')).toHaveTextContent('2185 лк');
+
+    // Wide beam 100 deg at r = 2.0 m -> lower illuminance (134 lx)
+    fireEvent.click(screen.getByTestId('beam-angle-100'));
+    expect(screen.getByTestId('bench-illuminance')).toHaveTextContent('134 лк');
+
+    // Increase distance to 4.0 m -> inverse-square drop by 4x (535 / 16 ≈ 33 lx)
+    fireEvent.click(screen.getByTestId('beam-dist-4'));
+    expect(screen.getByTestId('bench-illuminance')).toHaveTextContent('33 лк');
+  });
+
+  it('guards SwipeCardDeck against duplicate keyboard swipe commits on the same card', () => {
+    const sampleCard: ReignsCard = {
+      id: 'sc01-c01',
+      role: 'Директор школы',
+      tag: 'CCT',
+      prompt: 'Выбираем панели 4000K или 6500K?',
+      formulaHint: 'СанПиН: Kп <= 10%',
+      left: {
+        label: 'Взять 4000K',
+        effects: { norms: 10, budget: -10, energy: 0, comfort: 10 },
+        feedback: 'Норма',
+      },
+      right: {
+        label: 'Взять 6500K',
+        effects: { norms: -10, budget: 10, energy: 0, comfort: -10 },
+        feedback: 'Штраф',
+      },
+    };
+
+    const onChoose = vi.fn();
+    render(
+      <SwipeCardDeck
+        card={sampleCard}
+        cardNumber={1}
+        totalCards={9}
+        onChoose={onChoose}
+        onPreviewDirection={() => {}}
+      />,
+    );
+
+    fireEvent.keyDown(window, { key: 'ArrowLeft' });
+    fireEvent.keyDown(window, { key: 'ArrowRight' });
+    expect(onChoose).toHaveBeenCalledTimes(1);
+    expect(onChoose).toHaveBeenCalledWith('left');
   });
 });

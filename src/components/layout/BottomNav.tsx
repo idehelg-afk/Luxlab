@@ -14,17 +14,17 @@ const NAV_ITEMS: Array<{
   Icon: typeof BookOpen;
 }> = [
   { id: 'courses', label: 'Курсы', Icon: BookOpen },
-  { id: 'reigns', label: 'Тренажёр', Icon: SlidersHorizontal },
-  { id: 'profile', label: 'Профиль', Icon: Gauge },
+  { id: 'reigns', label: 'Симулятор', Icon: SlidersHorizontal },
+  { id: 'profile', label: 'Досье', Icon: Gauge },
 ];
 
 export function BottomNav({ activeTab, onSelectTab, mistakeCount = 0 }: BottomNavProps) {
   return (
     <nav
-      aria-label="Основная навигация"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border-hairline)] bg-[var(--surface-panel)]/95 backdrop-blur-sm pb-safe"
+      aria-label="Мобильная навигация"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border-hairline)] bg-[var(--surface-panel)]/95 backdrop-blur-md pb-safe lg:hidden"
     >
-      <div className="mx-auto grid h-[60px] max-w-md grid-cols-3">
+      <div className="mx-auto grid h-[60px] max-w-2xl grid-cols-3">
         {NAV_ITEMS.map(({ id, label, Icon }) => {
           const active = activeTab === id;
           return (
@@ -50,7 +50,7 @@ export function BottomNav({ activeTab, onSelectTab, mistakeCount = 0 }: BottomNa
               <span className="relative">
                 <Icon className="h-5 w-5" strokeWidth={1.75} />
                 {id === 'courses' && mistakeCount > 0 && (
-                  <span className="absolute -top-1 -right-2 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--status-warn)] px-1 font-mono text-[9px] font-bold text-[#0E1013] tabular-nums">
+                  <span className="absolute -top-1 -right-2 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--status-warn)] px-1 font-mono text-[9px] font-bold text-[#0A0C0F] tabular-nums">
                     {mistakeCount > 99 ? '99+' : mistakeCount}
                   </span>
                 )}
