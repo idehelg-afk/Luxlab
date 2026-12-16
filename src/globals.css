@@ -1,0 +1,285 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Onest", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Onest", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Light Studio Surfaces */
+  --color-studio-canvas: #F7F6F2;
+  --color-studio-surface: #FFFFFF;
+  --color-studio-subtle: #EFECE4;
+  --color-studio-ink: #111317;
+  --color-studio-secondary: #5A6270;
+  --color-studio-muted: #8B93A1;
+
+  /* Dark Optical Lab Surfaces */
+  --color-lab-canvas: #0F1115;
+  --color-lab-card: #161920;
+  --color-lab-elevated: #1D222B;
+  --color-lab-ink: #F3F5F8;
+  --color-lab-secondary: #A9B2C0;
+
+  /* Strict Kelvin Spectrum */
+  --color-kelvin-2700: #F59E0B;
+  --color-kelvin-4000: #111317;
+  --color-kelvin-6500: #0284C7;
+  --color-kelvin-6500-dark: #7DD3FC;
+
+  --color-status-ok: #16A34A;
+  --color-status-ok-dark: #4ADE80;
+  --color-status-crit: #DC2626;
+  --color-status-crit-dark: #F87171;
+}
+
+:root {
+  /* Light Studio Base */
+  --surface-chassis: #F7F6F2;
+  --surface-panel: #EFECE4;
+  --surface-card: #FFFFFF;
+  --surface-card-elevated: #FAFAF7;
+  --border-hairline: rgba(17, 19, 23, 0.08);
+  --border-reticle: rgba(17, 19, 23, 0.16);
+  --border-active: rgba(245, 158, 11, 0.55);
+
+  --text-primary: #111317;
+  --text-secondary: #5A6270;
+  --text-muted: #8B93A1;
+
+  /* Dark Optical Lab Tokens */
+  --lab-canvas: #0F1115;
+  --lab-card: #161920;
+  --lab-card-elevated: #1D222B;
+  --lab-border: rgba(255, 255, 255, 0.09);
+  --lab-border-strong: rgba(255, 255, 255, 0.16);
+  --lab-text-primary: #F3F5F8;
+  --lab-text-secondary: #A9B2C0;
+  --lab-text-muted: #788294;
+
+  /* Kelvin Scale */
+  --kelvin-warm: #F59E0B;
+  --kelvin-warm-hover: #D97706;
+  --kelvin-warm-soft: rgba(245, 158, 11, 0.12);
+  --kelvin-neutral: #111317;
+  --kelvin-neutral-dark: #F3F5F8;
+  --kelvin-cool: #0284C7;
+  --kelvin-cool-dark: #7DD3FC;
+  --kelvin-cool-soft: rgba(2, 132, 199, 0.10);
+
+  /* Active Accent (defaults to 2700K amber) */
+  --accent-primary: #F59E0B;
+  --accent-primary-hover: #D97706;
+  --accent-primary-lip: #B45309;
+  --accent-soft: rgba(245, 158, 11, 0.12);
+  --accent-ring: rgba(245, 158, 11, 0.36);
+  --accent-ink: #111317;
+  --accent-kelvin: #F59E0B;
+
+  /* Semantic Status */
+  --status-ok: #16A34A;
+  --status-ok-dark: #4ADE80;
+  --status-ok-soft: rgba(22, 163, 74, 0.10);
+  --status-warn: #D97706;
+  --status-warn-soft: rgba(245, 158, 11, 0.14);
+  --status-crit: #DC2626;
+  --status-crit-dark: #F87171;
+  --status-crit-soft: rgba(220, 38, 38, 0.10);
+
+  /* Radii & Studio Shadows */
+  --radius-card: 20px;
+  --radius-panel: 28px;
+  --radius-control: 12px;
+  --shadow-studio: 0 1px 2px rgba(17, 19, 23, 0.04), 0 10px 28px -14px rgba(17, 19, 23, 0.10);
+  --shadow-studio-hover: 0 2px 6px rgba(17, 19, 23, 0.06), 0 18px 36px -16px rgba(17, 19, 23, 0.14);
+  --shadow-lab: 0 24px 60px -24px rgba(0, 0, 0, 0.65);
+
+  /* Reigns accents */
+  --reigns-parchment: #E8CE97;
+  --reigns-parchment-light: #F2DFB4;
+  --reigns-wood: #382815;
+  --reigns-ink: #1C1917;
+}
+
+:root[data-kelvin="2700"] {
+  --accent-kelvin: #F59E0B;
+}
+
+:root[data-kelvin="4000"] {
+  --accent-kelvin: #111317;
+}
+
+:root[data-kelvin="6500"] {
+  --accent-kelvin: #0284C7;
+}
+
+@layer base {
+  html {
+    background-color: var(--surface-chassis);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    color-scheme: light;
+    overflow-x: clip;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--surface-chassis);
+    color: var(--text-primary);
+    -webkit-tap-highlight-color: transparent;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  button,
+  [role="tab"],
+  input {
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease,
+      opacity 150ms ease,
+      box-shadow 150ms ease,
+      transform 120ms ease;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--kelvin-cool);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.studio-shell {
+  background-color: var(--surface-chassis);
+  color: var(--text-primary);
+}
+
+.studio-container {
+  width: 100%;
+  max-width: 1600px;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .studio-container {
+    padding-inline: 2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .studio-container {
+    padding-inline: 3rem;
+  }
+}
+
+.studio-card,
+.brilliant-card,
+.editorial-card,
+.instrument-card,
+.tactile-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--shadow-studio);
+}
+
+.studio-card-interactive,
+.brilliant-card-interactive,
+.editorial-card-interactive,
+.tactile-card-interactive {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--shadow-studio);
+  transition: border-color 160ms ease, box-shadow 180ms ease, transform 160ms ease, background-color 160ms ease;
+}
+
+.studio-card-interactive:hover,
+.brilliant-card-interactive:hover,
+.editorial-card-interactive:hover,
+.tactile-card-interactive:hover {
+  border-color: var(--border-reticle);
+  box-shadow: var(--shadow-studio-hover);
+}
+
+.lab-surface {
+  background-color: var(--lab-canvas);
+  color: var(--lab-text-primary);
+}
+
+.lab-card {
+  background-color: var(--lab-card);
+  border: 1px solid var(--lab-border);
+}
+
+.btn-tactile-primary {
+  background-color: #F59E0B;
+  color: #111317;
+  border: 1px solid rgba(180, 83, 9, 0.25);
+  border-bottom: 3px solid #B45309;
+  font-weight: 600;
+}
+
+.btn-tactile-primary:hover:not(:disabled) {
+  background-color: #FBBF24;
+}
+
+.btn-tactile-primary:active:not(:disabled) {
+  transform: translateY(1px);
+  border-bottom-width: 2px;
+}
+
+.btn-tactile-secondary {
+  background-color: #FFFFFF;
+  color: #111317;
+  border: 1px solid rgba(17, 19, 23, 0.12);
+  border-bottom: 3px solid rgba(17, 19, 23, 0.18);
+  font-weight: 500;
+}
+
+.btn-tactile-secondary:hover:not(:disabled) {
+  background-color: #FAFAF7;
+  border-color: rgba(17, 19, 23, 0.22);
+}
+
+.btn-tactile-secondary:active:not(:disabled) {
+  transform: translateY(1px);
+  border-bottom-width: 2px;
+}
+
+.btn-tactile-dark {
+  background-color: #111317;
+  color: #F3F5F8;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-bottom: 3px solid #000000;
+  font-weight: 600;
+}
+
+.btn-tactile-dark:hover:not(:disabled) {
+  background-color: #1E222B;
+}
+
+.formula-pill {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  background-color: rgba(2, 132, 199, 0.07);
+  color: #0284C7;
+  border: 1px solid rgba(2, 132, 199, 0.18);
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

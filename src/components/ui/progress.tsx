@@ -11,21 +11,21 @@ export interface ProgressProps
 export const Progress = React.forwardRef<
   React.ElementRef<typeof ProgressPrimitive.Root>,
   ProgressProps
->(({ className, value = 0, showTicks = true, indicatorClassName, ...props }, ref) => {
+>(({ className, value = 0, showTicks = false, indicatorClassName, ...props }, ref) => {
   const clamped = Math.max(0, Math.min(100, value ?? 0));
   return (
     <ProgressPrimitive.Root
       ref={ref}
       value={clamped}
       className={cn(
-        'relative h-2 w-full overflow-hidden rounded-[4px] bg-[var(--surface-panel)] border border-[var(--border-hairline)]',
+        'relative h-2 w-full overflow-hidden rounded-full bg-[#111317]/[0.07]',
         className,
       )}
       {...props}
     >
       <ProgressPrimitive.Indicator
         className={cn(
-          'h-full w-full flex-1 bg-[var(--accent-primary)] transition-transform duration-200 ease-out',
+          'h-full w-full flex-1 rounded-full bg-[#F59E0B] transition-transform duration-300 ease-out',
           indicatorClassName,
         )}
         style={{ transform: `translateX(-${100 - clamped}%)` }}
@@ -35,9 +35,9 @@ export const Progress = React.forwardRef<
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 flex justify-evenly"
         >
-          <span className="h-full w-px bg-[var(--border-hairline)]/80" />
-          <span className="h-full w-px bg-[var(--border-hairline)]/80" />
-          <span className="h-full w-px bg-[var(--border-hairline)]/80" />
+          <span className="h-full w-px bg-white/40" />
+          <span className="h-full w-px bg-white/40" />
+          <span className="h-full w-px bg-white/40" />
         </div>
       )}
     </ProgressPrimitive.Root>
