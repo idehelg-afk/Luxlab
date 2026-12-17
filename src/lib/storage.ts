@@ -7,12 +7,14 @@ import {
   getModuleSolvedCount,
   VALID_DAILY_QUEST_IDS,
 } from '@/lib/motivation';
+import { generatePlayerId, normalizePlayerNameKey } from '@/lib/playerDatabase';
 import type {
   CourseId,
   DailyProgress,
   DailyQuestId,
   LeagueId,
   LeagueInfo,
+  PlayerRecord,
   ReignsScenario,
   UserState,
 } from '@/types/luxlab';
@@ -20,6 +22,7 @@ import type {
 export { EARLY_UNLOCK_SCENARIO_COST };
 
 export const STORAGE_KEY = 'luxlab_state_v1';
+export const DEFAULT_DISPLAY_NAME = 'Инженер-светотехник';
 export const STREAK_FREEZE_COST = 120;
 
 export const LEAGUES: readonly LeagueInfo[] = [
@@ -32,9 +35,9 @@ export const LEAGUES: readonly LeagueInfo[] = [
 export interface LeaderboardEntry {
   id: string;
   name: string;
-  group: string;
   xp: number;
   streak: number;
+  completedModulesCount: number;
   isCurrentUser: boolean;
   rank: number;
 }
@@ -44,40 +47,6 @@ export interface HeatmapDay {
   count: number;
   level: 0 | 1 | 2 | 3 | 4;
 }
-
-const PEERS_BY_LEAGUE: Record<
-  LeagueId,
-  Array<{ id: string; name: string; group: string; xp: number; streak: number }>
-> = {
-  tungsten: [
-    { id: 'bot-t1', name: 'Алина Кравцова', group: 'СТ-21', xp: 275, streak: 6 },
-    { id: 'bot-t2', name: 'Даниил Романов', group: 'ОП-14', xp: 210, streak: 4 },
-    { id: 'bot-t3', name: 'Софья Орлова', group: 'СТ-22', xp: 165, streak: 3 },
-    { id: 'bot-t4', name: 'Марк Тимофеев', group: 'ФТ-11', xp: 95, streak: 2 },
-    { id: 'bot-t5', name: 'Егор Власов', group: 'СТ-21', xp: 45, streak: 1 },
-  ],
-  fluorescent: [
-    { id: 'bot-f1', name: 'Полина Громова', group: 'СТ-31', xp: 740, streak: 12 },
-    { id: 'bot-f2', name: 'Артём Савельев', group: 'ОП-22', xp: 615, streak: 9 },
-    { id: 'bot-f3', name: 'Варвара Ильина', group: 'СТ-32', xp: 520, streak: 7 },
-    { id: 'bot-f4', name: 'Никита Козлов', group: 'ЭО-21', xp: 410, streak: 5 },
-    { id: 'bot-f5', name: 'Тимур Захаров', group: 'СТ-31', xp: 335, streak: 4 },
-  ],
-  led: [
-    { id: 'bot-l1', name: 'Кира Мельникова', group: 'СТ-41', xp: 1420, streak: 21 },
-    { id: 'bot-l2', name: 'Илья Соколов', group: 'ОП-31', xp: 1260, streak: 18 },
-    { id: 'bot-l3', name: 'Мария Волкова', group: 'СТ-42', xp: 1090, streak: 14 },
-    { id: 'bot-l4', name: 'Глеб Чернов', group: 'ФТ-31', xp: 940, streak: 11 },
-    { id: 'bot-l5', name: 'Дарья Никитина', group: 'СТ-41', xp: 830, streak: 9 },
-  ],
-  laser: [
-    { id: 'bot-z1', name: 'Максим Лебедев', group: 'МАГ-11', xp: 2840, streak: 42 },
-    { id: 'bot-z2', name: 'Вероника Белова', group: 'МАГ-12', xp: 2410, streak: 34 },
-    { id: 'bot-z3', name: 'Роман Кузнецов', group: 'СТ-41', xp: 2050, streak: 28 },
-    { id: 'bot-z4', name: 'Анна Морозова', group: 'ОП-41', xp: 1790, streak: 23 },
-    { id: 'bot-z5', name: 'Степан Егоров', group: 'МАГ-11', xp: 1580, streak: 19 },
-  ],
-};
 
 export function formatDateKey(date: Date = new Date()): string {
   const year = date.getFullYear();
@@ -97,6 +66,8 @@ function diffDaysBetweenKeys(fromKey: string, toKey: string): number {
 export function createDefaultUserState(todayKey: string = formatDateKey()): UserState {
   return {
     version: 1,
+    playerId: undefined,
+    isRegistered: false,
     xp: 0,
     lux: 0,
     streak: 0,
@@ -113,7 +84,7 @@ export function createDefaultUserState(todayKey: string = formatDateKey()): User
     completedLessonsCount: 0,
     dailyProgress: createEmptyDailyProgress(todayKey),
     demoMode: false,
-    displayName: 'Инженер-светотехник',
+    displayName: DEFAULT_DISPLAY_NAME,
   };
 }
 
@@ -164,6 +135,64 @@ function sanitizeDailyProgress(value: unknown, fallbackDate: string): DailyProgr
   };
 }
 
+export function sanitizeUserState(
+  raw: unknown,
+  todayKey: string = formatDateKey(),
+): UserState {
+  const defaults = createDefaultUserState(todayKey);
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return defaults;
+  }
+  const data = raw as Record<string, unknown>;
+
+  const xp = sanitizeNonNegativeInt(data.xp, defaults.xp);
+  const answeredQuestionIds = sanitizeStringArray(data.answeredQuestionIds);
+  const displayName =
+    typeof data.displayName === 'string' && data.displayName.trim().length > 0
+      ? data.displayName.trim().slice(0, 32)
+      : defaults.displayName;
+
+  const rawPlayerId =
+    typeof data.playerId === 'string' && data.playerId.trim().length > 0
+      ? data.playerId.trim()
+      : undefined;
+
+  const hasLegacyProfile =
+    xp > 0 || answeredQuestionIds.length > 0 || displayName !== DEFAULT_DISPLAY_NAME;
+  const isRegistered =
+    typeof data.isRegistered === 'boolean' ? data.isRegistered : hasLegacyProfile;
+  const playerId = rawPlayerId ?? (isRegistered ? generatePlayerId() : undefined);
+
+  return {
+    version: 1,
+    playerId,
+    isRegistered,
+    xp,
+    lux: sanitizeNonNegativeInt(data.lux, defaults.lux),
+    streak: sanitizeNonNegativeInt(data.streak, defaults.streak),
+    streakFreezes: sanitizeNonNegativeInt(data.streakFreezes, defaults.streakFreezes),
+    lastActiveDate:
+      typeof data.lastActiveDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(data.lastActiveDate)
+        ? data.lastActiveDate
+        : null,
+    activityByDate: sanitizeActivityMap(data.activityByDate),
+    answeredQuestionIds,
+    completedModules: sanitizeStringArray(data.completedModules),
+    completedScenarioIds: sanitizeStringArray(data.completedScenarioIds),
+    unlockedScenarioIds: sanitizeStringArray(data.unlockedScenarioIds),
+    mistakeIds: sanitizeStringArray(data.mistakeIds),
+    maxCombo: sanitizeNonNegativeInt(data.maxCombo, defaults.maxCombo),
+    perfectLessons: sanitizeNonNegativeInt(data.perfectLessons, defaults.perfectLessons),
+    completedLessonsCount: sanitizeNonNegativeInt(
+      data.completedLessonsCount,
+      defaults.completedLessonsCount,
+    ),
+    dailyProgress: sanitizeDailyProgress(data.dailyProgress, todayKey),
+    demoMode: typeof data.demoMode === 'boolean' ? data.demoMode : defaults.demoMode,
+    displayName,
+  };
+}
+
 export function loadUserState(): UserState {
   if (typeof window === 'undefined' || !window.localStorage) {
     return createDefaultUserState();
@@ -172,45 +201,33 @@ export function loadUserState(): UserState {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return createDefaultUserState();
     const parsed: unknown = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-      return createDefaultUserState();
-    }
-    const data = parsed as Record<string, unknown>;
-    const todayKey = formatDateKey();
-    const defaults = createDefaultUserState(todayKey);
-
-    return {
-      version: 1,
-      xp: sanitizeNonNegativeInt(data.xp, defaults.xp),
-      lux: sanitizeNonNegativeInt(data.lux, defaults.lux),
-      streak: sanitizeNonNegativeInt(data.streak, defaults.streak),
-      streakFreezes: sanitizeNonNegativeInt(data.streakFreezes, defaults.streakFreezes),
-      lastActiveDate:
-        typeof data.lastActiveDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(data.lastActiveDate)
-          ? data.lastActiveDate
-          : null,
-      activityByDate: sanitizeActivityMap(data.activityByDate),
-      answeredQuestionIds: sanitizeStringArray(data.answeredQuestionIds),
-      completedModules: sanitizeStringArray(data.completedModules),
-      completedScenarioIds: sanitizeStringArray(data.completedScenarioIds),
-      unlockedScenarioIds: sanitizeStringArray(data.unlockedScenarioIds),
-      mistakeIds: sanitizeStringArray(data.mistakeIds),
-      maxCombo: sanitizeNonNegativeInt(data.maxCombo, defaults.maxCombo),
-      perfectLessons: sanitizeNonNegativeInt(data.perfectLessons, defaults.perfectLessons),
-      completedLessonsCount: sanitizeNonNegativeInt(
-        data.completedLessonsCount,
-        defaults.completedLessonsCount,
-      ),
-      dailyProgress: sanitizeDailyProgress(data.dailyProgress, todayKey),
-      demoMode: typeof data.demoMode === 'boolean' ? data.demoMode : defaults.demoMode,
-      displayName:
-        typeof data.displayName === 'string' && data.displayName.trim().length > 0
-          ? data.displayName.trim().slice(0, 32)
-          : defaults.displayName,
-    };
+    return sanitizeUserState(parsed);
   } catch {
     return createDefaultUserState();
   }
+}
+
+export function createRegisteredUserState(
+  player: PlayerRecord,
+  baseState?: UserState,
+): UserState {
+  const canUseBase =
+    baseState !== undefined && (!baseState.playerId || baseState.playerId === player.id);
+  const restored = player.stateSnapshot
+    ? sanitizeUserState(player.stateSnapshot)
+    : canUseBase
+      ? sanitizeUserState(baseState)
+      : createDefaultUserState();
+
+  return {
+    ...restored,
+    playerId: player.id,
+    isRegistered: true,
+    displayName: player.name,
+    xp: Math.max(restored.xp, player.xp),
+    lux: Math.max(restored.lux, player.lux),
+    streak: Math.max(restored.streak, player.streak),
+  };
 }
 
 export function saveUserState(state: UserState): void {
@@ -222,10 +239,14 @@ export function saveUserState(state: UserState): void {
   }
 }
 
-export function resetUserState(): UserState {
+export function clearActiveSessionState(): UserState {
   const fresh = createDefaultUserState();
   saveUserState(fresh);
   return fresh;
+}
+
+export function resetUserState(): UserState {
+  return clearActiveSessionState();
 }
 
 export function updateStreakForDate(
@@ -543,30 +564,67 @@ export function getHeatmapDays(
 }
 
 export function getLeaderboardForLeague(
+  players: PlayerRecord[] = [],
   leagueId: LeagueId,
-  userXp: number,
-  userName: string,
-  userStreak = 0,
+  currentUser?: {
+    playerId?: string;
+    name: string;
+    xp: number;
+    streak: number;
+    completedModulesCount?: number;
+  },
 ): LeaderboardEntry[] {
-  const userLeague = getLeagueForXp(userXp);
-  const entries = PEERS_BY_LEAGUE[leagueId].map((peer) => ({
-    ...peer,
-    isCurrentUser: false,
-  }));
+  const normalizedCurrentKey = currentUser ? normalizePlayerNameKey(currentUser.name) : '';
+  let matchedCurrent = false;
 
-  if (userLeague.id === leagueId) {
-    entries.push({
-      id: 'current-user',
-      name: userName,
-      group: 'ВЫ',
-      xp: userXp,
-      streak: userStreak,
+  const merged: Array<Omit<LeaderboardEntry, 'rank'>> = players.map((player) => {
+    const isMe = Boolean(
+      currentUser &&
+        ((currentUser.playerId && player.id === currentUser.playerId) ||
+          (normalizedCurrentKey.length > 0 && player.nameKey === normalizedCurrentKey)),
+    );
+    if (isMe && currentUser) {
+      matchedCurrent = true;
+      return {
+        id: player.id,
+        name: currentUser.name,
+        xp: Math.max(0, Math.floor(currentUser.xp)),
+        streak: Math.max(0, Math.floor(currentUser.streak)),
+        completedModulesCount:
+          currentUser.completedModulesCount ?? player.completedModulesCount,
+        isCurrentUser: true,
+      };
+    }
+    return {
+      id: player.id,
+      name: player.name,
+      xp: Math.max(0, Math.floor(player.xp)),
+      streak: Math.max(0, Math.floor(player.streak)),
+      completedModulesCount: player.completedModulesCount,
+      isCurrentUser: false,
+    };
+  });
+
+  if (currentUser && !matchedCurrent && currentUser.name.trim().length > 0) {
+    merged.push({
+      id: currentUser.playerId ?? 'current-user',
+      name: currentUser.name.trim(),
+      xp: Math.max(0, Math.floor(currentUser.xp)),
+      streak: Math.max(0, Math.floor(currentUser.streak)),
+      completedModulesCount: currentUser.completedModulesCount ?? 0,
       isCurrentUser: true,
     });
   }
 
-  entries.sort((a, b) => b.xp - a.xp);
-  return entries.map((entry, idx) => ({
+  const inLeague = merged.filter((entry) => getLeagueForXp(entry.xp).id === leagueId);
+
+  inLeague.sort((a, b) => {
+    if (b.xp !== a.xp) return b.xp - a.xp;
+    if (b.streak !== a.streak) return b.streak - a.streak;
+    return a.name.localeCompare(b.name, 'ru');
+  });
+
+  return inLeague.map((entry, idx) => ({
     ...entry,
     rank: idx + 1,
   }));

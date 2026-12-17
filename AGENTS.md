@@ -11,8 +11,10 @@ Adaptive Desktop + Mobile PWA («Инженерная студия светот�
 - `public/` — PWA-ресурсы: `manifest.webmanifest`, `sw.js`, `icons/{icon.svg,icon-192.png,icon-512.png}`.
 - `src/globals.css` (импортируется через `src/index.css`) — CSS-токены единой светлой студии (`#F7F6F2`/`#FFFFFF`/`#F0EEE9`/`#E4E2DC`/`#111317`, шрифты `Onest` + `JetBrains Mono` с `.tabular-nums`, строгая палитра Кельвинов; 0 тёмных блоков `#0F1115`/`#161920`).
 - `src/hooks/useLenis.ts` — плавный инерционный скролл Lenis с автоотключением при `prefers-reduced-motion` и паузой в модальных/полноэкранных режимах.
-- `src/types/luxlab.ts`, `src/data/` (`contentLoader.ts`, `glossary.ts`), `src/lib/` (`answerChecker.ts`, `lessonEngine.ts`, `motivation.ts`, `reignsEngine.ts`, `storage.ts` + unit-тесты в `src/lib/__tests__/`).
+- `supabase/schema.sql`, `.env.example`, `.github/workflows/deploy-pages.yml` — SQL-схема реальной таблицы участников `public.luxlab_players` (с RLS и индексом рейтинга) для Supabase PostgreSQL и проброс `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY` в сборку GitHub Pages.
+- `src/types/luxlab.ts`, `src/data/` (`contentLoader.ts`, `glossary.ts`), `src/lib/` (`answerChecker.ts`, `lessonEngine.ts`, `motivation.ts`, `playerDatabase.ts`, `reignsEngine.ts`, `storage.ts` + unit-тесты в `src/lib/__tests__/`).
 - `src/components/`:
+  - `auth/` — `RegistrationScreen.tsx` (экран регистрации нового участника только по имени, 2–32 символа, определение дубликатов с восстановлением существующего профиля, индикатор реальной базы Supabase / локального реестра).
   - `ui/` — `button.tsx`, `badge.tsx`, `progress.tsx`, `tabs.tsx`, `drawer.tsx` (`vaul`), `blur-fade.tsx`, `number-ticker.tsx`, `scroll-progress.tsx` (2px индикатор скролла в цвете текущей температуры Кельвина); также `SpotlightCard.tsx` и `CountUp.tsx`.
   - `layout/` — `DesktopSidebar.tsx` (`DesktopHeader` — светлая плавающая `backdrop-blur-md` панель `max-w-[1600px]` с `layoutId`; алиас `DesktopSidebar`), `TopInstrumentBar.tsx` (`lg:hidden`) и `BottomNav.tsx` (`lg:hidden`, `layoutId`, `pb-safe`).
   - `courses/`:
@@ -21,13 +23,13 @@ Adaptive Desktop + Mobile PWA («Инженерная студия светот�
     - `CourseMapScreen.tsx` — Bento-панель статуса и «Заданий дня», асимметричная Bento-сетка 5 курсов (`SpotlightCard`, 2+3 на десктопе) и 2-колоночная карта модулей (`learning-path`, фильтр этапов, светлая карточка статуса и кульминационный узел `learning-path-final-boss` в конце каждого курса).
     - `CourseSvgSchematics.tsx`, `DailyQuestsPanel.tsx`, `GlossaryDrawer.tsx`, `LessonRunner.tsx` (`100dvh` фокус-режим, 2-колоночный split-screen на ПК, `JetBrains Mono` формулы, `1–4`/`Enter`), `QuestionRenderers.tsx`, `FeedbackDrawer.tsx`.
   - `reigns/` — `ReignsArtwork.tsx` (5 векторных сцен и 45 уникальных портретов), `ReignsScreen.tsx` (светлая студийная галерея 5 финальных боссов с плашкой «Демо-режим (для проверки преподавателем)» + 3-зонная сцена игры), `ScaleMeters.tsx`, `SwipeCardDeck.tsx`.
-  - `profile/` — `ProfileScreen.tsx` (12-колоночная светлая Bento-сетка с `CountUp` и блоком «Повторение ошибок»), `ArtifactsVault.tsx`, `ActivityHeatmap.tsx`, `LeagueLeaderboard.tsx`.
+  - `profile/` — `ProfileScreen.tsx` (12-колоночная светлая Bento-сетка с `CountUp`, блоком «Повторение ошибок», проверкой уникальности имени и кнопкой смены пользователя), `ArtifactsVault.tsx`, `ActivityHeatmap.tsx`, `LeagueLeaderboard.tsx` (реальный рейтинг участников без ботов-заглушек).
 
 ## 2. Контракты данных
 
 - **`LuxQuestion`:** `correctAnswer` хранится по значению (не по букве позиции). Для `matching` элементы `options` маркируются `L::` / `R::`, `correctAnswer` — пары `"<L> => <R>"`.
 - **`ReignsScenario`:** `unlockedByDefault || demoMode || unlockedScenarioIds.includes(id)` либо прохождение всех модулей `1..requiredModuleCount` курса `unlockCourseId` (с обратной совместимостью по `unlockModuleNumber`, если `requiredModuleCount` не задан); прогресс допуска рассчитывается через `getScenarioUnlockProgress`.
-- **`localStorage`:** версионированный ключ `luxlab_state_v1` (`version: 1`) с обратной совместимостью.
+- **`UserState` и `PlayerRecord`:** версионированный ключ `luxlab_state_v1` (`version: 1`, поля `playerId?`, `isRegistered?` с обратной совместимостью для ранее сохранённых профилей). Реальный реестр участников работает через Supabase PostgREST (`public.luxlab_players`, поддержка `sb_publishable_...` и legacy `anon` ключей, лёгкая проекция рейтинга без `state_snapshot`) с автоматическим офлайн-fallback на локальный мультипользовательский реестр `luxlab_players_v1` (0 ботов-заглушек).
 
 ## 3. Дизайн-инварианты (`.agent/rules/luxlab-design-system.md`)
 
