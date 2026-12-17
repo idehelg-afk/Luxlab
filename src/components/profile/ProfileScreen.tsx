@@ -5,6 +5,7 @@ import {
   Check,
   CheckCircle2,
   Flame,
+  LogOut,
   Pencil,
   RotateCcw,
   Shield,
@@ -15,6 +16,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { getEngineerRank } from '@/lib/motivation';
+import { validatePlayerName } from '@/lib/playerDatabase';
 import { getLeagueForXp, getNextLeague, STREAK_FREEZE_COST } from '@/lib/storage';
 import { ActivityHeatmap } from '@/components/profile/ActivityHeatmap';
 import { ArtifactsVault } from '@/components/profile/ArtifactsVault';
@@ -29,6 +31,8 @@ import type { UserState } from '@/types/luxlab';
 export interface ProfileScreenProps {
   userState: UserState;
   onChangeDisplayName: (name: string) => void;
+  onRenamePlayer?: (name: string) => Promise<{ ok: boolean; error?: string }>;
+  onSwitchUser?: () => void;
   onToggleDemoMode: (enabled: boolean) => void;
   onBuyFreeze: () => { ok: boolean; error?: string };
   onResetProgress: () => void;
@@ -54,6 +58,8 @@ function summarizeMistakeTopics(mistakeIds: string[]): string {
 export function ProfileScreen({
   userState,
   onChangeDisplayName,
+  onRenamePlayer,
+  onSwitchUser,
   onToggleDemoMode,
   onBuyFreeze,
   onResetProgress,
@@ -64,6 +70,8 @@ export function ProfileScreen({
   const [confirmReset, setConfirmReset] = useState(false);
   const [editingName, setEditingName] = useState(false);
   const [draftName, setDraftName] = useState(userState.displayName);
+  const [nameError, setNameError] = useState<string | null>(null);
+  const [savingName, setSavingName] = useState(false);
 
   useEffect(() => {
     setDraftName(userState.displayName);
@@ -85,14 +93,34 @@ export function ProfileScreen({
     [userState.mistakeIds],
   );
 
-  const handleSaveName = () => {
-    const clean = draftName.trim().slice(0, 32);
-    if (clean.length > 0) {
-      onChangeDisplayName(clean);
-      setDraftName(clean);
-    } else {
-      setDraftName(userState.displayName);
+  const handleSaveName = async () => {
+    if (savingName) return;
+    const validation = validatePlayerName(draftName);
+    if (!validation.ok) {
+      setNameError(validation.error);
+      return;
     }
+
+    if (onRenamePlayer) {
+      setSavingName(true);
+      setNameError(null);
+      try {
+        const res = await onRenamePlayer(validation.normalized);
+        if (!res.ok) {
+          setNameError(res.error ?? 'Не удалось сохранить имя.');
+          return;
+        }
+        setDraftName(validation.normalized);
+        setEditingName(false);
+      } finally {
+        setSavingName(false);
+      }
+      return;
+    }
+
+    onChangeDisplayName(validation.normalized);
+    setDraftName(validation.normalized);
+    setNameError(null);
     setEditingName(false);
   };
 
@@ -139,27 +167,43 @@ export function ProfileScreen({
                 </div>
 
                 {editingName ? (
-                  <div className="flex flex-wrap items-center gap-2">
-                    <input
-                      type="text"
-                      value={draftName}
-                      maxLength={32}
-                      aria-label="Имя инженера"
-                      onChange={(e) => setDraftName(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') handleSaveName();
-                      }}
-                      className="h-10 min-w-[200px] flex-1 rounded-[10px] border border-[#F59E0B] bg-[#F7F6F2] px-3.5 text-sm font-medium text-[#111317] focus:bg-white focus:outline-none"
-                    />
-                    <Button
-                      variant="primary"
-                      size="sm"
-                      onClick={handleSaveName}
-                      className="h-10 rounded-[10px] px-4"
-                    >
-                      <Check className="h-3.5 w-3.5" strokeWidth={1.75} />
-                      <span>Сохранить</span>
-                    </Button>
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <input
+                        type="text"
+                        value={draftName}
+                        maxLength={32}
+                        aria-label="Имя инженера"
+                        onChange={(e) => {
+                          setDraftName(e.target.value);
+                          if (nameError) setNameError(null);
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') void handleSaveName();
+                          if (e.key === 'Escape') {
+                            setDraftName(userState.displayName);
+                            setNameError(null);
+                            setEditingName(false);
+                          }
+                        }}
+                        className="h-10 min-w-[200px] flex-1 rounded-[10px] border border-[#F59E0B] bg-[#F7F6F2] px-3.5 text-sm font-medium text-[#111317] focus:bg-white focus:outline-none"
+                      />
+                      <Button
+                        variant="primary"
+                        size="sm"
+                        disabled={savingName}
+                        onClick={() => void handleSaveName()}
+                        className="h-10 rounded-[10px] px-4"
+                      >
+                        <Check className="h-3.5 w-3.5" strokeWidth={1.75} />
+                        <span>{savingName ? 'Сохраняем...' : 'Сохранить'}</span>
+                      </Button>
+                    </div>
+                    {nameError && (
+                      <p role="alert" className="text-xs font-medium text-[#DC2626]">
+                        {nameError}
+                      </p>
+                    )}
                   </div>
                 ) : (
                   <div className="flex items-center gap-2.5">
@@ -169,7 +213,10 @@ export function ProfileScreen({
                     <button
                       type="button"
                       aria-label="Изменить имя инженера"
-                      onClick={() => setEditingName(true)}
+                      onClick={() => {
+                        setNameError(null);
+                        setEditingName(true);
+                      }}
                       className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] border border-[#111317]/[0.10] bg-[#F7F6F2] text-[#5A6270] hover:border-[#F59E0B] hover:text-[#111317] cursor-pointer"
                     >
                       <Pencil className="h-3.5 w-3.5" strokeWidth={1.75} />
@@ -350,15 +397,29 @@ export function ProfileScreen({
 
             <div className="border-t border-[#111317]/[0.07] pt-4">
               {!confirmReset ? (
-                <Button
-                  variant="danger"
-                  size="sm"
-                  onClick={() => setConfirmReset(true)}
-                  className="h-10 w-full rounded-[12px] sm:w-auto"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} />
-                  <span>Сбросить прогресс устройства</span>
-                </Button>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  {onSwitchUser && (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      data-testid="switch-user-button"
+                      onClick={onSwitchUser}
+                      className="h-10 w-full rounded-[12px] sm:w-auto"
+                    >
+                      <LogOut className="h-3.5 w-3.5" strokeWidth={1.75} />
+                      <span>Сменить пользователя</span>
+                    </Button>
+                  )}
+                  <Button
+                    variant="danger"
+                    size="sm"
+                    onClick={() => setConfirmReset(true)}
+                    className="h-10 w-full rounded-[12px] sm:w-auto"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} />
+                    <span>Сбросить прогресс устройства</span>
+                  </Button>
+                </div>
               ) : (
                 <div className="space-y-2.5 rounded-[14px] border border-[#DC2626]/25 bg-[#DC2626]/[0.04] p-3.5">
                   <p className="text-xs font-medium text-[#111317]">
@@ -480,9 +541,11 @@ export function ProfileScreen({
         </div>
         <div className="lg:col-span-5">
           <LeagueLeaderboard
+            playerId={userState.playerId}
             userXp={userState.xp}
             userName={userState.displayName}
             userStreak={userState.streak}
+            completedModulesCount={userState.completedModules.length}
           />
         </div>
 

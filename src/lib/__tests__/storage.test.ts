@@ -2,7 +2,9 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import {
   buyStreakFreeze,
   claimDailyQuest,
+  clearActiveSessionState,
   createDefaultUserState,
+  createRegisteredUserState,
   EARLY_UNLOCK_SCENARIO_COST,
   getHeatmapDays,
   getLeaderboardForLeague,
@@ -18,7 +20,7 @@ import {
   STREAK_FREEZE_COST,
   unlockScenarioWithLux,
 } from '@/lib/storage';
-import type { ReignsScenario } from '@/types/luxlab';
+import type { PlayerRecord, ReignsScenario } from '@/types/luxlab';
 
 describe('storage', () => {
   beforeEach(() => {
@@ -57,6 +59,8 @@ describe('storage', () => {
     expect(loaded.mistakeIds).toEqual(['02.01']);
     expect(loaded.demoMode).toBe(true);
     expect(loaded.displayName).toBe('Алексей');
+    expect(loaded.isRegistered).toBe(true);
+    expect(loaded.playerId).toBeDefined();
     expect(loaded.unlockedScenarioIds).toEqual([]);
     expect(loaded.maxCombo).toBe(0);
     expect(loaded.perfectLessons).toBe(0);
@@ -184,19 +188,71 @@ describe('storage', () => {
     expect(state.unlockedScenarioIds).toContain('sc-03-vision-norms');
   });
 
-  it('computes leagues, leaderboard ranking, scenario rewards, and 12-week heatmap', () => {
+  it('computes leagues, real-player leaderboard ranking without bots, scenario rewards, and 12-week heatmap', () => {
     expect(getLeagueForXp(0).name).toBe('Вольфрамовая');
     expect(getLeagueForXp(350).name).toBe('Люминесцентная');
     expect(getLeagueForXp(900).name).toBe('Светодиодная');
     expect(getLeagueForXp(1600).name).toBe('Лазерная');
 
-    const board = getLeaderboardForLeague('tungsten', 145, 'Студент');
+    const realPlayers: PlayerRecord[] = [
+      {
+        id: 'p-1',
+        name: 'Анна Светлова',
+        nameKey: 'анна светлова',
+        xp: 220,
+        lux: 80,
+        streak: 4,
+        completedModulesCount: 2,
+        completedScenariosCount: 0,
+        updatedAt: '2026-04-10T10:00:00.000Z',
+      },
+      {
+        id: 'p-2',
+        name: 'Дмитрий Фотон',
+        nameKey: 'дмитрий фотон',
+        xp: 90,
+        lux: 30,
+        streak: 2,
+        completedModulesCount: 1,
+        completedScenariosCount: 0,
+        updatedAt: '2026-04-10T11:00:00.000Z',
+      },
+    ];
+
+    const board = getLeaderboardForLeague(realPlayers, 'tungsten', {
+      playerId: 'p-3',
+      name: 'Студент',
+      xp: 145,
+      streak: 3,
+    });
+    expect(board).toHaveLength(3);
+    expect(board.map((e) => e.name)).toEqual(['Анна Светлова', 'Студент', 'Дмитрий Фотон']);
     const me = board.find((e) => e.isCurrentUser);
     expect(me).toBeDefined();
+    expect(me?.rank).toBe(2);
     expect(me?.xp).toBe(145);
-    for (let i = 1; i < board.length; i++) {
-      expect(board[i - 1].xp).toBeGreaterThanOrEqual(board[i].xp);
-    }
+
+    // Empty league contains zero bots
+    expect(getLeaderboardForLeague(realPlayers, 'laser')).toEqual([]);
+
+    // Registered user state restores snapshot safely and clearActiveSessionState logs out
+    const registered = createRegisteredUserState({
+      ...realPlayers[0],
+      stateSnapshot: {
+        ...createDefaultUserState('2026-04-10'),
+        xp: 180,
+        completedModules: ['base:1', 'base:2'],
+      },
+    });
+    expect(registered.isRegistered).toBe(true);
+    expect(registered.playerId).toBe('p-1');
+    expect(registered.displayName).toBe('Анна Светлова');
+    expect(registered.xp).toBe(220);
+    expect(registered.completedModules).toEqual(['base:1', 'base:2']);
+
+    const cleared = clearActiveSessionState();
+    expect(cleared.isRegistered).toBe(false);
+    expect(cleared.playerId).toBeUndefined();
 
     const days = getHeatmapDays({ '2026-04-10': 5 }, 12, new Date('2026-04-10T12:00:00Z'));
     expect(days).toHaveLength(84);
@@ -244,6 +300,8 @@ describe('storage', () => {
     expect(sanitized.activityByDate).toEqual({});
     expect(sanitized.demoMode).toBe(false);
     expect(sanitized.displayName).toBe('Инженер-светотехник');
+    expect(sanitized.isRegistered).toBe(false);
+    expect(sanitized.playerId).toBeUndefined();
     expect(sanitized.mistakeIds).toEqual(['01.01']);
     expect(sanitized.unlockedScenarioIds).toEqual(['sc-02-colorimetry']);
     expect(sanitized.maxCombo).toBe(0);

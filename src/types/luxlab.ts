@@ -143,6 +143,8 @@ export interface EngineerRank {
 
 export interface UserState {
   version: 1;
+  playerId?: string;
+  isRegistered?: boolean;
   xp: number;
   lux: number;
   streak: number;
@@ -160,6 +162,19 @@ export interface UserState {
   dailyProgress: DailyProgress;
   demoMode: boolean;
   displayName: string;
+}
+
+export interface PlayerRecord {
+  id: string;
+  name: string;
+  nameKey: string;
+  xp: number;
+  lux: number;
+  streak: number;
+  completedModulesCount: number;
+  completedScenariosCount: number;
+  updatedAt: string;
+  stateSnapshot?: UserState;
 }
 
 export type ActiveTab = 'courses' | 'reigns' | 'profile';

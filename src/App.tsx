@@ -3,9 +3,12 @@ import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { loadQuestionsByIds } from '@/data/contentLoader';
 import { useLenis } from '@/hooks/useLenis';
 import { splitIntoLessons } from '@/lib/lessonEngine';
+import { renamePlayer, syncPlayerProgress } from '@/lib/playerDatabase';
 import {
   buyStreakFreeze,
   claimDailyQuest,
+  clearActiveSessionState,
+  createRegisteredUserState,
   loadUserState,
   recordLessonCompleted,
   recordQuestionOutcome,
@@ -16,6 +19,7 @@ import {
   setDisplayName,
   unlockScenarioWithLux,
 } from '@/lib/storage';
+import { RegistrationScreen } from '@/components/auth/RegistrationScreen';
 import { CourseMapScreen, type ActiveLessonRequest } from '@/components/courses/CourseMapScreen';
 import { GlossaryDrawer } from '@/components/courses/GlossaryDrawer';
 import { LessonRunner } from '@/components/courses/LessonRunner';
@@ -30,6 +34,7 @@ import type {
   ActiveTab,
   DailyQuestId,
   LuxQuestion,
+  PlayerRecord,
   ReignsScenario,
   UserState,
 } from '@/types/luxlab';
@@ -45,15 +50,55 @@ export function App() {
   const [busyMistakes, setBusyMistakes] = useState(false);
   const [pendingScenarioId, setPendingScenarioId] = useState<string | null>(null);
   const [glossaryOpen, setGlossaryOpen] = useState(false);
+  const syncTimerRef = useRef<number | null>(null);
 
+  const clearPendingSyncTimer = useCallback(() => {
+    if (syncTimerRef.current !== null && typeof window !== 'undefined') {
+      window.clearTimeout(syncTimerRef.current);
+      syncTimerRef.current = null;
+    }
+  }, []);
+
+  const isRegistered = Boolean(userState.isRegistered);
   const isLessonFocus = Boolean(activeLesson);
   const isReignsTab = !isLessonFocus && activeTab === 'reigns';
 
-  useLenis({ paused: glossaryOpen || isLessonFocus, resetKey: activeTab });
+  useLenis({ paused: !isRegistered || glossaryOpen || isLessonFocus, resetKey: activeTab });
 
   useEffect(() => {
     saveUserState(userState);
   }, [userState]);
+
+  useEffect(() => {
+    clearPendingSyncTimer();
+    if (!userState.isRegistered || !userState.playerId) return;
+    const playerId = userState.playerId;
+    syncTimerRef.current = window.setTimeout(() => {
+      syncTimerRef.current = null;
+      const latest = userStateRef.current;
+      if (!latest.isRegistered || latest.playerId !== playerId) return;
+      void syncPlayerProgress(playerId, latest);
+    }, 600);
+    return () => {
+      clearPendingSyncTimer();
+    };
+  }, [
+    clearPendingSyncTimer,
+    userState.isRegistered,
+    userState.playerId,
+    userState.displayName,
+    userState.xp,
+    userState.lux,
+    userState.streak,
+    userState.streakFreezes,
+    userState.answeredQuestionIds.length,
+    userState.completedModules.length,
+    userState.completedScenarioIds.length,
+    userState.unlockedScenarioIds.length,
+    userState.mistakeIds.length,
+    userState.completedLessonsCount,
+    userState.dailyProgress.claimedQuestIds.length,
+  ]);
 
   useEffect(() => {
     if (typeof document !== 'undefined') {
@@ -82,6 +127,50 @@ export function App() {
   const handleChangeDisplayName = useCallback((name: string) => {
     setUserState((prev) => setDisplayName(prev, name));
   }, []);
+
+  const handleAuthenticated = useCallback((player: PlayerRecord) => {
+    const nextState = createRegisteredUserState(player, userStateRef.current);
+    userStateRef.current = nextState;
+    setUserState(nextState);
+    setActiveLesson(null);
+    setActiveTab('courses');
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, []);
+
+  const handleRenamePlayer = useCallback(
+    async (name: string): Promise<{ ok: boolean; error?: string }> => {
+      const current = userStateRef.current;
+      if (!current.playerId) {
+        setUserState((prev) => setDisplayName(prev, name));
+        return { ok: true };
+      }
+      const res = await renamePlayer(current.playerId, name);
+      if (!res.ok) {
+        return { ok: false, error: res.error };
+      }
+      setUserState((prev) =>
+        prev.playerId === current.playerId ? setDisplayName(prev, res.player.name) : prev,
+      );
+      return { ok: true };
+    },
+    [],
+  );
+
+  const handleSwitchUser = useCallback(() => {
+    clearPendingSyncTimer();
+    const current = userStateRef.current;
+    if (current.isRegistered && current.playerId) {
+      void syncPlayerProgress(current.playerId, current);
+    }
+    const fresh = clearActiveSessionState();
+    userStateRef.current = fresh;
+    setUserState(fresh);
+    setActiveLesson(null);
+    setActiveTab('courses');
+    setGlossaryOpen(false);
+  }, [clearPendingSyncTimer]);
 
   const handleComboAnswer = useCallback(
     (question: LuxQuestion, isCorrect: boolean, comboAfterAnswer: number) => {
@@ -169,11 +258,12 @@ export function App() {
   }, []);
 
   const handleResetProgress = useCallback(() => {
+    clearPendingSyncTimer();
     const fresh = resetUserState();
     userStateRef.current = fresh;
     setUserState(fresh);
     setActiveLesson(null);
-  }, []);
+  }, [clearPendingSyncTimer]);
 
   const handleOpenReignsScenario = useCallback((scenarioId: string) => {
     setActiveLesson(null);
@@ -187,6 +277,17 @@ export function App() {
   const handleClearInitialScenario = useCallback(() => {
     setPendingScenarioId(null);
   }, []);
+
+  if (!isRegistered) {
+    return (
+      <MotionConfig reducedMotion="user">
+        <RegistrationScreen
+          initialState={userState}
+          onAuthenticated={handleAuthenticated}
+        />
+      </MotionConfig>
+    );
+  }
 
   return (
     <MotionConfig reducedMotion="user">
@@ -272,6 +373,8 @@ export function App() {
                   <ProfileScreen
                     userState={userState}
                     onChangeDisplayName={handleChangeDisplayName}
+                    onRenamePlayer={handleRenamePlayer}
+                    onSwitchUser={handleSwitchUser}
                     onToggleDemoMode={handleToggleDemoMode}
                     onBuyFreeze={handleBuyFreeze}
                     onResetProgress={handleResetProgress}
